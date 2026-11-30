@@ -269,6 +269,8 @@ body:has(#auth) .sh{z-index:60}
 .toast.pr{border-radius:18px;max-width:86vw;background:var(--ink);color:var(--bg);text-align:left;line-height:1.5;bottom:170px;box-shadow:0 6px 20px rgba(0,0,0,.25)}.toast.pr b{display:block;margin-bottom:2px}
 .postit{margin:2px 2px 14px;padding:10px 14px;border-radius:6px 6px 14px 6px;background:var(--hl1);color:var(--ink);font-size:13.5px;line-height:1.45;box-shadow:0 3px 8px rgba(0,0,0,.14);transform:rotate(-.6deg)}.postit b{margin-right:4px}
 .cyb{font-style:normal;font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--hl1);color:var(--ink);margin-left:6px;white-space:nowrap}
+.xmk{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:16px 16px calc(16px + env(safe-area-inset-bottom));background:var(--sf);border-radius:20px 20px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.18)}.xmk>b{display:block;margin-bottom:6px;color:var(--ink)}.xmk .xs{margin:6px 0;width:100%;box-sizing:border-box}.xmb{display:flex;gap:10px;margin-top:10px}.xmb .save{flex:1;margin:0}.xmb .cp{flex:none}
+.xq2{display:block;width:100%;margin:12px 0;padding:13px;border-radius:12px;border:1px dashed var(--pine);color:var(--pine);font-weight:600;background:transparent}
 </style>
 </head><body>
 <div id="auth" class="au"><div class="ap"><h1>건강 기록</h1><p class="mut">불러오는 중...</p></div></div>
@@ -1677,14 +1679,20 @@ const EXDB=('스쿼트 & 카프레이즈 (뉴텍)|하체|앞허벅지|머신(원
 +'|티바 로우|등|중부|머신(원판)|투암 덤벨 로우|등|중부|덤벨|프론트 풀 다운|등|광배|케이블|루마니안 데드리프트|등|허리|바벨|바벨 로우|등|중부|바벨|풀 업|등|광배|맨몸|랫 풀 다운|등|광배|케이블'
 +'|덤벨 숄더프레스|어깨|전면|덤벨|체스트 서포티드 리어델트 플라이|어깨|후면|머신(핀)|스미스 숄더 프레스|어깨|전면|스미스|바이킹 프레스|어깨|전면|머신(원판)'
 +'|인클라인 벤치프레스|가슴|윗가슴|바벨|벤치프레스|가슴|중간가슴|바벨|푸쉬업|가슴|중간가슴|맨몸'
-+'|바벨 컬|팔|이두|바벨|덤벨 컬|팔|이두|덤벨|트라이셉스 푸쉬다운|팔|삼두|케이블|크런치|복근|복근|맨몸|레그 레이즈|복근|복근|맨몸|플랭크|복근|코어|맨몸').split('|');
++'|바벨 컬|팔|이두|바벨|덤벨 컬|팔|이두|덤벨|트라이셉스 푸쉬다운|팔|삼두|케이블|크런치|복근|복근|맨몸|레그 레이즈|복근|복근|맨몸|플랭크|복근|코어|맨몸'
++'|덤벨 벤치프레스|가슴|중간가슴|덤벨|인클라인 덤벨 프레스|가슴|윗가슴|덤벨|덤벨 플라이|가슴|중간가슴|덤벨|케이블 크로스오버|가슴|중간가슴|케이블|딥스|가슴|아랫가슴|맨몸|펙덱 플라이|가슴|중간가슴|머신(핀)'
++'|원암 덤벨 로우|등|중부|덤벨|시티드 케이블 로우|등|중부|케이블|데드리프트|등|허리|바벨|어시스트 풀업|등|광배|머신(핀)|덤벨 풀오버|등|광배|덤벨|덤벨 슈러그|등|중부|덤벨'
++'|덤벨 사이드 레터럴 레이즈|어깨|측면|덤벨|덤벨 프론트 레이즈|어깨|전면|덤벨|벤트오버 리어델트 플라이|어깨|후면|덤벨|바벨 오버헤드 프레스|어깨|전면|바벨|업라이트 로우|어깨|측면|바벨|케이블 레터럴 레이즈|어깨|측면|케이블|페이스 풀|어깨|후면|케이블'
++'|덤벨 오버헤드 익스텐션|팔|삼두|덤벨|라잉 트라이셉스 익스텐션|팔|삼두|바벨|케이블 오버헤드 트라이셉스 익스텐션|팔|삼두|케이블|덤벨 킥백|팔|삼두|덤벨|클로즈그립 벤치프레스|팔|삼두|바벨|벤치 딥스|팔|삼두|맨몸|해머 컬|팔|이두|덤벨|인클라인 덤벨 컬|팔|이두|덤벨|프리처 컬|팔|이두|바벨|케이블 컬|팔|이두|케이블|리버스 컬|팔|전완|바벨|손목 컬|팔|전완|덤벨'
++'|런지|하체|앞허벅지|덤벨|고블릿 스쿼트|하체|앞허벅지|덤벨|라잉 레그 컬|하체|뒷허벅지|머신(핀)|바벨 힙 쓰러스트|하체|엉덩이|바벨|케이블 킥백|하체|엉덩이|케이블|스탠딩 카프 레이즈|하체|종아리|머신(핀)|덤벨 루마니안 데드리프트|하체|뒷허벅지|덤벨|레그 익스텐션|하체|앞허벅지|머신(핀)|레그 프레스|하체|앞허벅지|머신(원판)|스텝업|하체|엉덩이|덤벨'
++'|행잉 레그 레이즈|복근|복근|맨몸|케이블 크런치|복근|복근|케이블|러시안 트위스트|복근|코어|맨몸|앱 휠 롤아웃|복근|코어|맨몸').split('|');
 const XR=[];for(let i=0;i+3<EXDB.length;i+=4)XR.push({n:EXDB[i],p:EXDB[i+1],s:EXDB[i+2],e:EXDB[i+3]});
 XR.forEach(r=>{const a=EXD[r.p];if(a&&!a.includes(r.n))a.push(r.n)});
 const XPC={'하체':'#A47CCB','등':'#4FA89B','가슴':'#D9728F','어깨':'#D99A2B','팔':'#5B9BD5','복근':'#7C88B5'},
 XSUB={'하체':['앞허벅지','뒷허벅지','엉덩이','안쪽허벅지','종아리'],'등':['광배','중부','허리'],'가슴':['윗가슴','중간가슴','아랫가슴'],'어깨':['전면','측면','후면'],'팔':['이두','삼두','전완'],'복근':['복근','코어']},
 XEQ=['바벨','덤벨','머신(핀)','머신(원판)','케이블','스미스','맨몸'],
 XT=[['fav','즐겨찾기'],['all','운동'],['my','내 운동']];
-let XS={tab:'all',q:'',p:'',s:'',e:'',sel:[],fold:false};
+let XS={tab:'all',q:'',p:'',s:'',e:'',sel:[],fold:false,mk:null};
 function xfav(){try{return JSON.parse(localStorage.getItem('xfav')||'[]')}catch(_){return[]}}
 function xfavSave(a){try{localStorage.setItem('xfav',JSON.stringify(a))}catch(_){}}
 const xInfo=n=>XR.find(r=>r.n===n)||null;
@@ -1696,16 +1704,17 @@ if(q)a=a.filter(r=>r.n.replace(/\s/g,'').includes(q));
 return a.sort((x,y)=>x.n.localeCompare(y.n,'ko'))}
 function xList(){const el=$('#xl');if(!el)return;const on=new Set(wd.ex.map(x=>x.n)),f=xfav(),a=xRows();
 el.innerHTML=a.map(r=>`<div class="xr${XS.sel.includes(r.n)||on.has(r.n)?' on':''}" data-a="xrow" data-n="${esc(r.n)}">${xIco(r.p)}<span class="xn"><b>${esc(r.n)}</b><small>${esc([r.p,r.s,r.e].filter(Boolean).join(' · '))}${on.has(r.n)?' · 추가됨':''}</small></span><button type="button" class="xh2${f.includes(r.n)?' on':''}" data-a="xheart" data-n="${esc(r.n)}" aria-label="즐겨찾기">${f.includes(r.n)?'♥':'♡'}</button></div>`).join('')||`<p class="empty">${XS.tab==='fav'?'하트를 누르면 여기에 모여요.':XS.tab==='my'?'+ 버튼으로 내 운동을 만들 수 있어요.':'찾는 운동이 없어요. 위의 + 버튼으로 직접 만들 수 있어요.'}</p>`;
+if(XS.q.trim()&&!XS.mk&&!a.some(r=>r.n.replace(/\s/g,'')===XS.q.replace(/\s/g,'')))el.innerHTML+=`<button type="button" class="xq2" data-a="xnew">‘${esc(XS.q.trim())}’ 내 운동으로 추가</button>`;
 const b=$('#xdone');if(b){b.textContent=XS.sel.length?XS.sel.length+'개 운동 추가':'운동을 선택해 주세요';b.disabled=!XS.sel.length}}
 function xDraw(){const o=$('#xp');if(!o)return;const fl=[XS.p,XS.s,XS.e].filter(Boolean),chip=(a,v,t)=>`<button type="button" class="chip${(a==='xpart'?XS.p:a==='xsub'?XS.s:XS.e)===v?' on':''}" data-a="${a}" data-v="${esc(v)}">${esc(t)}</button>`;
 o.innerHTML=`<div class="xh"><button type="button" class="xb" data-a="xclose" aria-label="닫기">‹</button><b>운동 추가</b><button type="button" class="xb" data-a="xnew" aria-label="내 운동 만들기">+</button></div>
 <input id="xq" class="xs" placeholder="운동 검색" value="${esc(XS.q)}" autocomplete="off">
 <div class="xt">${XT.map(([k,t])=>`<button type="button" class="${XS.tab===k?'on':''}" data-a="xtab" data-v="${k}">${t}</button>`).join('')}</div>
 <div class="xf"><div class="xfs" data-a="xfold"><span>필터 <b>${fl.length?esc(fl.join(' · ')):'전체'}</b></span><span>${XS.fold?'펼치기':'접기'}</span></div>${XS.fold?'':`<div class="xc"><em>부위</em>${chip('xpart','','전체')}${Object.keys(XPC).map(p=>chip('xpart',p,p)).join('')}</div>${XS.p?`<div class="xc"><em></em>${XSUB[XS.p].map(s=>chip('xsub',s,s)).join('')}</div>`:''}<div class="xc"><em>기구</em>${chip('xeq','','전체')}${XEQ.map(e=>chip('xeq',e,e)).join('')}</div>`}</div>
-<div class="xl" id="xl"></div><div class="xbar"><button type="button" class="save" id="xdone" data-a="xdone" disabled></button></div>`;xList()}
-function xOpen(){XS={tab:'all',q:'',p:'',s:'',e:'',sel:[],fold:false};const ps=gv('wb');if(ps.length===1)XS.p=ps[0];let o=$('#xp');if(!o){o=document.createElement('div');o.id='xp';o.className='xp';document.body.appendChild(o)}o.hidden=false;xDraw()}
+<div class="xl" id="xl"></div>${XS.mk?`<div class="xmk"><b>내 운동 만들기</b><input id="xmn" class="xs" placeholder="운동 이름" value="${esc(XS.mk.n)}" autocomplete="off"><div class="xc">${Object.keys(XPC).map(p=>`<button type="button" class="chip${XS.mk.p===p?' on':''}" data-a="xmpart" data-v="${p}">${p}</button>`).join('')}</div><div class="xmb"><button type="button" class="cp" data-a="xmcancel">취소</button><button type="button" class="save" data-a="xmok">만들기</button></div></div>`:''}<div class="xbar"><button type="button" class="save" id="xdone" data-a="xdone" disabled></button></div>`;xList()}
+function xOpen(){XS={tab:'all',q:'',p:'',s:'',e:'',sel:[],fold:false,mk:null};const ps=gv('wb');if(ps.length===1)XS.p=ps[0];let o=$('#xp');if(!o){o=document.createElement('div');o.id='xp';o.className='xp';document.body.appendChild(o)}o.hidden=false;xDraw()}
 function xClose(){const o=$('#xp');if(o)o.hidden=true}
-document.addEventListener('input',e=>{if(e.target.id==='xq'){XS.q=e.target.value;xList()}});
+document.addEventListener('input',e=>{if(e.target.id==='xq'){XS.q=e.target.value;xList()}if(e.target.id==='xmn'&&XS.mk)XS.mk.n=e.target.value});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
 if(a==='xopen')return xOpen();
 if(a==='xclose')return xClose();
@@ -1716,7 +1725,10 @@ if(a==='xsub'){XS.s=XS.s===v?'':v;return xDraw()}
 if(a==='xeq'){XS.e=v;return xDraw()}
 if(a==='xheart'){e.stopPropagation();const n=b.dataset.n,f=xfav(),i=f.indexOf(n);if(i<0)f.push(n);else f.splice(i,1);xfavSave(f);return xList()}
 if(a==='xrow'){const n=b.dataset.n;if(wd.ex.some(x=>x.n===n))return toast('이미 추가한 종목이에요');const i=XS.sel.indexOf(n);if(i<0)XS.sel.push(n);else XS.sel.splice(i,1);return xList()}
-if(a==='xnew'){const n=(prompt('운동 이름을 입력하세요')||'').trim();if(!n)return;if(XR.some(r=>r.n===n)||(S.myex||[]).some(x=>x.name===n))return toast('이미 있는 운동이에요');const p=XS.p||gv('wb')[0]||'';S.myex=S.myex||[];S.myex.push({name:n,part:p});sb.from('user_exercises').insert({user_id:OID(),name:n,part:p||null}).then(()=>{},()=>{});XS.tab='my';XS.sel.push(n);return xDraw()}
+if(a==='xnew'){XS.mk={n:XS.q.trim(),p:XS.p||gv('wb')[0]||''};xDraw();const i=$('#xmn');if(i&&!i.value)i.focus();return}
+if(a==='xmpart'){XS.mk.p=v;return xDraw()}
+if(a==='xmcancel'){XS.mk=null;return xDraw()}
+if(a==='xmok'){const n=(XS.mk.n||'').trim();if(!n)return toast('운동 이름을 입력해 주세요');if(XR.some(r=>r.n===n)||(S.myex||[]).some(x=>x.name===n))return toast('이미 있는 운동이에요');const p=XS.mk.p;S.myex=S.myex||[];S.myex.push({name:n,part:p});sb.from('user_exercises').insert({user_id:OID(),name:n,part:p||null}).then(()=>{},()=>{});XS.tab='my';XS.sel.push(n);XS.mk=null;XS.q='';return xDraw()}
 if(a==='xdone'){if(!XS.sel.length)return;XS.sel.forEach(n=>addEx(n));xClose();drawSets();drawQex();return}
 if(a==='xhist')return xHist(b.dataset.n);
 if(a==='xhclose'){const o=$('#xhp');if(o)o.hidden=true}});
