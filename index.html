@@ -267,7 +267,8 @@ body:has(#auth) .sh{z-index:60}
 .xadd{margin-top:10px}.xbody{flex:1;overflow-y:auto;padding:4px 16px 40px}.xmeta{display:flex;align-items:center;gap:10px;color:var(--mut);margin-bottom:6px}.xchart{width:100%;height:auto;margin:6px 0}
 .sr .sk{min-width:46px;font-size:13px;color:var(--mut);border-radius:8px;padding:4px 2px;text-align:left;font-family:inherit;font-weight:600}.sr .sk.w{color:#fff;background:var(--sl);text-align:center;border-radius:99px}.sr .sk.f{color:#fff;background:var(--fat);text-align:center;border-radius:99px}
 .toast.pr{border-radius:18px;max-width:86vw;background:var(--ink);color:var(--bg);text-align:left;line-height:1.5;bottom:170px;box-shadow:0 6px 20px rgba(0,0,0,.25)}.toast.pr b{display:block;margin-bottom:2px}
-.cyt{border-left:4px solid var(--rose)}.cyt h3 small{font-size:12px;font-weight:400;margin-left:8px}.cyt p{margin:6px 0 0;line-height:1.5;font-size:14px;color:var(--ink)}.cyt.in{box-shadow:none;background:var(--bg);margin:12px 0 0}
+.postit{margin:2px 2px 14px;padding:10px 14px;border-radius:6px 6px 14px 6px;background:#FFF1A8;color:#4A4122;font-size:13.5px;line-height:1.45;box-shadow:0 3px 8px rgba(80,70,20,.18);transform:rotate(-.6deg)}.postit b{margin-right:4px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .postit{background:#F2D98A;color:#3B3318}}
 </style>
 </head><body>
 <div id="auth" class="au"><div class="ap"><h1>건강 기록</h1><p class="mut">불러오는 중...</p></div></div>
@@ -336,7 +337,7 @@ return head('운동')+wSearchBox()+calCard('workouts')+`<section class="card"><h
 function cyc(){const s=[...S.cycle].sort();if(!s.length)return null;let avg=28;if(s.length>1){const d=[];for(let i=1;i<s.length;i++)d.push(diff(s[i-1],s[i]));avg=Math.round(d.reduce((a,b)=>a+b)/d.length)}const last=s[s.length-1];return{last,avg,next:addDays(last,avg),n:s.length}}
 function _vBodyBase(){const a=[...S.body].filter(b=>b.w).sort((x,y)=>x.d<y.d?-1:1),l=a[a.length-1],ch=a.length>1?+(l.w-a[0].w).toFixed(1):0,ib=[...S.body].filter(b=>b.m||b.f).sort((x,y)=>y.d<x.d?-1:1)[0],c=cyc(),dd=c?diff(baseDay(),c.next):0;
 return head('신체',false)+`<section class="card"><h3>체중 변화</h3><div class="chips" style="margin:0 0 8px">${[['1m','1개월'],['3m','3개월'],['all','전체']].map(([v,l])=>`<button type="button" class="chip${bRange===v?' on':''}" data-a="brange" data-v="${v}">${l}</button>`).join('')}</div>${chart()}<div class="st"><div class="mut">현재<b>${l?l.w+' kg':'-'}</b></div><div class="mut">변화<b>${a.length>1?(ch>0?'+':'')+ch+' kg':'-'}</b></div><div class="mut">골격근 / 체지방<b>${ib?(ib.m||'-')+' / '+(ib.f||'-'):'-'}</b></div></div></section>
-${bodyList()}${S.goal.w&&l?`<section class="card"><h3>목표 체중</h3><div class="big">${S.goal.w} kg</div><div class="mut">${Math.abs(l.w-S.goal.w)<.05?'목표를 달성했어요':'목표까지 '+Math.abs(l.w-S.goal.w).toFixed(1)+' kg '+(l.w>S.goal.w?'감량':'증량')}</div></section>`:''}<section class="card" ${hideCyc()?'hidden':''}><h3>생리주기추적${isRO()?'':`<button class="cp" data-a="cycnew" data-d="${cdayC||baseDay()}">+ 기록</button>`}</h3>${cycTip(cdayC||baseDay(),1)}${c?`<div class="big cy">${md(c.next)}</div><div class="mut">다음 예정일 ${dd>=0?'D-'+dd:'D+'+(-dd)}, 평균 주기 ${c.avg}일</div><div class="mut" style="margin-top:8px">마지막 시작일 ${md(c.last)}. 기록 ${c.n}회${c.n<5?' (5회 이상이면 더 정확해져요)':''}</div>`:'<p class="empty">시작일을 기록하면 다음 예정일을 계산해 드려요.</p>'}${calHTML('cycle')}${cycSel()}${cycList()}</section>`}
+${bodyList()}${S.goal.w&&l?`<section class="card"><h3>목표 체중</h3><div class="big">${S.goal.w} kg</div><div class="mut">${Math.abs(l.w-S.goal.w)<.05?'목표를 달성했어요':'목표까지 '+Math.abs(l.w-S.goal.w).toFixed(1)+' kg '+(l.w>S.goal.w?'감량':'증량')}</div></section>`:''}<section class="card" ${hideCyc()?'hidden':''}><h3>생리주기추적${isRO()?'':`<button class="cp" data-a="cycnew" data-d="${cdayC||baseDay()}">+ 기록</button>`}</h3>${cycTip(cdayC||baseDay())}${c?`<div class="big cy">${md(c.next)}</div><div class="mut">다음 예정일 ${dd>=0?'D-'+dd:'D+'+(-dd)}, 평균 주기 ${c.avg}일</div><div class="mut" style="margin-top:8px">마지막 시작일 ${md(c.last)}. 기록 ${c.n}회${c.n<5?' (5회 이상이면 더 정확해져요)':''}</div>`:'<p class="empty">시작일을 기록하면 다음 예정일을 계산해 드려요.</p>'}${calHTML('cycle')}${cycSel()}${cycList()}</section>`}
 /* 자주 먹는 음식: 가장 많이 기록한 순서(같으면 최근 것) */
 function freqFoods(){const g={};S.meals.forEach(x=>{const o=g[x.n]||(g[x.n]={n:x.n,c:0,last:x});o.c++;if((x.ts||0)>=(o.last.ts||0))o.last=x});return Object.values(g).sort((a,b)=>b.c-a.c||(b.last.ts||0)-(a.last.ts||0)).slice(0,6).map(o=>o.last)}
 /* 바로 추가할 끼니: 그날 아직 기록이 없는 아침→점심→저녁, 셋 다 있으면 간식 */
@@ -1732,15 +1733,17 @@ const e=en[st]||addDays(st,4);if(d<=e)return{k:'mens',n:diff(st,d)+1};
 const L=Math.min(45,Math.max(21,c.avg)),n=diff(st,d),ov=L-14;
 if(n>=L+14)return null;if(n>=L)return{k:'late',n:n-L+1};
 if(n>=L-7)return{k:'pms',n:L-n};if(n>=ov+2)return{k:'lut'};if(n>=ov-3)return{k:'ovu'};return{k:'fol'}}
+/* 한 줄 안내(포스트잇). 앱을 열 때마다 다음 문구로 바뀌어요 */
+let CYI=0;try{CYI=(+localStorage.getItem('cyi')||0)+1;localStorage.setItem('cyi',String(CYI))}catch(_){CYI=Math.floor(Math.random()*50)}
 const CYG={
-mens:n=>['생리 '+n+'일차',n<=2?['배가 아프거나 힘들면 평소 챙겨 먹던 약을 드시고 무리하지 마세요.','오늘은 가벼운 걷기·스트레칭 정도로 충분해요. 따뜻한 물과 철분이 든 음식(소고기, 시금치 등)이 도움이 돼요.']:['컨디션에 맞춰 강도를 낮춰서 해도 괜찮아요. 어지럽거나 통증이 심하면 쉬어 주세요.','철분이 든 음식과 수분을 챙겨 주세요.']],
-fol:()=>['몸이 가벼워지는 시기','에너지가 오르기 쉬운 때예요. 새로운 중량에 도전하거나 운동량을 늘려 보기 좋아요. 단백질도 잘 챙겨 주세요.'.split('|')],
-ovu:()=>['컨디션이 좋은 시기','힘이 잘 나는 시기일 수 있어요. 다만 관절이 느슨해질 수 있어서 무거운 중량이나 점프 동작은 자세에 더 집중해 주세요.'.split('|')],
-lut:()=>['쉽게 피곤해질 수 있어요','체온이 오르고 쉽게 피곤하거나 졸릴 수 있어요. 평소 루틴을 유지하되 잠을 충분히 자 주세요.'.split('|')],
-pms:n=>['PMS 기간 · 생리 예정 '+(n<=1?'내일':n+'일 전'),['식욕이 늘고, 붓거나 예민해질 수 있어요. 자책하지 말고 몸이 보내는 신호로 봐 주세요.','단 음식이 당기면 과일·요거트·견과류로 바꿔 보세요. 짠 음식과 카페인을 줄이면 붓기에 도움이 돼요. 체중은 수분 때문에 잠깐 늘 수 있어요.','운동은 가볍게 걷기·요가처럼 편한 강도로 해도 좋아요.']],
-late:n=>['생리 예정일이 지났어요','주기는 컨디션이나 스트레스로 며칠 달라질 수 있어요. 시작하면 기록해 주세요. 한 달 넘게 없거나 평소와 많이 다르면 병원 상담을 받아 보세요.'.split('|')]};
-function cycTip(d,inner){if(viewAs||!d)return'';const p=cycPhase(d);if(!p)return'';const g=CYG[p.k](p.n),b=[].concat(g[1]);
-return`<section class="card cyt${inner?' in':''}"><h3>${esc(g[0])}<small class="mut">생리주기 안내</small></h3>${b.map(t=>`<p>${esc(t)}</p>`).join('')}<p class="mut" style="font-size:12px;margin-top:8px">평균 주기로 계산한 일반적인 안내예요. 개인차가 있고, 통증이 심하거나 평소와 많이 다르면 병원 상담을 받으세요.</p></section>`}
+mens:n=>n<=2?['생리 '+n+'일차',['배 아프면 약 챙겨 먹고 무리하지 마세요','오늘은 걷기·스트레칭만 해도 충분해요','따뜻한 물이랑 철분 든 음식을 챙겨 보세요']]:['생리 '+n+'일차',['컨디션에 맞춰 강도를 낮춰도 괜찮아요','어지럽거나 아프면 쉬어 가요','수분이랑 철분 든 음식을 챙겨 주세요']],
+fol:()=>['몸이 가벼운 시기',['에너지가 오르는 때예요, 중량 도전하기 좋아요','단백질 챙기면서 운동량을 늘려 봐요','새로운 운동을 시도하기 좋은 시기예요']],
+ovu:()=>['컨디션 좋은 시기',['힘이 잘 나는 때예요, 대신 자세에 집중해요','무거운 중량은 자세부터 천천히 해요','관절이 느슨할 수 있어서 점프 동작은 조심해요']],
+lut:()=>['쉽게 피곤한 시기',['쉽게 피곤할 수 있어요, 잠을 충분히 자요','나른해도 정상이에요, 루틴만 유지해요','컨디션 따라 운동량을 조금 줄여도 괜찮아요']],
+pms:n=>['PMS 기간 · 예정 '+(n<=1?'내일':n+'일 전'),['식욕이 늘 수 있어요, 자책하지 말아요','단 게 당기면 과일·요거트·견과류로 바꿔 봐요','짠 음식과 카페인을 줄이면 붓기에 도움이 돼요','체중은 수분 때문에 잠깐 늘 수 있어요','가벼운 걷기나 요가가 잘 맞는 시기예요']],
+late:()=>['예정일이 지났어요',['주기는 며칠 달라질 수 있어요, 시작하면 기록해 주세요','한 달 넘게 없거나 평소와 다르면 병원 상담을 받아 보세요']]};
+function cycTip(d){if(viewAs||!d)return'';const p=cycPhase(d);if(!p)return'';const g=CYG[p.k](p.n);
+return`<div class="postit" role="note">📌 <b>${esc(g[0])}</b> ${esc(g[1][CYI%g[1].length])}</div>`}
 </script>
 <script type="text/app">
 /* 모든 파일이 불러와진 뒤 첫 화면을 그려요 */
