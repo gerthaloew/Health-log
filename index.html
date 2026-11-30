@@ -268,6 +268,7 @@ body:has(#auth) .sh{z-index:60}
 .sr .sk{min-width:46px;font-size:13px;color:var(--mut);border-radius:8px;padding:4px 2px;text-align:left;font-family:inherit;font-weight:600}.sr .sk.w{color:#fff;background:var(--sl);text-align:center;border-radius:99px}.sr .sk.f{color:#fff;background:var(--fat);text-align:center;border-radius:99px}
 .toast.pr{border-radius:18px;max-width:86vw;background:var(--ink);color:var(--bg);text-align:left;line-height:1.5;bottom:170px;box-shadow:0 6px 20px rgba(0,0,0,.25)}.toast.pr b{display:block;margin-bottom:2px}
 .postit{margin:2px 2px 14px;padding:10px 14px;border-radius:6px 6px 14px 6px;background:var(--hl1);color:var(--ink);font-size:13.5px;line-height:1.45;box-shadow:0 3px 8px rgba(0,0,0,.14);transform:rotate(-.6deg)}.postit b{margin-right:4px}
+.cyb{font-style:normal;font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--hl1);color:var(--ink);margin-left:6px;white-space:nowrap}
 </style>
 </head><body>
 <div id="auth" class="au"><div class="ap"><h1>건강 기록</h1><p class="mut">불러오는 중...</p></div></div>
@@ -922,11 +923,12 @@ async function _loadDashBase(){const today=baseDay(),from=addDays(today,-29),
 pr=await sb.from('profiles').select('id,display_name,gender,staff_consent,staff_edit_ok,is_demo').eq('role','member'),
 all=(pr.data||[]).sort((x,y)=>x.display_name<y.display_name?-1:1),ps=all.filter(x=>!x.is_demo);me.members=ps;me.demos=all.filter(x=>x.is_demo);if(me.demos.length){try{await sb.rpc('reset_demo')}catch(_){}}
 const gq=await sb.from('goals').select('user_id,carb_g,protein_g,fat_g'),gm={};(Array.isArray(gq.data)?gq.data:[]).forEach(g=>gm[g.user_id]=Math.round(g.carb_g*4+g.protein_g*4+g.fat_g*9));
-const[m,w,b,l]=await Promise.all([
+const[m,w,b,l,cy]=await Promise.all([
 qAll(()=>sb.from('meal_logs').select('user_id,log_date,meal_type,calories').gte('log_date',from).order('log_date').order('id')),
 qAll(()=>sb.from('workout_logs').select('user_id,log_date').gte('log_date',from).order('log_date').order('id')),
 qAll(()=>sb.from('body_logs').select('user_id,log_date').gte('log_date',from).order('log_date').order('id')),
-qAll(()=>sb.from('lessons').select('*').gte('start_at',today+'T00:00:00+09:00').lte('start_at',addDays(today,14)+'T23:59:59+09:00').order('start_at').order('id'))]);
+qAll(()=>sb.from('lessons').select('*').gte('start_at',today+'T00:00:00+09:00').lte('start_at',addDays(today,14)+'T23:59:59+09:00').order('start_at').order('id')),
+qAll(()=>sb.from('cycle_logs').select('user_id,start_date,end_date').order('start_date'))]);CYB=cycBadges(cy.data||[],ps,today);
 const mm={};ps.forEach(p=>{mm[p.id]={p,kc:0,goal:gm[p.id]||1735,ty:new Set(),wk:0,last:'',next:null}});
 (m.data||[]).forEach(r=>{const o=mm[r.user_id];if(!o)return;if(r.log_date===today){o.ty.add(r.meal_type);o.kc+=+r.calories||0}if(r.log_date>o.last)o.last=r.log_date});
 (w.data||[]).forEach(r=>{const o=mm[r.user_id];if(!o)return;if(r.log_date===today)o.wk++;if(r.log_date>o.last)o.last=r.log_date});
@@ -940,12 +942,12 @@ meals=r.ty.size?[...r.ty].sort((a,b)=>TYPES.indexOf(a)-TYPES.indexOf(b)).join(' 
 last=r.days==null?'기록 없음':r.days===0?'오늘':r.days+'일 전',
 nx=r.next?(r.next.d===DASH.today?'오늘':md(r.next.d))+' '+pad(r.next.h)+':'+pad(r.next.m)+' '+r.next.kind+(r.next.no?' '+r.next.no+'회차':''):'일정 없음',
 tag=r.stale?['기록 없음','no']:over?['열량 초과','no']:att?['확인 필요','wn']:r.days<=1?['기록 중','ok']:['','']
-;return`<button type="button" class="dr${att?' att':''}" data-a="vm" data-i="${p.id}" data-n="${esc(p.display_name)}"><span class="dn"><i class="av">${esc((p.display_name||'?')[0])}</i><b>${esc(p.display_name)}</b>${tag[0]?`<em class="stg ${tag[1]}">${tag[0]}</em>`:''}<small>${p.staff_consent?'입력·수정 가능':'열람만 가능'}</small></span><span data-l="오늘 식사" class="${r.ty.size?'ok':'no'}">${meals}</span><span data-l="섭취 / 목표" class="${over?'no':''}">${Math.round(r.kc)} / ${r.goal}</span><span data-l="오늘 운동" class="${r.wk?'ok':'no'}">${r.wk?r.wk+'회':'없음'}</span><span data-l="마지막 기록" class="${r.stale?'no':''}">${last}</span><span data-l="다음 수업">${nx}</span>${dPT(p.id)}</button>`}
+;return`<button type="button" class="dr${att?' att':''}" data-a="vm" data-i="${p.id}" data-n="${esc(p.display_name)}"><span class="dn"><i class="av">${esc((p.display_name||'?')[0])}</i><b>${esc(p.display_name)}</b>${cyb(p.id)}${tag[0]?`<em class="stg ${tag[1]}">${tag[0]}</em>`:''}<small>${p.staff_consent?'입력·수정 가능':'열람만 가능'}</small></span><span data-l="오늘 식사" class="${r.ty.size?'ok':'no'}">${meals}</span><span data-l="섭취 / 목표" class="${over?'no':''}">${Math.round(r.kc)} / ${r.goal}</span><span data-l="오늘 운동" class="${r.wk?'ok':'no'}">${r.wk?r.wk+'회':'없음'}</span><span data-l="마지막 기록" class="${r.stale?'no':''}">${last}</span><span data-l="다음 수업">${nx}</span>${dPT(p.id)}</button>`}
 function dashHTML(){const D=DASH,rows=D.rows,att=r=>r.stale||r.kc>r.goal*1.2||(r.noMeal&&D.hr>=12),nM=rows.filter(r=>!r.noMeal).length,nW=rows.filter(r=>r.wk>0).length,nA=rows.filter(att).length,nR=rows.filter(r=>!r.noMeal||r.wk>0).length,pct=rows.length?Math.round(nR/rows.length*100):0,
 nl=D.lessons.filter(l=>l.t>=Date.now()-36e5)[0],mx=Math.max(1,rows.length),DW='일월화수목금토';
 const st=`<div class="dst"><div class="card"><span class="k">담당 회원</span><div class="v">${rows.length}<small> 명</small></div><div class="k">샘플 계정 제외</div></div><div class="card"><span class="k">오늘 기록한 회원</span><div class="v">${pct}<small> %</small></div><div class="bar"><i style="width:${pct}%"></i></div><div class="k" style="margin-top:6px">식사 ${nM}명 · 운동 ${nW}명</div></div><div class="card"><span class="k">오늘 수업</span><div class="v">${D.lessons.length}<small> 건</small></div><div class="k">${nl?'다음 수업 '+pad(nl.h)+':'+pad(nl.m)+' '+esc(nl.name):D.lessons.length?'오늘 수업이 모두 끝났어요':'오늘은 수업이 없어요'}</div></div></div>`;
 const ch=`<div class="card"><h3>주간 회원 기록 트렌드<small>최근 7일 · 기록한 회원 수</small></h3><div class="dch">${(D.week||[]).map((w,i)=>`<div class="${i===6?'cur':''}"><b>${w.n}</b><i style="height:${Math.max(4,Math.round(w.n/mx*110))}px"></i>${DW[new Date(w.d+'T12:00:00').getDay()]}</div>`).join('')}</div></div>`;
-const ls=`<div class="card dsc"><h3>오늘의 수업 일정</h3>${D.lessons.length?D.lessons.map(l=>`<button type="button" class="dl" data-a="vm" data-i="${l.id}" data-n="${esc(l.name)}"><b>${pad(l.h)}:${pad(l.m)}</b> ${esc(l.name)} · ${l.kind}${l.no?' '+l.no+'회차':''}</button>`).join(''):'<p class="empty">오늘 수업이 없어요.</p>'}<button type="button" class="save" data-a="dview" data-v="cal" style="margin-top:10px">수업 캘린더 열기</button></div>`;
+const ls=`<div class="card dsc"><h3>오늘의 수업 일정</h3>${D.lessons.length?D.lessons.map(l=>`<button type="button" class="dl" data-a="vm" data-i="${l.id}" data-n="${esc(l.name)}"><b>${pad(l.h)}:${pad(l.m)}</b> ${esc(l.name)}${cyb(l.id)} · ${l.kind}${l.no?' '+l.no+'회차':''}</button>`).join(''):'<p class="empty">오늘 수업이 없어요.</p>'}<button type="button" class="save" data-a="dview" data-v="cal" style="margin-top:10px">수업 캘린더 열기</button></div>`;
 const F=[['all','전체'],['meal','오늘 식사 없음'],['work','오늘 운동 없음'],['stale','3일 이상 기록 없음']],
 fn={all:()=>true,meal:r=>r.noMeal,work:r=>!r.wk,stale:r=>r.stale}[dFilter]||(()=>true),
 sc=r=>(r.stale?2:0)+(r.kc>r.goal*1.2?1:0)+(r.noMeal&&D.hr>=12?1:0),
@@ -1045,7 +1047,7 @@ function regHTML(){const all=regTargets(),ym=baseDay().slice(0,7),mo=+ym.slice(5
 const n=k=>all.filter(F[k][1]).length,rows=all.filter(F[rFil][1]).sort((a,b)=>(a.r.dl==null?9999:a.r.dl)-(b.r.dl==null?9999:b.r.dl));
 const tiles=`<div class="tiles"><div class="tile${n('target')?' warn':''}"><span>등록 대상 (${mo}월)</span><b>${n('target')}<small>명</small></b></div><div class="tile${n('exp')?' warn':''}"><span>${mo}월 만료</span><b>${n('exp')}<small>명</small></b></div><div class="tile"><span>PT 10회 미만</span><b>${n('soon')}<small>명</small></b></div><div class="tile"><span>만료됨</span><b>${n('ended')}<small>명</small></b></div></div>`;
 const fl=`<div class="chips" style="margin-bottom:8px">${Object.keys(F).map(k=>`<button type="button" class="chip${rFil===k?' on':''}" data-a="rfil" data-v="${k}">${F[k][0]}</button>`).join('')}<button type="button" class="dreg" data-a="regpick">+ 회원권 입력</button></div>${rFil==='target'?'<p class="mut" style="margin:0 0 10px;font-size:12px">등록 대상 = 이번 달 회원권 만료 + 월초(1일) 기준 PT 5회 미만</p>':''}`;
-return tiles+fl+(rows.map(t=>{const r=t.r,tag=r.ended?'만료됨':r.tgt?'등록 대상':r.soon?'곧 소진':r.none?'미등록':'';return`<div style="margin-bottom:10px"><button class="mc${r.tgt?' att':''}" data-a="regh" data-i="${t.m.id}" data-n="${esc(t.m.display_name)}"><div class="mh"><b>${esc(t.m.display_name)}</b><span class="tg">${tag}</span></div><div class="ml"><span>회원권</span><b class="${r.ended||r.exp?'no':''}">${r.x.end?(r.x.start?ymd(r.x.start)+' ~ ':'~ ')+ymd(r.x.end)+' · '+memTxt(r.dl,r.x.end).replace(/ \(.*/,''):'미입력'}</b></div><div class="ml"><span>PT 남은 횟수</span><b class="${r.low?'no':''}">${r.left!=null?r.left+' / '+r.x.total+'회':'미입력'}</b></div>${r.left1!=null?`<div class="ml"><span>월초(1일) 기준</span><b class="${r.left1<5?'no':''}">${r.left1}회</b></div>`:''}${r.left==null?`<div class="ml"><span>이번 달 OT</span><b>${r.ot} / ${OTMAX}회</b></div>`:''}</button></div>`}).join('')||'<p class="empty">해당하는 회원이 없어요.</p>')}
+return tiles+fl+(rows.map(t=>{const r=t.r,tag=r.ended?'만료됨':r.tgt?'등록 대상':r.soon?'곧 소진':r.none?'미등록':'';return`<div style="margin-bottom:10px"><button class="mc${r.tgt?' att':''}" data-a="regh" data-i="${t.m.id}" data-n="${esc(t.m.display_name)}"><div class="mh"><b>${esc(t.m.display_name)}${cyb(t.m.id)}</b><span class="tg">${tag}</span></div><div class="ml"><span>회원권</span><b class="${r.ended||r.exp?'no':''}">${r.x.end?(r.x.start?ymd(r.x.start)+' ~ ':'~ ')+ymd(r.x.end)+' · '+memTxt(r.dl,r.x.end).replace(/ \(.*/,''):'미입력'}</b></div><div class="ml"><span>PT 남은 횟수</span><b class="${r.low?'no':''}">${r.left!=null?r.left+' / '+r.x.total+'회':'미입력'}</b></div>${r.left1!=null?`<div class="ml"><span>월초(1일) 기준</span><b class="${r.left1<5?'no':''}">${r.left1}회</b></div>`:''}${r.left==null?`<div class="ml"><span>이번 달 OT</span><b>${r.ot} / ${OTMAX}회</b></div>`:''}</button></div>`}).join('')||'<p class="empty">해당하는 회원이 없어요.</p>')}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||viewAs)return;const a=b.dataset.a;
 if(a==='rfil'){rFil=b.dataset.v;renderDash()}
 if(a==='vm')closeS();
@@ -1727,11 +1729,18 @@ o.innerHTML=`<div class="xh"><button type="button" class="xb" data-a="xhclose" a
 </script>
 <script type="text/app">
 /* ===== 생리주기 안내: 평균 주기로 지금 어느 시기인지 계산해서 운동·식단 안내 문구를 보여 줘요 ===== */
-function cycPhase(d){const c=cyc();if(!c||!d)return null;const en=S.cend||{},st=[...S.cycle].sort().filter(x=>x<=d).pop();if(!st)return null;
+function cycPhaseFor(s0,en,d){const s=[...s0].sort();if(!s.length||!d)return null;let avg=28;if(s.length>1){const t=[];for(let i=1;i<s.length;i++)t.push(diff(s[i-1],s[i]));avg=Math.round(t.reduce((a,b)=>a+b)/t.length)}
+const st=s.filter(x=>x<=d).pop();if(!st)return null;
 const e=en[st]||addDays(st,4);if(d<=e)return{k:'mens',n:diff(st,d)+1};
-const L=Math.min(45,Math.max(21,c.avg)),n=diff(st,d),ov=L-14;
+const L=Math.min(45,Math.max(21,avg)),n=diff(st,d),ov=L-14;
 if(n>=L+14)return null;if(n>=L)return{k:'late',n:n-L+1};
 if(n>=L-7)return{k:'pms',n:L-n};if(n>=ov+2)return{k:'lut'};if(n>=ov-3)return{k:'ovu'};return{k:'fol'}}
+const cycPhase=d=>cycPhaseFor(S.cycle,S.cend||{},d);
+/* 트레이너 화면: 회원별 작은 표시(생리 중, PMS, 예정일 지남) */
+let CYB={};
+function cycBadges(rows,members,today){const g={},o={};rows.forEach(r=>{(g[r.user_id]=g[r.user_id]||{s:[],e:{}}).s.push(r.start_date);if(r.end_date)g[r.user_id].e[r.start_date]=r.end_date});
+(members||[]).forEach(m=>{if(m.gender==='male'||!g[m.id])return;const p=cycPhaseFor(g[m.id].s,g[m.id].e,today);if(p&&p.k==='mens')o[m.id]='생리 '+p.n+'일차';else if(p&&p.k==='pms')o[m.id]='PMS';else if(p&&p.k==='late')o[m.id]='예정일 지남'});return o}
+const cyb=id=>CYB[id]?`<em class="cyb">${esc(CYB[id])}</em>`:'';
 /* 한 줄 안내(포스트잇). 앱을 열 때마다 다음 문구로 바뀌어요 */
 let CYI=0;try{CYI=(+localStorage.getItem('cyi')||0)+1;localStorage.setItem('cyi',String(CYI))}catch(_){CYI=Math.floor(Math.random()*50)}
 const CYG={
