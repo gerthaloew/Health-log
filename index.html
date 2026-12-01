@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta name="build" content="e1b009a5dd"><meta charset="utf-8">
+<html lang="ko"><head><meta name="build" content="b98a2d882b"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>오늘 기록</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -272,6 +272,7 @@ body:has(#auth) .sh{z-index:60}
 .xmk{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:16px 16px calc(16px + env(safe-area-inset-bottom));background:var(--sf);border-radius:20px 20px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.18)}.xmk>b{display:block;margin-bottom:6px;color:var(--ink)}.xmk .xs{margin:6px 0;width:100%;box-sizing:border-box}.xmb{display:flex;gap:10px;margin-top:10px}.xmb .save{flex:1;margin:0}.xmb .cp{flex:none}
 .xq2{display:block;width:100%;margin:12px 0;padding:13px;border-radius:12px;border:1px dashed var(--pine);color:var(--pine);font-weight:600;background:transparent}
 .upd{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);z-index:60;background:var(--pine);color:var(--onp);border:0;border-radius:99px;padding:9px 16px;font:inherit;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.25);white-space:nowrap}
+*{touch-action:manipulation}
 </style>
 </head><body>
 <div id="auth" class="au"><div class="ap"><h1>건강 기록</h1><p class="mut">불러오는 중...</p></div></div>
@@ -542,7 +543,7 @@ document.addEventListener('change',e=>{if(e.target.id==='vsel'){const o=e.target
 
 
 /* 설정(계정) 화면: 기본 + 개인정보·탈퇴 + 애플 건강 연동 + 알림 + 하단 안내 (순서대로) */
-function acctSheet(){_acctBase();acctPriv();acctHealth();acctPush();acctTheme();acctPw();acctFoot()}
+function acctSheet(){_acctBase();acctPriv();acctHealth();acctPush();acctTheme();acctMtime();acctPw();acctFoot()}
 </script>
 <script type="text/app">
 /* ===== 생리주기추적 ===== */
@@ -1294,6 +1295,10 @@ const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getCompu
 function acctTheme(){acctSlot(`<div class="mut" style="margin:14px 0 6px">화면 색상 (이 기기에만 적용)</div><div class="chips" id="thm">${Object.keys(THEMES).map(k=>`<button type="button" class="chip${theme()===k?' on':''}" data-a="theme" data-v="${k}">${THEMES[k]}${k==='wish'?' (기본)':''}</button>`).join('')}</div>`)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a=theme]');if(!b)return;applyTheme(b.dataset.v);document.querySelectorAll('#thm .chip').forEach(x=>x.classList.toggle('on',x===b))});
 applyTheme(theme());
+/* 기록 이미지에 식사 시간 표시 (이 기기 설정, 기본 켜짐) — 시간 정렬은 그대로 */
+const mtOn=()=>{try{return localStorage.getItem('mtime')!=='0'}catch(_){return true}};
+function acctMtime(){acctSlot(`<div class="mut" style="margin:14px 0 6px">기록 이미지에 식사 시간 표시 (이 기기에만 적용)</div><div class="chips" id="mtm">${[['1','표시'],['0','숨김']].map(([v,t])=>`<button type="button" class="chip${(mtOn()?'1':'0')===v?' on':''}" data-a="mtime" data-v="${v}">${t}</button>`).join('')}</div>`)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a=mtime]');if(!b)return;try{localStorage.setItem('mtime',b.dataset.v)}catch(_){}document.querySelectorAll('#mtm .chip').forEach(x=>x.classList.toggle('on',x===b))});
 
 /* ===== 어제 식사 복사 / 트레이너 주간 요약 / 비밀번호 변경 ===== */
 
@@ -1487,7 +1492,7 @@ if(fd){pickFood(fd,g>0?g:0)}else{curFood=null;$('#fqty').hidden=true;$('#f_k').v
 /* ===== 작성 중 팝업 보호: 팝업 바깥을 눌러도 쓰던 내용을 지키고, '이어쓰기' 버튼으로 다시 열어요 ===== */
 (function(){
 let dirty=false,stashing=false;const sh=$('#sh'),sp=$('#sp');if(!sh||!sp)return;
-const KEEP='stp,stpk,qex,addset,adddrop,rmset,rmdrop,rmex,mvex,rmmain,addcd,rmcd,qfood,qstar,fpick,madd,mrm,rmimg,addbk,xdone,skind';
+const KEEP='stp,stpk,qex,addset,adddrop,rmset,rmdrop,rmex,mvex,rmmain,addcd,rmcd,qfood,qstar,fpick,madd,mrm,rmimg,addbk,xdone,skind,mtime';
 const inSp=e=>e.target&&e.target.closest&&e.target.closest('#sp');
 const pill=()=>$('#resume');
 const rmPill=()=>{const p=pill();if(p)p.remove()};
@@ -1630,7 +1635,7 @@ if(D.ms.length){shRR(c,X,y+3,12,34,6);c.fillStyle=ac;c.fill();T('식사',X+26,y,
   c.font='400 18px '+SHF;const gt=q[3]?' /'+q[3]+'g':' g',gw=c.measureText(gt).width;T(gt,X+SHI-26,yy+3,18,MUT,'right');T(String(v),X+SHI-26-gw,yy-3,24,INK,'right',SHF,900)});y+=52+mc.length*42+14;
  const cw=(SHI-14)/2,N=q=>Math.min(3,q.a.length)+(q.a.length>3?1:0),H=q=>76+N(q)*40;
  const dc=(q,x,yy,h)=>{const it=q.a.slice(0,3),more=q.a.length-it.length;shRR(c,x,yy,cw,h,22);c.strokeStyle=ln;c.lineWidth=2;c.stroke();
-  T(q.t,x+18,yy+14,30,INK,'left',SHJ);c.font='400 30px '+SHJ;const nw=c.measureText(q.t).width;T(shClock(q.ts),x+18+nw+10,yy+23,19,MUT);
+  T(q.t,x+18,yy+14,30,INK,'left',SHJ);c.font='400 30px '+SHJ;const nw=c.measureText(q.t).width;if(mtOn())T(shClock(q.ts),x+18+nw+10,yy+23,19,MUT);
   c.font='400 17px '+SHF;const kw=c.measureText(' kcal').width;T(' kcal',x+cw-18,yy+22,17,MUT,'right');T(String(Math.round(q.m.k)),x+cw-18-kw,yy+15,26,ac,'right',SHJ);
   let iy=yy+60;it.forEach(m=>{c.fillStyle=ln;c.fillRect(x+18,iy-4,cw-36,2);c.font='400 21px '+SHF;T(shFit(c,m.n+(m.amt?' '+m.amt:''),cw-36-64),x+18,iy+6,21,INK);T(String(Math.round(m.k)),x+cw-18,iy+8,19,MUT,'right');iy+=40});
   if(more){c.fillStyle=ln;c.fillRect(x+18,iy-4,cw-36,2);T('외 '+more+'개',x+18,iy+8,18,MUT)}};
@@ -1644,7 +1649,7 @@ T('건강 기록 앱'+(P.pg?' · '+P.pg:''),X+SHI,y+8,22,MUT,'right');
 const dt=new Date(P.day+'T00:00:00');T(dt.getFullYear()+'년 '+(dt.getMonth()+1)+'월 '+dt.getDate()+'일 ('+SHD[dt.getDay()]+')',X,y,28,MUT);y+=42;T('식사 사진',X,y,60,INK,'left',SHJ);y+=88;
 const w=(SHI-16)/2;P.ph.forEach((q,i)=>{const x=X+(i%2)*(w+16),yy=y+Math.floor(i/2)*(w+16),bm=P.imgs[q.m.id];
  c.save();shRR(c,x,yy,w,w,26);c.clip();c.fillStyle=bgc;c.fillRect(x,yy,w,w);if(bm){const s=Math.max(w/bm.width,w/bm.height),dw=bm.width*s,dh=bm.height*s;c.drawImage(bm,x+(w-dw)/2,yy+(w-dh)/2,dw,dh)}c.restore();
- const lb=q.t+' · '+shClock(q.ts);c.font='400 24px '+SHJ;const lw=c.measureText(lb).width+32;shRR(c,x+14,yy+w-58,lw,44,22);c.fillStyle='rgba(74,58,64,.68)';c.fill();T(lb,x+30,yy+w-50,24,'#fff','left',SHJ)});
+ const lb=mtOn()?q.t+' · '+shClock(q.ts):q.t;c.font='400 24px '+SHJ;const lw=c.measureText(lb).width+32;shRR(c,x+14,yy+w-58,lw,44,22);c.fillStyle='rgba(74,58,64,.68)';c.fill();T(lb,x+30,yy+w-50,24,'#fff','left',SHJ)});
 return y+Math.ceil(P.ph.length/2)*(w+16)-16+SHP+SHM}
 async function shRender(draw,P){const sc=document.createElement('canvas');sc.width=SHW;sc.height=100;const H=Math.ceil(draw(sc.getContext('2d'),P)),cv=document.createElement('canvas');cv.width=SHW;cv.height=H;P.H=H;draw(cv.getContext('2d'),P);const bl=await new Promise(r=>cv.toBlob(r,'image/png'));if(!bl)throw 0;return bl}
 async function shMealImgs(ms){const im={};for(const g of ms){if(!g.img)continue;try{const r=await fetch(g.img);if(r.ok)im[g.id]=await createImageBitmap(await r.blob())}catch(e){}}return im}
@@ -1771,6 +1776,13 @@ async function chk(){if(busy||$('#upd'))return;busy=true;try{const r=await fetch
 if(m&&m[1]!==cur){const d=document.createElement('button');d.id='upd';d.type='button';d.className='upd';d.textContent='새 버전이 있어요 · 눌러서 업데이트';
 d.onclick=()=>{try{navigator.serviceWorker.getRegistration().then(g=>g&&g.update()).catch(()=>{})}catch(_){}location.replace(location.pathname+'?v='+m[1])};document.body.appendChild(d)}}catch(_){}busy=false}
 setTimeout(chk,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+
+/* 달력을 옆으로 밀면 이전·다음 달로 넘어가요 (달력의 ‹ › 버튼과 같은 동작) */
+(function(){let x0=0,y0=0,el=null;
+document.addEventListener('touchstart',e=>{el=e.touches.length===1?e.target.closest('.cg,.mcal,.cw'):null;if(el){x0=e.touches[0].clientX;y0=e.touches[0].clientY}},{passive:true});
+document.addEventListener('touchend',e=>{if(!el)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0,c=el;el=null;if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.6)return;
+const b=c.parentNode.querySelector('[aria-label="'+(dx<0?'다음 달':'이전 달')+'"]');if(b)b.click()},{passive:true});
+})();
 </script>
 <!--SBMOCK--><script>
 /* 앱 시작 도우미: supabase 라이브러리를 여러 주소에서 차례로 받아 오고, 받아지면 앱 코드를 순서대로 실행해요.
