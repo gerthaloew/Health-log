@@ -1555,7 +1555,7 @@ function shSplit(x){const cs=(x.cardio||[]).reduce((t,c)=>t+(+c.k||0),0),k=wt(x)
 if(cs)r['유산소']=cs;if(rest)r[o.length?o.join('·'):k.includes('유산소')?'유산소':'운동']=(r[o.length?o.join('·'):k.includes('유산소')?'유산소':'운동']||0)+rest;return r}
 const shDur=t=>t>=3600?hms(t):String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
 const shVol=x=>(x.sets||[]).reduce((a,s)=>s.dn===-1?a:a+(+s.w||0)*(+s.r||0),0);
-async function shLoad(list){const im={};for(const x of list){const ms=(x.media||[]).slice(0,6);if(!ms.length)continue;await mxSign(x);for(const m of ms){if(m.kind!=='image'||!m.url)continue;try{const r=await fetch(m.url);if(!r.ok)continue;im[m.id]=await createImageBitmap(await r.blob())}catch(e){}}}return im}
+async function shLoad(list){const im={};for(const x of list){const ms=(x.media||[]).slice(0,6);if(!ms.length)continue;await mxSign(x);for(const m of ms){if(m.kind==='video'||!m.url)continue;try{const r=await fetch(m.url);if(!r.ok)continue;im[m.id]=await createImageBitmap(await r.blob())}catch(e){}}}return im}
 
 function shDraw(c,P){const ac=P.ac,bgc=shMix(ac,.07),pt=shMix(ac,.17),ln=shMix(ac,.15),INK='#4A3A40',MUT='#9C8890',X=SHM+SHP,L=P.list,one=L.length===1;let y=SHM+SHP;
 if(P.H){c.fillStyle=bgc;c.fillRect(0,0,SHW,P.H);c.fillStyle='#fff';shRR(c,SHM,SHM,SHW-2*SHM,P.H-2*SHM,36);c.fill();c.strokeStyle=ln;c.lineWidth=2;c.stroke()}
