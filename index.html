@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8">
+<html lang="ko"><head><meta name="build" content="e1b009a5dd"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>오늘 기록</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -271,6 +271,7 @@ body:has(#auth) .sh{z-index:60}
 .cyb{font-style:normal;font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--hl1);color:var(--ink);margin-left:6px;white-space:nowrap}
 .xmk{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:16px 16px calc(16px + env(safe-area-inset-bottom));background:var(--sf);border-radius:20px 20px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.18)}.xmk>b{display:block;margin-bottom:6px;color:var(--ink)}.xmk .xs{margin:6px 0;width:100%;box-sizing:border-box}.xmb{display:flex;gap:10px;margin-top:10px}.xmb .save{flex:1;margin:0}.xmb .cp{flex:none}
 .xq2{display:block;width:100%;margin:12px 0;padding:13px;border-radius:12px;border:1px dashed var(--pine);color:var(--pine);font-weight:600;background:transparent}
+.upd{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);z-index:60;background:var(--pine);color:var(--onp);border:0;border-radius:99px;padding:9px 16px;font:inherit;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.25);white-space:nowrap}
 </style>
 </head><body>
 <div id="auth" class="au"><div class="ap"><h1>건강 기록</h1><p class="mut">불러오는 중...</p></div></div>
@@ -1763,6 +1764,13 @@ a.innerHTML='<div class="ap"><h1>건강 기록</h1><p class="mut">연결이 오�
 
 /* 앱 파일을 기기에 저장해 두는 서비스 워커 등록 (연결이 불안정해도 앱 화면이 열려요) */
 try{if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}catch(_){}
+
+/* 새 버전 알림: 앱을 켤 때와 다시 열 때마다 서버의 최신 버전과 비교해서, 다르면 위쪽에 '업데이트' 안내를 띄워요 */
+(function(){const cur=(document.querySelector('meta[name=build]')||{}).content;if(!cur||location.protocol!=='https:')return;let busy=false;
+async function chk(){if(busy||$('#upd'))return;busy=true;try{const r=await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}),m=(await r.text()).match(/name="build" content="([^"]+)"/);
+if(m&&m[1]!==cur){const d=document.createElement('button');d.id='upd';d.type='button';d.className='upd';d.textContent='새 버전이 있어요 · 눌러서 업데이트';
+d.onclick=()=>{try{navigator.serviceWorker.getRegistration().then(g=>g&&g.update()).catch(()=>{})}catch(_){}location.replace(location.pathname+'?v='+m[1])};document.body.appendChild(d)}}catch(_){}busy=false}
+setTimeout(chk,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 </script>
 <!--SBMOCK--><script>
 /* 앱 시작 도우미: supabase 라이브러리를 여러 주소에서 차례로 받아 오고, 받아지면 앱 코드를 순서대로 실행해요.
