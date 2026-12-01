@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta name="build" content="ecbd83438f"><meta charset="utf-8">
+<html lang="ko"><head><meta name="build" content="fd4dba76f1"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>오늘 기록</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1555,6 +1555,8 @@ function shFit(c,t,w){t=String(t);if(c.measureText(t).width<=w)return t;while(t.
 function shWrap(c,t,w){const o=[];String(t).split('\n').forEach(p=>{let l='';for(const ch of p){if(c.measureText(l+ch).width>w&&l){o.push(l);l=ch}else l+=ch}o.push(l)});return o}
 const shTitle=x=>{const b=(x.b||[]).filter(p=>p!=='유산소'&&p!=='필라테스'),k=wt(x);return(k.length?k.join('·'):'운동')+(b.length?' · '+b.join('·'):'')};
 const shClock=v=>{const d=new Date(v);return isNaN(d)?'':new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'numeric',minute:'2-digit',hour12:true}).format(d)},shTime=x=>shClock(x.st||x.ts);
+/* 글자를 세로 가운데에 맞춰 그려요(cy=가운데 높이): '가' 글자의 실제 높이로 폰트마다 다른 위아래 여백을 보정 */
+const shTM=(c,t,x,cy,sz,col,al,f,w)=>{c.font=(w||400)+' '+sz+'px '+(f||SHF);c.textBaseline='alphabetic';const m=c.measureText('가'),o=(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2;c.fillStyle=col;c.textAlign=al||'left';c.textBaseline='alphabetic';c.fillText(t,x,cy+o);c.textBaseline='top'};
 const shT=(c,t,x,y,sz,col,al,f,w)=>{c.font=(w||400)+' '+sz+'px '+(f||SHF);c.fillStyle=col;c.textAlign=al||'left';c.fillText(t,x,y)};
 /* 운동 종류별 칼로리: 유산소 기록은 유산소로, 나머지는 고른 종류로 */
 function shSplit(x){const cs=(x.cardio||[]).reduce((t,c)=>t+(+c.k||0),0),k=wt(x),o=k.filter(v=>v!=='유산소'),rest=Math.max(0,(+x.k||0)-cs),r={};
@@ -1566,11 +1568,11 @@ async function shLoad(list){const im={};for(const x of list){const ms=(x.media||
 function shDraw(c,P){const ac=P.ac,bgc=shMix(ac,.07),pt=shMix(ac,.17),ln=shMix(ac,.15),INK='#4A3A40',MUT='#9C8890',X=SHM+SHP,L=P.list,one=L.length===1;let y=SHM+SHP;
 if(P.H){c.fillStyle=bgc;c.fillRect(0,0,SHW,P.H);c.fillStyle='#fff';shRR(c,SHM,SHM,SHW-2*SHM,P.H-2*SHM,36);c.fill();c.strokeStyle=ln;c.lineWidth=2;c.stroke()}
 c.textBaseline='top';
-const T=(t,x,yy,sz,col,al,f,w)=>shT(c,t,x,yy,sz,col,al,f,w),
+const T=(t,x,yy,sz,col,al,f,w)=>shT(c,t,x,yy,sz,col,al,f,w),TM=(t,x,cy,sz,col,al,f,w)=>shTM(c,t,x,cy,sz,col,al,f,w),
 kcol=k=>SHK[k]===undefined?MUT:SHK[k]||ac,
-pill=(t,x0,yy)=>{c.font='700 26px '+SHF;const w=c.measureText(t).width+48;shRR(c,x0,yy,w,52,26);c.fillStyle=pt;c.fill();T(t,x0+24,yy+11,26,ac,'left',SHF,700);return w},
-table=(cols,rows,sz)=>{shRR(c,X,y,SHI,52,16);c.fillStyle=pt;c.fill();let cx=X;cols.forEach(o=>{T(o.t,o.al==='l'?cx+18:cx+o.w/2,y+13,22,MUT,o.al==='l'?'left':'center');cx+=o.w});y+=52;
-rows.forEach(r=>{cx=X;cols.forEach((o,i)=>{const t=r[i]==null?'':String(r[i]);if(t){let s=i===0?26:sz||25;c.font=(i===0?700:i===cols.length-1||sz?700:400)+' '+s+'px '+SHF;while(s>16&&c.measureText(t).width>o.w-(o.al==='l'?24:8)){s--;c.font='700 '+s+'px '+SHF}T(i===0?shFit(c,t,o.w-24):t,o.al==='l'?cx+18:cx+o.w/2,y+17,s,INK,o.al==='l'?'left':'center',SHF,i===0||sz?700:400)}cx+=o.w});y+=64;c.fillStyle=ln;c.fillRect(X,y-2,SHI,2)})},
+pill=(t,x0,yy)=>{c.font='700 26px '+SHF;const w=c.measureText(t).width+48;shRR(c,x0,yy,w,52,26);c.fillStyle=pt;c.fill();TM(t,x0+24,yy+26,26,ac,'left',SHF,700);return w},
+table=(cols,rows,sz)=>{shRR(c,X,y,SHI,52,16);c.fillStyle=pt;c.fill();let cx=X;cols.forEach(o=>{TM(o.t,o.al==='l'?cx+18:cx+o.w/2,y+26,22,MUT,o.al==='l'?'left':'center');cx+=o.w});y+=52;
+rows.forEach(r=>{cx=X;cols.forEach((o,i)=>{const t=r[i]==null?'':String(r[i]);if(t){let s=i===0?26:sz||25;c.font=(i===0?700:i===cols.length-1||sz?700:400)+' '+s+'px '+SHF;while(s>16&&c.measureText(t).width>o.w-(o.al==='l'?24:8)){s--;c.font='700 '+s+'px '+SHF}TM(i===0?shFit(c,t,o.w-24):t,o.al==='l'?cx+18:cx+o.w/2,y+31,s,INK,o.al==='l'?'left':'center',SHF,i===0||sz?700:400)}cx+=o.w});y+=64;c.fillStyle=ln;c.fillRect(X,y-2,SHI,2)})},
 h2=(t,r)=>{shRR(c,X,y+3,12,34,6);c.fillStyle=ac;c.fill();T(t,X+26,y,34,INK,'left',SHJ);if(r)T(r,X+SHI,y+8,24,MUT,'right');y+=56};
 
 if(P.pg)T('건강 기록 앱 · '+P.pg,X+SHI,y+8,22,MUT,'right');
