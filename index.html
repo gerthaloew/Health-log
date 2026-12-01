@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta name="build" content="fd4dba76f1"><meta charset="utf-8">
+<html lang="ko"><head><meta name="build" content="dfeaa24c44"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>오늘 기록</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1657,7 +1657,7 @@ async function shRender(draw,P){const sc=document.createElement('canvas');sc.wid
 async function shMealImgs(ms){const im={};for(const g of ms){if(!g.img)continue;try{const r=await fetch(g.img);if(r.ok)im[g.id]=await createImageBitmap(await r.blob())}catch(e){}}return im}
 /* mode 없음=운동 이미지만, 'day'=요약+운동, 'meal'=식사 요약만 */
 async function shMake(list,day,mode){const D=mode?shDayData(day):null;if(mode==='meal'&&!D.ms.length)return toast('내보낼 식사 기록이 없어요');if(mode==='day'&&!D.ms.length&&!list.length&&!D.w0&&!D.sl)return toast('내보낼 기록이 없어요');if(!mode&&!list.length)return toast('내보낼 운동 기록이 없어요');toast('이미지 만드는 중…');
-try{try{await Promise.all(['400 20px "Jua"','400 20px "Gowun Dodum"','700 20px "Gowun Dodum"'].map(f=>document.fonts.load(f,'가나다0123 kg×'+(D?D.ms.map(m=>m.n+m.t+(m.it||[]).map(i=>i.n).join('')).join('')+'아침점심저녁간식오전오후외개목표달성어제대비기록하루오늘의식사탄수단백질지방':''))))}catch(e){}
+try{try{await Promise.all(['400 20px "Jua"','400 20px "Gowun Dodum"','700 20px "Gowun Dodum"'].map(f=>document.fonts.load(f,'가나다0123 kg×'+JSON.stringify(list.map(x=>({...x,media:0})))+(D?D.ms.map(m=>m.n+m.t+(m.it||[]).map(i=>i.n).join('')).join('')+'아침점심저녁간식오전오후외개목표달성어제대비기록하루오늘의식사탄수단백질지방':''))))}catch(e){}
 const ac=shHex(getComputedStyle(document.documentElement).getPropertyValue('--pine').trim()),out=[],two=mode==='day'&&list.length>0,imgs=D?await shMealImgs(D.ms):{},ph=D?D.g.filter(q=>imgs[q.m.id]):[],ch=[];const np=Math.ceil(ph.length/6),per=Math.ceil(ph.length/(np||1));for(let i=0;i<ph.length;i+=per)ch.push(ph.slice(i,i+per));
 const tot=(D?1:0)+ch.length+(!mode||two?1:0),pl=n=>tot>1?n+'/'+tot:'';let n=0;
 if(D)out.push(await shRender(shDrawDay,{D,day,ac,imgs,title:mode==='meal'?'오늘의 식사':day===baseDay()?'오늘의 기록':'하루 기록',pg:pl(++n)}));
