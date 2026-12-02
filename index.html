@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta name="build" content="33fa4b8b59"><meta charset="utf-8">
+<html lang="ko"><head><meta name="build" content="b7ebca96a5"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>오늘 기록</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -278,7 +278,7 @@ body:has(#auth) .sh{z-index:60}
 .rtd{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.rtd b{font-size:20px;margin-left:4px}
 .rtx{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.rtx em{font-style:normal;font-size:12px;color:var(--mut);width:100%}
 .rte{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0}.rth{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.rth span{display:flex;gap:2px}
-.rtp{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px}.rtp .chip{text-align:left;white-space:normal}
+.rtp{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px}.rtp .chip{text-align:left;white-space:normal}.rtp.rtn{flex-direction:row}.rtp.rtn .chip{flex:1;text-align:center;white-space:nowrap}
 </style>
 </head><body>
 <div id="auth" class="au"><div class="ap"><h1>건강 기록</h1><p class="mut">불러오는 중...</p></div></div>
@@ -1831,7 +1831,7 @@ on('wy',['웨이트']);on('wb',p.parts);if(p.pt)on('wg',['PT']);$('#wpart').hidd
 /* 분할 설정 시트 */
 function rtForm(){if(!RTE)RTE=JSON.parse(JSON.stringify((S.rt&&S.rt.days)||[]));if(RTN==null&&RTE.length>=2&&RTE.length<=5)RTN=RTE.length;
 const rows=RTE.map((d,i)=>`<div class="rte"><div class="rth"><b>${i+1}번째 날</b><span><button type="button" class="x" data-a="rtup" data-i="${i}" aria-label="위로">↑</button><button type="button" class="x" data-a="rtdn" data-i="${i}" aria-label="아래로">↓</button><button type="button" class="x" data-a="rtdel" data-i="${i}" aria-label="삭제">×</button></span></div>${chips('rt'+i,RT_TAGS,d.t,1)}</div>`).join('');
-$('#sp').innerHTML=`<h2>운동 분할 설정</h2><p class="mut" style="font-size:13px;margin:0 0 8px">먼저 몇 분할인지 고르고, 구성을 고르거나 직접 만들어요. 위에서부터 차례대로 돌아가고, 마지막으로 한 날의 다음 차례를 추천해요.</p><label>몇 분할로 할까요?</label><div class="rtp">${[2,3,4,5].map(n=>`<button type="button" class="chip${RTN===n?' on':''}" data-a="rtn" data-i="${n}">${n}분할</button>`).join('')}</div>${RTN?`<label>${RTN}분할 구성 고르기</label><div class="rtp">${RT_PRE.map((p,i)=>[p,i]).filter(x=>x[0][1].length===RTN).map(x=>`<button type="button" class="chip${RTPre===x[1]?' on':''}" data-a="rtpre" data-i="${x[1]}">${esc(x[0][0].split(' · ')[1])}</button>`).join('')}</div>`:''}<label>날 구성 <small class="mut">한 날에 할 부위를 모두 골라요</small></label>${rows||'<p class="empty">위에서 분할을 고르거나 아래 버튼으로 날을 추가해 주세요.</p>'}<button type="button" class="cp" data-a="rtadd">+ 날 추가</button><button type="button" class="save" data-a="rtsave" style="margin-top:14px">저장</button>${S.rt?'<button type="button" class="save" data-a="rtoff" style="margin-top:8px;background:var(--pt);color:var(--pine)">분할 해제</button>':''}`;$('#sh').hidden=false}
+$('#sp').innerHTML=`<h2>운동 분할 설정</h2><p class="mut" style="font-size:13px;margin:0 0 8px">먼저 몇 분할인지 고르고, 구성을 고르거나 직접 만들어요. 위에서부터 차례대로 돌아가고, 마지막으로 한 날의 다음 차례를 추천해요.</p><label>몇 분할로 할까요?</label><div class="rtp rtn">${[2,3,4,5].map(n=>`<button type="button" class="chip${RTN===n?' on':''}" data-a="rtn" data-i="${n}">${n}분할</button>`).join('')}</div>${RTN?`<label>${RTN}분할 구성 고르기</label><div class="rtp">${RT_PRE.map((p,i)=>[p,i]).filter(x=>x[0][1].length===RTN).map(x=>`<button type="button" class="chip${RTPre===x[1]?' on':''}" data-a="rtpre" data-i="${x[1]}">${esc(x[0][0].split(' · ')[1])}</button>`).join('')}</div>`:''}<label>날 구성 <small class="mut">한 날에 할 부위를 모두 골라요</small></label>${rows||'<p class="empty">위에서 분할을 고르거나 아래 버튼으로 날을 추가해 주세요.</p>'}<button type="button" class="cp" data-a="rtadd">+ 날 추가</button><button type="button" class="save" data-a="rtsave" style="margin-top:14px">저장</button>${S.rt?'<button type="button" class="save" data-a="rtoff" style="margin-top:8px;background:var(--pt);color:var(--pine)">분할 해제</button>':''}`;$('#sh').hidden=false}
 function rtRead(){RTE=RTE.map((d,i)=>({t:RT_TAGS.filter(x=>gv('rt'+i).includes(x))}))}
 async function loadRoutine(){const uid=viewAs?viewAs.id:me.id;try{const r=await sb.from('user_routines').select('*').eq('user_id',uid).maybeSingle();S.rt=r.data||null}catch(e){S.rt=null}}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=+b.dataset.i;
