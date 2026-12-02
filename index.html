@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta name="build" content="b7ebca96a5"><meta charset="utf-8">
+<html lang="ko"><head><meta name="build" content="314898abd3"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>오늘 기록</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1822,8 +1822,8 @@ if(!st)return`<section class="card rtc"><h3>운동 분할</h3><p class="mut" sty
 const d=st.days[st.cur],pk=rtPick(st,st.cur),nxt=st.days[(st.last+1+st.days.length)%st.days.length];
 return`<section class="card rtc"><h3>${st.doneToday?'오늘 운동 완료':'오늘의 추천'}<button type="button" class="rtl" data-a="rtedit">분할 설정</button></h3>
 <div class="rtd">${d.t.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}<b>${esc(rtLbl(d.t))}</b></div>
-<p class="mut" style="margin:6px 0 0;font-size:13px">${st.lw?`지난번 ${esc(rtLbl(st.days[st.last].t))} · ${st.ago===0?'오늘':st.ago+'일 전'} · ${esc(S.rt.name||st.days.length+'분할')} (${st.cur+1}/${st.days.length})`:'아직 기록이 없어서 첫 번째 날부터 시작해요'}</p>
-${st.doneToday?`<p class="mut" style="margin:6px 0 0;font-size:13px">다음 차례는 <b>${esc(rtLbl(nxt.t))}</b>이에요</p>`:`${pk.list.length?`<div class="rtx"><em>지난번 구성</em>${pk.list.map(x=>`<span class="tag">${esc(x.n)}</span>`).join('')}</div>`:''}${pk.fresh.length?`<div class="rtx"><em>오랜만에 해볼 운동</em>${pk.fresh.map(n=>`<span class="tag">${esc(n)}</span>`).join('')}</div>`:''}<button type="button" class="save" data-a="rtstart" style="margin-top:12px">이 구성으로 기록 시작</button>`}</section>`}
+<p class="mut" style="margin:6px 0 0;font-size:13px">${st.lw?`지난운동: ${esc(rtLbl(st.days[st.last].t))} · ${st.ago===0?'오늘':st.ago+'일 전'} · ${esc(S.rt.name||st.days.length+'분할')} (${st.cur+1}/${st.days.length})`:'아직 기록이 없어서 첫 번째 날부터 시작해요'}</p>
+${st.doneToday?`<p class="mut" style="margin:6px 0 0;font-size:13px">다음 차례는 <b>${esc(rtLbl(nxt.t))}</b>이에요</p>`:`${pk.list.length||pk.fresh.length?'<details class="fold rtf"><summary>오늘의 추천운동 보기</summary>':''}${pk.list.length?`<div class="rtx"><em>지난번 구성</em>${pk.list.map(x=>`<span class="tag">${esc(x.n)}</span>`).join('')}</div>`:''}${pk.fresh.length?`<div class="rtx"><em>오랜만에 해볼 운동</em>${pk.fresh.map(n=>`<span class="tag">${esc(n)}</span>`).join('')}</div>`:''}${pk.list.length||pk.fresh.length?'</details>':''}<button type="button" class="save" data-a="rtstart" style="margin-top:12px">이 구성으로 기록 시작</button>`}</section>`}
 /* 기록 창을 부위·종목이 채워진 채로 열기 */
 function rtStart(pt){const st=rtState();if(!st){window.wPre={parts:[],ex:[],pt:!!pt};return wForm()}const i=st.cur,d=st.days[i],pk=rtPick(st,i);window.wPre={parts:[...new Set(d.t.map(rtPart))],ex:pk.list.map(x=>({n:x.n,sets:Array.from({length:Math.max(1,Math.min(x.k,6))},()=>({w:'',r:''}))})),pt:!!pt};wForm()}
 function wPreApply(){const p=window.wPre;window.wPre=null;if(!p)return;const on=(g,v)=>document.querySelectorAll('[data-g="'+g+'"] .chip').forEach(b=>b.classList.toggle('on',v.includes(b.dataset.v)));
