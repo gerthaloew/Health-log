@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta name="build" content="e200ab0442"><meta charset="utf-8">
+<html lang="ko"><head><meta name="build" content="80e58eba1a"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>오늘 기록</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -615,7 +615,7 @@ r=await sb.from('workout_cardio').delete().eq('workout_id',x.id);if(r.error)thro
 const rows=setRows(x.id,ex);
 if(rows.length){r=await sb.from('workout_sets').insert(rows);if(r.error)throw r.error}
 if(cd.length){r=await sb.from('workout_cardio').insert(cd.map(c=>({workout_id:x.id,user_id:OID(),name:c.n.trim(),intensity:String(c.i).trim()||null,duration_min:c.t?+(c.t/60).toFixed(2):null,duration_sec:c.t||null,calories:parseInt(c.k)||null})));if(r.error)throw r.error}
-Object.assign(x,{y:o.kinds,g:o.categories,b:o.parts,n:o.main_exercise,k:kc,c:o.condition||'',notes:o.notes||'',du:o.duration_min,hr:o.avg_hr,ef:o.effort,di:o.distance_km,st:o.start_at||'',sets:rows.map(q=>({n:q.exercise,no:q.set_no,w:q.weight_kg,r:q.reps,dn:q.drop_no||0})),cardio:cd.map(c=>({n:c.n.trim(),i:String(c.i).trim(),t:c.t||null,k:parseInt(c.k)||null}))});
+Object.assign(x,{y:o.kinds,g:o.categories,b:o.parts,n:o.main_exercise,k:kc,c:o.condition||'',notes:o.notes||'',du:o.duration_min,hr:o.avg_hr,ef:o.effort,di:o.distance_km,st:o.start_at||'',sets:rows.map(q=>({n:q.exercise,no:q.set_no,w:q.weight_kg,r:q.reps,dn:q.drop_no||0,c:q.note||''})),cardio:cd.map(c=>({n:c.n.trim(),i:String(c.i).trim(),t:c.t||null,k:parseInt(c.k)||null}))});
 closeS();render();toast('저장했어요')}
 
 /* 체중·인바디 / 수면 기록: 카드에는 최근 2개만, '더보기'는 기간을 골라 보는 팝업 */
