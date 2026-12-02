@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta name="build" content="314898abd3"><meta charset="utf-8">
+<html lang="ko"><head><meta name="build" content="51390d9e0e"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>오늘 기록</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -38,7 +38,7 @@ main{max-width:480px;margin:0 auto;padding:8px 16px 130px}
 .row:first-of-type{border-top:0}.row .n{flex:1;min-width:0}.row .n small{display:block;color:var(--mut);font-size:12px}.row b{white-space:nowrap}
 .x{color:var(--mut);width:28px;height:28px;border-radius:50%}
 .empty{color:var(--mut);margin:4px 0}
-.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--pt);margin:2px 4px 0 0}
+.tag.fr{background:transparent;border:1px dashed var(--pine)}.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--pt);margin:2px 4px 0 0}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
 .chip{padding:7px 13px;border-radius:99px;background:var(--bg);border:1px solid var(--line)}.chip.on{background:var(--pine);color:var(--onp);border-color:var(--pine)}
 .ch{width:100%;height:auto}.ar{fill:var(--pine);opacity:.13}.ln{fill:none;stroke:var(--pine);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}.dt{fill:var(--pine)}
@@ -1815,17 +1815,20 @@ function rtPick(st,i){const d=st.days[i],tg=d.t;let prev=null;for(const w of (S.
 const list=prev?wGroup(prev).filter(g=>tg.includes(rtTagOf(g.n))||!rtTagOf(g.n)).map(g=>({n:g.n,k:g.sets.length})):[];
 const last={},cut=addDays(baseDay(),-21);(S.workouts||[]).forEach(w=>(w.sets||[]).forEach(s=>{if(!last[s.n]||w.d>last[s.n])last[s.n]=w.d}));
 const have=new Set(list.map(x=>x.n)),fresh=Object.keys(last).filter(n=>tg.includes(rtTagOf(n))&&last[n]<cut&&!have.has(n)).sort((a,b)=>last[a].localeCompare(last[b])).slice(0,3);
-return{prev,list,fresh}}
+/* 지난번 구성에 오랜만에 하는 운동을 골고루 섞기: 같은 부위 마지막 종목과 바꾸고, 자리가 없으면 덧붙임 */
+const mix=list.map(x=>({...x}));fresh.forEach(n=>{const t=rtTagOf(n),idx=mix.map((x,j)=>x.fr?-1:(rtTagOf(x.n)===t?j:-1)).filter(j=>j>=0);
+if(idx.length>=2)mix[idx[idx.length-1]]={n,k:3,fr:1};else mix.push({n,k:3,fr:1})});
+return{prev,list,fresh,mix}}
 /* 운동 탭 맨 위 카드 */
 function rtCard(){if(day!==baseDay())return'';const st=rtState();
 if(!st)return`<section class="card rtc"><h3>운동 분할</h3><p class="mut" style="margin:0 0 10px;font-size:13px">분할을 정해 두면 오늘 할 부위와 종목을 추천해 드려요</p><button type="button" class="save" data-a="rtedit">분할 정하기</button></section>`;
 const d=st.days[st.cur],pk=rtPick(st,st.cur),nxt=st.days[(st.last+1+st.days.length)%st.days.length];
 return`<section class="card rtc"><h3>${st.doneToday?'오늘 운동 완료':'오늘의 추천'}<button type="button" class="rtl" data-a="rtedit">분할 설정</button></h3>
 <div class="rtd">${d.t.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}<b>${esc(rtLbl(d.t))}</b></div>
-<p class="mut" style="margin:6px 0 0;font-size:13px">${st.lw?`지난운동: ${esc(rtLbl(st.days[st.last].t))} · ${st.ago===0?'오늘':st.ago+'일 전'} · ${esc(S.rt.name||st.days.length+'분할')} (${st.cur+1}/${st.days.length})`:'아직 기록이 없어서 첫 번째 날부터 시작해요'}</p>
-${st.doneToday?`<p class="mut" style="margin:6px 0 0;font-size:13px">다음 차례는 <b>${esc(rtLbl(nxt.t))}</b>이에요</p>`:`${pk.list.length||pk.fresh.length?'<details class="fold rtf"><summary>오늘의 추천운동 보기</summary>':''}${pk.list.length?`<div class="rtx"><em>지난번 구성</em>${pk.list.map(x=>`<span class="tag">${esc(x.n)}</span>`).join('')}</div>`:''}${pk.fresh.length?`<div class="rtx"><em>오랜만에 해볼 운동</em>${pk.fresh.map(n=>`<span class="tag">${esc(n)}</span>`).join('')}</div>`:''}${pk.list.length||pk.fresh.length?'</details>':''}<button type="button" class="save" data-a="rtstart" style="margin-top:12px">이 구성으로 기록 시작</button>`}</section>`}
+<p class="mut" style="margin:6px 0 0;font-size:13px">${st.lw?`지난운동: ${esc(rtLbl(st.days[st.last].t))} (${st.ago===0?'오늘':st.ago+'일 전'}) · ${esc(S.rt.name||st.days.length+'분할')} ${st.cur+1}/${st.days.length}`:'아직 기록이 없어서 첫 번째 날부터 시작해요'}</p>
+${st.doneToday?`<p class="mut" style="margin:6px 0 0;font-size:13px">다음 차례는 <b>${esc(rtLbl(nxt.t))}</b>이에요</p>`:`${pk.mix.length?'<details class="fold rtf"><summary>오늘의 추천운동 보기</summary><div class="rtx">'+pk.mix.map(x=>`<span class="tag${x.fr?' fr':''}">${x.fr?'✦ ':''}${esc(x.n)}</span>`).join('')+'</div>'+(pk.fresh.length?'<p class="mut" style="margin:6px 0 0;font-size:12px">✦ 3주 넘게 안 한 운동을 섞었어요</p>':'')+'<button type="button" class="save" data-a="rtstart" style="margin-top:12px">이 구성으로 기록 시작</button></details>':'<button type="button" class="save" data-a="rtstart" style="margin-top:12px">기록 시작</button>'}`}</section>`}
 /* 기록 창을 부위·종목이 채워진 채로 열기 */
-function rtStart(pt){const st=rtState();if(!st){window.wPre={parts:[],ex:[],pt:!!pt};return wForm()}const i=st.cur,d=st.days[i],pk=rtPick(st,i);window.wPre={parts:[...new Set(d.t.map(rtPart))],ex:pk.list.map(x=>({n:x.n,sets:Array.from({length:Math.max(1,Math.min(x.k,6))},()=>({w:'',r:''}))})),pt:!!pt};wForm()}
+function rtStart(pt){const st=rtState();if(!st){window.wPre={parts:[],ex:[],pt:!!pt};return wForm()}const i=st.cur,d=st.days[i],pk=rtPick(st,i);window.wPre={parts:[...new Set(d.t.map(rtPart))],ex:pk.mix.map(x=>({n:x.n,sets:Array.from({length:Math.max(1,Math.min(x.k,6))},()=>({w:'',r:''}))})),pt:!!pt};wForm()}
 function wPreApply(){const p=window.wPre;window.wPre=null;if(!p)return;const on=(g,v)=>document.querySelectorAll('[data-g="'+g+'"] .chip').forEach(b=>b.classList.toggle('on',v.includes(b.dataset.v)));
 on('wy',['웨이트']);on('wb',p.parts);if(p.pt)on('wg',['PT']);$('#wpart').hidden=false;if(!wd.ex.length)wd.ex=p.ex;if(!wd.main.length)wd.main=wd.ex.map(e=>e.n)}
 /* 분할 설정 시트 */
