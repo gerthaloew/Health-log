@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta name="build" content="abe69a502e"><meta charset="utf-8">
+<html lang="ko"><head><meta name="build" content="9b16eaf616"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>오늘 기록</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -563,6 +563,8 @@ const c=cyc();if(c){for(let i=0;i<3;i++){const st=addDays(c.next,i*c.avg);rg(st,
 return{p,f,o,w}}
 document.addEventListener('input',e=>{if(e.target.id==='f_pn'){const v=$('#pv2');if(v)v.textContent=e.target.value}});
 
+</script>
+<script type="text/app">
 /* ===== 운동 상세(종목/세트/중량/횟수), 부위 연동 드롭다운, 검색 ===== */
 var wd={main:[],ex:[],cd:[]},wq='';
 const EXD={'하체':['파워 레그프레스','불가리안 스플릿 스쿼트','스쿼트','스쿼트(머신)','스쿼트 프레스','스티프 데드리프트','핵 스쿼트'],'등':['티바 로우','투암 덤벨 로우','프론트 풀 다운','루마니안 데드리프트','바벨 로우','풀 업','랫 풀 다운'],'어깨':['덤벨 숄더프레스','체스트 서포티드 리어델트 플라이','스미스 숄더 프레스','바이킹 프레스'],'가슴':['인클라인 벤치프레스','벤치프레스','푸쉬업'],'팔':['바벨 컬','덤벨 컬','트라이셉스 푸쉬다운'],'복근':['크런치','레그 레이즈','플랭크']};
@@ -602,6 +604,8 @@ document.addEventListener('change',e=>{const t=e.target;if(t.id!=='f_mp'&&t.id!=
 if(v==='__new'){v=(prompt('종목 이름을 입력하세요')||'').trim();if(!v){refreshEx();return}addCustomEx(v)}
 if(t.id==='f_mp'){if(!wd.main.includes(v))wd.main.push(v);drawMain()}else{addEx(v)}refreshEx()});
 
+</script>
+<script type="text/app">
 /* ===== 안정성: 전체 불러오기, 비밀번호 재설정, 저장 중복 방지, 수정/삭제 ===== */
 var busy=false,recov=false;
 async function fetchAll(t,uid){let all=[];for(let i=0;;i++){const r=await sb.from(t).select('*').eq('user_id',uid).order(t==='goals'?'user_id':'id').range(i*1000,i*1000+999);if(r.error)return r;all=all.concat(r.data);if(r.data.length<1000)return{data:all,error:null}}}
@@ -650,6 +654,8 @@ async function dcyc(id,old){const r=await sb.from('cycle_logs').delete().eq('id'
 document.addEventListener('input',e=>{if(e.target.id==='f_k'||(e.target.dataset&&e.target.dataset.c==='k'))kTot()});
 const hms=s=>[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(v=>String(v).padStart(2,'0')).join(':');
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset||{};if(d.c&&/^t[hms]$/.test(d.c)&&wd.cd[+d.i]){const row=t.closest('.tsel'),v=n=>+row.querySelector('[data-c="'+n+'"]').value;wd.cd[+d.i].t=v('th')*3600+v('tm')*60+v('ts')}});
+</script>
+<script type="text/app">
 /* ===== 운동 기록 순서/부위/구분 개편, 유산소 조건부 표시, 수업 일정 ===== */
 const CARDIO=['인클라인 걷기','러닝머신','사이클','스텝밀'];
 function normCat(a){return(a||[]).map(v=>v==='Personal Training'?'PT':v).filter(v=>v!=='필라테스')}
@@ -694,6 +700,8 @@ const kind=gv('lk')[0]||'PT',o={start_at:fv('ld')+'T'+fv('lt')+':00+09:00',kind,
 const q=sp(o.start_at);Object.assign(l,{d:q.d,h:q.h,m:q.m,kind,no:o.session_no,memo:o.memo||''},o.status?{status:o.status}:{});sday=q.d;cmS=sday.slice(0,7);closeS();render();toast('저장했어요')}
 async function dlesson(id){const r=await sb.from('lessons').delete().eq('id',id);if(r.error)throw r.error;S.lessons=(S.lessons||[]).filter(x=>String(x.id)!==String(id));closeS();render();toast('삭제했어요')}
 
+</script>
+<script type="text/app">
 /* ===== 스케줄 날짜를 다른 탭과 분리, 종목 가나다순 ===== */
 var cmS,sday;
 function exFor(parts){const my=S.myex||[],seen={},out=[],ps=parts.length?parts:Object.keys(EXD),ko=(a,b)=>a.localeCompare(b,'ko');
