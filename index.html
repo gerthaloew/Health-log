@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta name="build" content="51390d9e0e"><meta charset="utf-8">
+<html lang="ko"><head><meta name="build" content="abe69a502e"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>오늘 기록</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -488,7 +488,7 @@ mb=[];closeS();render();toast('저장했어요')}
 
 /* 삭제, 복사, 로그인 등은 기존 클릭 처리보다 먼저 가로채서 서버에 반영해요 */
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,d=b.dataset;
-if(isRO()&&!(tab()==='schedule'&&me.p.role==='trainer'&&['pick','save','ledit','ulesson','dlesson'].includes(a)&&(!d.k||d.k==='lesson'))&&['fab','goal','edit','upd','qa','del','del2','ddel','pick','save','rmimg','wedit','bedit','cedit','uwork','ubody','dbody','ucyc','dcyc','ledit','ulesson','dlesson'].includes(a)){e.stopImmediatePropagation();if(a==='edit'){const x=S.meals.find(y=>String(y.id)===d.i);if(x)detail('meal',x.t);return}return toast(roMsg())}
+if(isRO()&&!(tab()==='schedule'&&me.p.role==='trainer'&&['pick','save','ledit','ulesson','dlesson'].includes(a)&&(!d.k||d.k==='lesson'))&&['fab','goal','edit','upd','qa','del','del2','ddel','pick','save','rmimg','wedit','bedit','cedit','uwork','ubody','dbody','ucyc','dcyc','ledit','ulesson','dlesson','rtedit','rtstart','rtsave','rtoff','wlog'].includes(a)){e.stopImmediatePropagation();if(a==='edit'){const x=S.meals.find(y=>String(y.id)===d.i);if(x)detail('meal',x.t);return}return toast(roMsg())}
 if(!['del','del2','qa','ddel','acct','logout','login','signup','clear','back','cday','cprev','cnext','cprev2','cnext2','vm','vback','saveg','rmmain','rmex','mvex','rmset','addset','addcd','rmcd','wdet','wedit','uwork','bedit','ubody','dbody','cedit','ucyc','dcyc','forgot','setpw','myrec','toadmin','ledit','ulesson','dlesson','sday','cprevS','cnextS'].includes(a))return;e.stopImmediatePropagation();let own=false;if(['del','del2','qa','ddel','saveg','uwork','ubody','dbody','ucyc','dcyc','setpw','ulesson','dlesson'].includes(a)){if(busy)return;busy=own=true}
 try{
 if(a==='acct')return acctSheet();
@@ -687,7 +687,7 @@ const lDot=l=>`<i class="ld" style="background:${wcol(l.kind)}"></i>`;
 function lsTxt(l){return pad(l.h)+'시 '+pad(l.m)+'분 '+l.kind+(l.no?' '+l.no+'회차':' 수업')+(l.status==='done'?' · 완료':l.status==='noshow'?' · 노쇼':'')}
 function lessonCard(){const a=lessonsOn(day);if(!a.length)return'';return`<section class="card"><h3>${day===baseDay()?'오늘 수업':md(day)+' 수업'}</h3>${a.map(l=>`<div class="row"><span class="n"><b>${lDot(l)}${lsTxt(l)}</b>${l.memo?`<small>${esc(l.memo)}</small>`:''}</span>${wlogOk(l)?`<button type="button" class="cp" data-a="wlog">일지 쓰기</button>`:''}</div>`).join('')}</section>`}
 /* 수업 시간이 지났고 그날 PT 일지가 아직 없으면 '일지 쓰기' 버튼을 보여요 */
-function wlogOk(l){if(day!==baseDay()||!['PT','OT'].includes(l.kind)||l.status==='cancelled'||l.status==='noshow')return false;const n=sp(new Date().toISOString());if(n.h*60+n.m<l.h*60+l.m)return false;return!dw(day).some(w=>(w.g||[]).includes('PT'))}
+function wlogOk(l){if(isRO()||day!==baseDay()||!['PT','OT'].includes(l.kind)||l.status==='cancelled'||l.status==='noshow')return false;const n=sp(new Date().toISOString());if(n.h*60+n.m<l.h*60+l.m)return false;return!dw(day).some(w=>(w.g||[]).includes('PT'))}
 function lessonForm(l){l=l||null;$('#sp').innerHTML=`<h2>${l?'수업 일정 수정':'수업 일정 등록'}</h2><label>날짜<input id="f_ld" type="date" value="${l?l.d:(tab()==='schedule'?(sday||day):day)}"></label><label>시간${tp5('lt',l?pad(l.h)+':'+pad(l.m):'10:00')}</label><label>수업 종류</label>${chips('lk',[...new Set([...ptKinds(),...(l&&(l.kind==='PT'||l.kind==='OT')?[l.kind]:[])])].sort().reverse().concat(['요가','필라테스','기타']),[l?l.kind:ptKinds()[0]])}<label>회차 (선택, 지난 PT 다음 회차가 자동으로 들어가요)<input id="f_ln" inputmode="numeric" placeholder="예: 12" value="${l&&l.no?l.no:nextNo('PT')}" data-auto="${l?'0':'1'}"></label>${l?'<label>상태</label>'+chips('ls',['예정','완료','취소','노쇼'],[SR[l.status]||'예정']):''}<label>메모 (선택)<input id="f_lm" value="${l?esc(l.memo):''}"></label>${l?`<button class="save" data-a="ulesson" data-i="${l.id}">저장</button><button class="save" data-a="dlesson" data-i="${l.id}" style="background:none;color:var(--fat);margin-top:0">삭제</button>`:'<button class="save" data-a="save" data-k="lesson">저장</button>'}`;$('#sh').hidden=false}
 async function ulesson(id){const l=(S.lessons||[]).find(x=>String(x.id)===String(id));if(!l)return;if(!fv('ld')||!fv('lt'))return toast('날짜와 시간을 입력해 주세요');
 const kind=gv('lk')[0]||'PT',o={start_at:fv('ld')+'T'+fv('lt')+':00+09:00',kind,session_no:parseInt(fv('ln'))||null,memo:fv('lm')||null,...(gv('ls')[0]?{status:SM[gv('ls')[0]]}:{})};if(kind==='OT'&&otCount(fv('ld').slice(0,7),l.id)>=OTMAX)return toast('OT는 한 달에 '+OTMAX+'회까지만 등록할 수 있어요');const r=await sb.from('lessons').update(o).eq('id',l.id);if(r.error)throw r.error;
@@ -1820,13 +1820,13 @@ const mix=list.map(x=>({...x}));fresh.forEach(n=>{const t=rtTagOf(n),idx=mix.map
 if(idx.length>=2)mix[idx[idx.length-1]]={n,k:3,fr:1};else mix.push({n,k:3,fr:1})});
 return{prev,list,fresh,mix}}
 /* 운동 탭 맨 위 카드 */
-function rtCard(){if(day!==baseDay())return'';const st=rtState();
-if(!st)return`<section class="card rtc"><h3>운동 분할</h3><p class="mut" style="margin:0 0 10px;font-size:13px">분할을 정해 두면 오늘 할 부위와 종목을 추천해 드려요</p><button type="button" class="save" data-a="rtedit">분할 정하기</button></section>`;
+function rtCard(){if(day!==baseDay())return'';const st=rtState(),ro=isRO();
+if(!st)return ro?'':`<section class="card rtc"><h3>운동 분할</h3><p class="mut" style="margin:0 0 10px;font-size:13px">${viewAs?'아직 분할이 없어요. 회원이 모르면 대신 정해 줄 수 있어요':'분할을 정해 두면 오늘 할 부위와 종목을 추천해 드려요'}</p><button type="button" class="save" data-a="rtedit">분할 정하기</button></section>`;
 const d=st.days[st.cur],pk=rtPick(st,st.cur),nxt=st.days[(st.last+1+st.days.length)%st.days.length];
-return`<section class="card rtc"><h3>${st.doneToday?'오늘 운동 완료':'오늘의 추천'}<button type="button" class="rtl" data-a="rtedit">분할 설정</button></h3>
+return`<section class="card rtc"><h3>${st.doneToday?'오늘 운동 완료':'오늘의 추천'}${ro?'':'<button type="button" class="rtl" data-a="rtedit">분할 설정</button>'}</h3>
 <div class="rtd">${d.t.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}<b>${esc(rtLbl(d.t))}</b></div>
 <p class="mut" style="margin:6px 0 0;font-size:13px">${st.lw?`지난운동: ${esc(rtLbl(st.days[st.last].t))} (${st.ago===0?'오늘':st.ago+'일 전'}) · ${esc(S.rt.name||st.days.length+'분할')} ${st.cur+1}/${st.days.length}`:'아직 기록이 없어서 첫 번째 날부터 시작해요'}</p>
-${st.doneToday?`<p class="mut" style="margin:6px 0 0;font-size:13px">다음 차례는 <b>${esc(rtLbl(nxt.t))}</b>이에요</p>`:`${pk.mix.length?'<details class="fold rtf"><summary>오늘의 추천운동 보기</summary><div class="rtx">'+pk.mix.map(x=>`<span class="tag${x.fr?' fr':''}">${x.fr?'✦ ':''}${esc(x.n)}</span>`).join('')+'</div>'+(pk.fresh.length?'<p class="mut" style="margin:6px 0 0;font-size:12px">✦ 3주 넘게 안 한 운동을 섞었어요</p>':'')+'<button type="button" class="save" data-a="rtstart" style="margin-top:12px">이 구성으로 기록 시작</button></details>':'<button type="button" class="save" data-a="rtstart" style="margin-top:12px">기록 시작</button>'}`}</section>`}
+${st.doneToday?`<p class="mut" style="margin:6px 0 0;font-size:13px">다음 차례는 <b>${esc(rtLbl(nxt.t))}</b>이에요</p>`:`${pk.mix.length?'<details class="fold rtf"><summary>오늘의 추천운동 보기</summary><div class="rtx">'+pk.mix.map(x=>`<span class="tag${x.fr?' fr':''}">${x.fr?'✦ ':''}${esc(x.n)}</span>`).join('')+'</div>'+(pk.fresh.length?'<p class="mut" style="margin:6px 0 0;font-size:12px">✦ 3주 넘게 안 한 운동을 섞었어요</p>':'')+(ro?'':'<button type="button" class="save" data-a="rtstart" style="margin-top:12px">이 구성으로 기록 시작</button>')+'</details>':(ro?'':'<button type="button" class="save" data-a="rtstart" style="margin-top:12px">기록 시작</button>')}`}</section>`}
 /* 기록 창을 부위·종목이 채워진 채로 열기 */
 function rtStart(pt){const st=rtState();if(!st){window.wPre={parts:[],ex:[],pt:!!pt};return wForm()}const i=st.cur,d=st.days[i],pk=rtPick(st,i);window.wPre={parts:[...new Set(d.t.map(rtPart))],ex:pk.mix.map(x=>({n:x.n,sets:Array.from({length:Math.max(1,Math.min(x.k,6))},()=>({w:'',r:''}))})),pt:!!pt};wForm()}
 function wPreApply(){const p=window.wPre;window.wPre=null;if(!p)return;const on=(g,v)=>document.querySelectorAll('[data-g="'+g+'"] .chip').forEach(b=>b.classList.toggle('on',v.includes(b.dataset.v)));
