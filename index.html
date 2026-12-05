@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta name="build" content="9b16eaf616"><meta charset="utf-8">
+<html lang="ko"><head><meta name="build" content="776ce07cd3"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>오늘 기록</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -989,6 +989,8 @@ async function adminUI(){document.body.classList.remove('in','ro','vw');viewAs=n
 try{await loadDash()}catch(e){DASH=null}renderDash()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='dfil'){dFilter=b.dataset.v;renderDash()}if(b.dataset.a==='drefresh')adminUI()});
 
+</script>
+<script type="text/app">
 /* ===== 트레이너 메모 / 수업 후 피드백 ===== */
 const isStaff=()=>me&&['trainer','admin'].includes(me.p.role);
 async function loadNotes(){try{const r=await sb.from('trainer_notes').select('*').eq('member_id',OID()).order('note_date',{ascending:false}).order('created_at',{ascending:false}).limit(30);S.notes=r.error?[]:(r.data||[])}catch(e){S.notes=[]}try{const p=await sb.from('pt_packages').select('total,mem_start,mem_end').eq('member_id',OID()).maybeSingle();S.pt=p.data||null}catch(e){S.pt=null}try{const h=await sb.from('pt_payments').select('*').eq('member_id',OID()).order('paid_at',{ascending:false}).order('created_at',{ascending:false}).limit(5);S.pay=Array.isArray(h.data)?h.data:[]}catch(e){S.pay=[]}}
@@ -1013,6 +1015,8 @@ if(a==='nsave'){if(busy)return;const t=$('#f_nb').value.trim();if(!t||!fv('nd'))
 if(a==='ndel'){if(busy)return;busy=true;try{const r=await sb.from('trainer_notes').delete().eq('id',d.i);if(r.error)throw r.error;S.notes=(S.notes||[]).filter(x=>x.id!==d.i);render();toast('삭제했어요')}catch(err){toast('삭제하지 못했어요')}finally{busy=false}}
 });
 
+</script>
+<script type="text/app">
 /* ===== 트레이너 수업 캘린더, 계정 화면 정리 ===== */
 var SHOW_REG=false,dView='list',cM='',cSel='',CL=[];
 function dTabs(){return`<div class="dtabs"><button data-a="dview" data-v="list" class="${dView==='list'?'on':''}">오늘 현황</button><button data-a="dview" data-v="wk" class="${dView==='wk'?'on':''}">주간 요약</button><button data-a="dview" data-v="cal" class="${dView==='cal'?'on':''}">수업 캘린더</button>${SHOW_REG?`<button data-a="dview" data-v="reg" class="${dView==='reg'?'on':''}">등록 관리${regN()?' ('+regN()+')':''}</button>`:''}</div>`}
@@ -1326,6 +1330,8 @@ const mtOn=()=>{try{return localStorage.getItem('mtime')!=='0'}catch(_){return t
 function acctMtime(){acctSlot(`<div class="mut" style="margin:14px 0 6px">기록 이미지에 식사 시간 표시 (이 기기에만 적용)</div><div class="chips" id="mtm">${[['1','표시'],['0','숨김']].map(([v,t])=>`<button type="button" class="chip${(mtOn()?'1':'0')===v?' on':''}" data-a="mtime" data-v="${v}">${t}</button>`).join('')}</div>`)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a=mtime]');if(!b)return;try{localStorage.setItem('mtime',b.dataset.v)}catch(_){}document.querySelectorAll('#mtm .chip').forEach(x=>x.classList.toggle('on',x===b))});
 
+</script>
+<script type="text/app">
 /* ===== 어제 식사 복사 / 트레이너 주간 요약 / 비밀번호 변경 ===== */
 
 /* --- 어제 식사 복사: 그날 아직 기록이 없는 끼니만, 어제 먹은 그대로 가져와요 --- */
@@ -1428,6 +1434,8 @@ if(b.dataset.a==='mwopen'){mwStart='';mwSheet();return}
 mwStart=addDays(mwStart,+b.dataset.v);if(mwStart>monOf(baseDay()))mwStart=monOf(baseDay());mwSheet()});
 document.addEventListener('keydown',e=>{const b=e.target.closest&&e.target.closest('.wkc[data-a=mwopen]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();b.click()}});
 
+</script>
+<script type="text/app">
 /* --- 주간 리포트 이미지 (캔버스로 그려서 저장/공유) --- */
 function wkReportBlob(r,dates,el){const W=1080,H=1560,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),F="'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif",
 rr=(x,y,w,h,rad,fill,stroke)=>{g.beginPath();g.roundRect(x,y,w,h,rad);if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=3;g.stroke()}},
@@ -1476,6 +1484,8 @@ try{localStorage.setItem('bk_last',baseDay())}catch(x){}
 renderDash();toast(bad?'백업했지만 '+bad+'개 표를 못 읽었어요 ('+Object.keys(out.errors).join(', ')+')':'백업을 저장했어요 · 기록 '+tot+'건')}
 catch(x){toast('백업하지 못했어요: '+(x.message||''))}finally{busy=false}});
 
+</script>
+<script type="text/app">
 /* --- 비밀번호 변경 (설정 화면) --- */
 /* 설정 화면에서 '회원 탈퇴 · 로그아웃 · 닫기' 줄 바로 앞에 끼워 넣어요 */
 function acctSlot(html){const sp=$('#sp');if(!sp)return;const t=[...sp.querySelectorAll('button')].find(b=>/회원 탈퇴/.test(b.textContent)||b.dataset.a==='logout');if(t)t.insertAdjacentHTML('beforebegin',html);else sp.insertAdjacentHTML('beforeend',html)}
@@ -1543,6 +1553,8 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sh.hidden){e.stopPropagation();if(!stash())closeS()}},true);
 })();
 
+</script>
+<script type="text/app">
 /* ===== 운동 사진·영상: 종목 카드마다 붙이기 / 눌러서 크게 보기 / 삭제. 사진은 자동으로 줄이고, 영상은 30초·30MB까지 ===== */
 const MX_MAX=30*1024*1024,MX_SEC=30;
 const mxOne=(x,m)=>`<button type="button" class="mth" data-a="mxview" data-w="${x.id}" data-m="${m.id}" aria-label="${m.kind==='video'?'영상':'사진'} 크게 보기">${m.url?(m.kind==='video'?`<video src="${m.url}#t=0.1" preload="metadata" muted playsinline></video><i class="mpl">▶</i>`:`<img src="${m.url}" alt="">`):'<span class="mld"></span>'}</button>`;
