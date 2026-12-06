@@ -8,6 +8,7 @@ root=os.path.dirname(os.path.abspath(__file__))
 url='file://'+root+'/testbuild/index.html'
 SKIP={'smoke20'}                 # 다른 인자가 필요한 별도 시험
 OUT_ERR_OK={'smoke28','smoke39'} # 알려진 안내 메시지가 출력에 나오는 시험 (샌드박스 네트워크, 가짜 응답)
+WEBKIT_SKIP={'smoke4':'사파리 엔진에는 알림 API가 없어 시험용 설정이 안 맞아요','smoke40':'사파리 엔진은 Touch 객체를 직접 만들 수 없어 시험을 못 돌려요'} # 앱 문제가 아니라 시험 환경 차이
 warn='--warn' in sys.argv
 ci=os.environ.get('GITHUB_ACTIONS')=='true'
 subprocess.run([sys.executable,root+'/tests/build_test.py'],check=True,stdout=subprocess.DEVNULL)
@@ -16,6 +17,7 @@ bad=[];t0=time.time()
 for f in files:
     name=os.path.basename(f)[:-3]
     if name in SKIP: continue
+    if os.environ.get('PW_BROWSER')=='webkit' and name in WEBKIT_SKIP: print('건너뜀',name,'-',WEBKIT_SKIP[name]); continue
     try:
         r=subprocess.run([sys.executable,f,url],capture_output=True,text=True,timeout=180)
         out=(r.stdout or '')+(r.stderr or ''); code=r.returncode
