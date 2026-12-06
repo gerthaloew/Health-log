@@ -1,0 +1,36 @@
+# 사용법: python3 tests/smoke.py <주소>   (여러 화면을 열어 보고 오류와 결과를 출력해요)
+import sys
+from playwright.sync_api import sync_playwright
+url=sys.argv[1]
+with sync_playwright() as p:
+    b=getattr(p,__import__('os').environ.get('PW_BROWSER','chromium')).launch();pg=b.new_page(viewport={'width':375,'height':800},device_scale_factor=1,has_touch=True,is_mobile=True)
+    errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg.goto(url);pg.wait_for_timeout(400)
+    pg.evaluate("var au=document.querySelector('#auth');if(au)au.remove();me={id:'u1',p:{role:'member'}};viewAs=null;document.body.classList.add('in');S.meals=[];S.body=Array.from({length:14},(_,i)=>({id:'b'+i,d:'2026-11-'+String(i+1).padStart(2,'0'),w:60+i/10}));render()")
+    pg.evaluate("sheet('meal')");pg.wait_for_timeout(200)
+    for q in ['요거트','바나나']:
+        pg.fill('#fq',q);pg.wait_for_timeout(150);pg.click('#fres .chip');pg.click('[data-a=madd]')
+    pg.fill('#fq','블루베리');pg.fill('#f_k','30');pg.click('[data-a=msave]');pg.wait_for_timeout(500)
+    print('식사:',pg.evaluate("S.meals.map(m=>m.n+' | '+Math.round(m.k)+' | items '+(m.it?m.it.length:0))"))
+    pg.evaluate("location.hash='#body'");pg.wait_for_timeout(300)
+    print('체중행:',pg.evaluate("document.querySelectorAll('[data-a=bedit]').length"))
+    pg.click('[data-a=hist][data-k=body]');pg.wait_for_timeout(200)
+    print('더보기 팝업 행:',pg.evaluate("document.querySelectorAll('#sp [data-a=bedit]').length"));pg.evaluate('closeS()')
+    pg.click('[data-a=sleepset]');pg.fill('#f_sa','23:30');pg.fill('#f_sb','07:00');pg.wait_for_timeout(100)
+    print('수면합계:',pg.evaluate("$('#slsum').textContent"))
+    pg.click('[data-a=sleepsave]');pg.wait_for_timeout(400)
+    pg.evaluate("location.hash='#today'");pg.wait_for_timeout(300)
+    print('오늘수면:',pg.evaluate("[...document.querySelectorAll('section.card')].filter(c=>c.innerText.startsWith('수면')).map(c=>c.innerText.replace(/\\n/g,' | '))"))
+    pg.evaluate("wForm();wd.ex=[{n:'스쿼트',sets:[{w:'60',r:'10'}]},{n:'레그프레스',sets:[{w:'100',r:'12'}]}];drawSets()");pg.click('[data-g=wy] [data-v=웨이트]');pg.wait_for_timeout(200)
+    pg.click('[data-a=mvex][data-i="1"][data-dir="-1"]');pg.wait_for_timeout(100)
+    print('순서:',pg.evaluate("wd.ex.map(e=>e.n)"))
+    for name,js in [('생리','sheet("cycle")'),('수업','lessonForm()'),('수면','sheet("sleep")'),('운동','sheet("workout")'),('목표','sheet("goal")')]:
+        pg.evaluate(js);pg.wait_for_timeout(200)
+        print(name,'닫기버튼',pg.evaluate("[...document.querySelectorAll('#sp [data-a=shut]')].length"),'넘침',pg.evaluate("document.documentElement.scrollWidth>innerWidth"))
+        pg.evaluate("closeS()")
+    pg.evaluate("acctSheet()");pg.wait_for_timeout(100)
+    print('계정버튼:',pg.evaluate("[...document.querySelectorAll('#sp button')].map(b=>b.innerText).join(' / ')"))
+    pg.evaluate("closeS();me={id:'t1',p:{role:'trainer'}};me.members=[{id:'m1',display_name:'회원A',staff_consent:true}];DASH={today:baseDay(),hr:12,lessons:[],rows:[]};renderDash()");pg.wait_for_timeout(200)
+    print('대시보드:',pg.evaluate("document.querySelector('.ap h1')?.innerText"))
+    print('오류:',errs)
+    b.close()

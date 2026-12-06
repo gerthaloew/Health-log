@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta name="build" content="a1ab3d437f"><meta charset="utf-8">
+<html lang="ko"><head><meta name="build" content="243948daf8"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>오늘 기록</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -295,7 +295,7 @@ body:has(#auth) .sh{z-index:60}
 <script type="text/app">
 /* 운영자 설정 — 아래 한 줄만 바꾸면 하단 안내, 개인정보처리방침, 이용약관의 문의 주소가 모두 바뀌어요 */
 const SUPPORT_EMAIL='gerthaloew@gmail.com';
-const APP_VER='2026.11.16';
+const APP_VER='1.1.0'; // 버전 규칙: 큰 기능이 늘면 가운데 숫자(1.2.0), 고치기만 하면 끝 숫자(1.1.1). 바꿀 때 CHANGELOG.md도 같이 적어요
 /* 알림(웹 푸시) 공개 키 — 공개돼도 되는 값이에요 */
 const PUSH_PUBLIC_KEY='BCt_7likF-ePk24B-e8nXKeFZQk5sZP21psMMjqeCCP4ZgPV0yz_prTkEM7gm0XyQPPmbooJlhzQwPVg3puxgWY';
 </script>
@@ -446,7 +446,7 @@ await loadWx();await loadLessons();await loadRoutine();await loadNotes();await l
 async function start(u){me={id:u.id};const r=await sb.from('profiles').select('*').eq('id',u.id).maybeSingle();me.p=r.data||{};if(['trainer','admin'].includes(me.p.role))return void await adminUI();document.body.classList.add('in');if(me.p.is_demo){try{await sb.rpc('reset_demo')}catch(_){}document.body.classList.add('ro');showDemoBar()}await loadAll();const a=$('#auth');if(a)a.remove();await checkLink()}
 sb.auth.onAuthStateChange((ev,s)=>{if(ev==='PASSWORD_RECOVERY'){recov=true;setTimeout(resetUI,0);return}setTimeout(()=>{if(recov)return;if(s&&s.user){if(!me||me.id!==s.user.id)start(s.user)}else{me=null;S.meals=[];S.workouts=[];S.body=[];S.cycle=[];S.dday=[];authUI()}},0)});
 
-function _acctBase(){const p=(me&&me.p)||{};$('#sp').innerHTML=`<h2>설정</h2><div class="row"><span>이름</span><b>${esc(p.display_name||'')}</b></div><div class="row"><span>유형</span><b>${p.role==='trainer'?'트레이너':'회원'}</b></div><label style="margin-top:12px">성별</label>${chips('ag',['여성','남성'],[p.gender==='male'?'남성':'여성'])}${p.role==='member'?`<div class="row" style="margin-top:12px"><span>개인정보 제공 동의</span><b>${p.staff_consent?'동의함':'동의 필요'}</b></div><p class="mut" style="margin:4px 0 0;font-size:12px">${p.staff_consent?'가입과 트레이너 연결 시 담당 트레이너의 열람·입력·수정에 동의한 상태예요.':'담당 트레이너를 연결하면 열람·입력·수정에 동의하게 돼요.'}</p>`:''}<button class="cp" data-a="saveg">설정 저장</button>${['trainer','admin'].includes(p.role)?'<button class="save" data-a="toadmin" style="margin-top:12px;background:var(--pt);color:var(--pine)">회원 관리 화면으로</button>':''}<button class="save" data-a="logout" style="margin-top:12px">로그아웃</button><button class="save" data-a="shut" style="background:none;color:var(--mut);margin-top:0">닫기</button>`;$('#sh').hidden=false}
+function _acctBase(){const p=(me&&me.p)||{};$('#sp').innerHTML=`<h2>설정</h2><div class="row"><span>이름</span><b>${esc(p.display_name||'')}</b></div><div class="row"><span>유형</span><b>${p.role==='trainer'?'트레이너':'회원'}</b></div><div class="row"><span>앱 버전</span><b>v${APP_VER}${(document.querySelector('meta[name=build]')||{}).content?' · '+document.querySelector('meta[name=build]').content.slice(0,6):''}</b></div><label style="margin-top:12px">성별</label>${chips('ag',['여성','남성'],[p.gender==='male'?'남성':'여성'])}${p.role==='member'?`<div class="row" style="margin-top:12px"><span>개인정보 제공 동의</span><b>${p.staff_consent?'동의함':'동의 필요'}</b></div><p class="mut" style="margin:4px 0 0;font-size:12px">${p.staff_consent?'가입과 트레이너 연결 시 담당 트레이너의 열람·입력·수정에 동의한 상태예요.':'담당 트레이너를 연결하면 열람·입력·수정에 동의하게 돼요.'}</p>`:''}<button class="cp" data-a="saveg">설정 저장</button>${['trainer','admin'].includes(p.role)?'<button class="save" data-a="toadmin" style="margin-top:12px;background:var(--pt);color:var(--pine)">회원 관리 화면으로</button>':''}<button class="save" data-a="logout" style="margin-top:12px">로그아웃</button><button class="save" data-a="shut" style="background:none;color:var(--mut);margin-top:0">닫기</button>`;$('#sh').hidden=false}
 
 /* 저장(서버)로 바꾼 함수들: 위의 같은 이름 함수를 덮어써요 */
 async function _doSave(k){let to='today';
@@ -926,7 +926,7 @@ return`<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="체중 변
 
 /* ===== 개인정보 처리방침, 회원 탈퇴 ===== */
 const OP_CONTACT=SUPPORT_EMAIL+' (앱 안의 문의·버그 신고로도 접수할 수 있어요)';
-const privBody=()=>`<div class="mut" style="font-size:12px;line-height:1.65;margin-top:6px"><b>1. 수집 항목</b><br>이메일, 이름, 성별, 그리고 직접 입력한 건강 기록(식사, 식사 사진, 운동, 체중, 체성분, 생리주기, 수업 일정). 건강 정보는 민감정보에 해당해요.<br><b>2. 이용 목적</b><br>기록 서비스 제공, 담당 트레이너와 관리자의 회원 관리.<br><b>3. 제3자 열람과 대리 입력</b><br>동의한 경우에만 담당 트레이너와 관리자가 내 모든 기록(생리주기 포함)을 보고, 필요하면 회원을 대신해 입력·수정할 수 있어요. 동의는 가입할 때 받으며, 철회하려면 회원 탈퇴를 하거나 문의로 요청해 주세요.<br><b>4. 보관과 삭제</b><br>회원 탈퇴 시 모든 기록과 사진을 즉시 삭제해요.<br><b>5. 처리 위탁</b><br>데이터 저장은 Supabase, 앱 배포는 GitHub Pages를 사용하며 서버가 국외에 있을 수 있어요.<br><b>6. 이용자 권리</b><br>열람, 수정, 삭제, 동의 철회(회원 탈퇴)를 요구할 수 있어요.<br><b>7. 문의</b><br>${esc(OP_CONTACT)}</div>`;
+const privBody=()=>`<div class="mut" style="font-size:12px;line-height:1.65;margin-top:6px"><b>1. 수집 항목</b><br>이메일, 이름, 성별, 그리고 직접 입력한 건강 기록(식사, 식사 사진, 운동, 체중, 체성분, 생리주기, 수업 일정). 건강 정보는 민감정보에 해당해요. 앱에서 오류가 나면 오류 내용, 앱 버전, 기기와 브라우저 종류가 함께 기록돼요(건강 기록 내용은 포함되지 않아요).<br><b>2. 이용 목적</b><br>기록 서비스 제공, 담당 트레이너와 관리자의 회원 관리, 오류 확인과 앱 개선.<br><b>3. 제3자 열람과 대리 입력</b><br>동의한 경우에만 담당 트레이너와 관리자가 내 모든 기록(생리주기 포함)을 보고, 필요하면 회원을 대신해 입력·수정할 수 있어요. 동의는 가입할 때 받으며, 철회하려면 회원 탈퇴를 하거나 문의로 요청해 주세요.<br><b>4. 보관과 삭제</b><br>회원 탈퇴 시 모든 기록과 사진을 즉시 삭제해요.<br><b>5. 처리 위탁</b><br>데이터 저장은 Supabase, 앱 배포는 GitHub Pages를 사용하며 서버가 국외에 있을 수 있어요.<br><b>6. 이용자 권리</b><br>열람, 수정, 삭제, 동의 철회(회원 탈퇴)를 요구할 수 있어요.<br><b>7. 문의</b><br>${esc(OP_CONTACT)}</div>`;
 const privHTML=()=>`<details style="margin:10px 0"><summary class="cp">개인정보 처리방침 보기</summary>${privBody()}</details>`;
 function acctPriv(){const p=(me&&me.p)||{},el=$('#sp').querySelector('[data-a="logout"]');if(el)el.insertAdjacentHTML('beforebegin',privHTML()+(p.role==='member'?'<button class="save" data-a="delask" style="margin-top:12px;background:none;color:var(--mut)">회원 탈퇴</button>':''))};
 function authUI(m,d){_authBase(m,d);const x=$('#a_x');if(x)x.insertAdjacentHTML('beforeend',privHTML())};
@@ -1490,7 +1490,7 @@ else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.down
 catch(x){toast('저장하지 못했어요: '+(x.message||''))}finally{busy=false}});
 
 /* --- 관리자 전용: 전체 백업 내려받기 (무료 플랜은 자동 백업이 없어서 직접 받아 둬요) --- */
-const BK_TABLES=['profiles','goals','ddays','meal_logs','workout_logs','workout_sets','workout_cardio','body_logs','sleep_logs','cycle_logs','user_exercises','lessons','pt_packages','pt_payments','trainer_links','trainer_notes','trainer_holidays','notif_prefs','inquiries'];
+const BK_TABLES=['profiles','goals','ddays','meal_logs','workout_logs','workout_sets','workout_cardio','body_logs','sleep_logs','cycle_logs','user_exercises','lessons','pt_packages','pt_payments','trainer_links','trainer_notes','trainer_holidays','notif_prefs','inquiries','user_routines','workout_media','user_foods'];
 function bkLast(){try{return localStorage.getItem('bk_last')||''}catch(e){return''}}
 function bkBtn(){const l=bkLast(),n=l?diff(l,baseDay()):null,old=n==null||n>=2;return`<button class="cp" data-a="bkup" style="${old?'background:var(--pt);color:var(--pine);font-weight:700':''}">${old?(n==null?'백업 받기':'백업 받기 ('+n+'일 지남)'):'백업 ('+md(l)+')'}</button>`}
 async function bkFetch(t){for(const o of ['id','created_at','']){const r=await qAll(()=>{const q=sb.from(t).select('*');return o?q.order(o):q});if(!r.error)return r}return qAll(()=>sb.from(t).select('*'))}
@@ -2016,6 +2016,17 @@ try{const r=await sb.from('user_routines').upsert(row,{onConflict:'user_id'});if
 if(a==='rtoff'){try{const r=await sb.from('user_routines').delete().eq('user_id',OID());if(r.error)throw r.error;S.rt=null;RTE=null;closeS();render();toast('분할을 해제했어요')}catch(er){toast('해제하지 못했어요')}return}
 if(a==='rtstart')return rtStart(false);
 if(a==='wlog')return rtStart(true)});
+</script>
+<script type="text/app">
+/* ===== 오류 자동 수집: 앱에서 난 오류를 관리자가 볼 수 있게 서버(app_errors)에 남겨요 =====
+   보내는 것: 오류 내용, 앱 버전, 화면 위치, 기기 종류. 건강 기록 내용은 보내지 않아요.
+   같은 오류는 한 번만, 한 번 켤 때 최대 5개까지만 보내고, 로그인 전에는 보내지 않아요. */
+(function(){const seen=new Set(),SKIP=/ResizeObserver|^Script error\.?$|Non-Error promise rejection/;let n=0;
+function send(kind,msg,stack){try{if(typeof sb==='undefined'||typeof me==='undefined'||!me||!me.id)return;
+msg=String(msg||'').slice(0,500);if(!msg||SKIP.test(msg)||n>=5||seen.has(kind+msg))return;seen.add(kind+msg);n++;
+sb.from('app_errors').insert({version:APP_VER,kind,message:msg,stack:String(stack||'').slice(0,2000),page:(location.hash||'#')+' '+(tab?tab():''),device:navigator.userAgent.slice(0,200)}).then(()=>{},()=>{})}catch(_){}}
+window.addEventListener('error',e=>send('error',e.message,e.error&&e.error.stack));
+window.addEventListener('unhandledrejection',e=>{const r=e.reason;send('promise',r&&r.message?r.message:r,r&&r.stack)})})();
 </script>
 <script type="text/app">
 /* 모든 파일이 불러와진 뒤 첫 화면을 그려요 */

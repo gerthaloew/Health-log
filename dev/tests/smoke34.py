@@ -1,0 +1,25 @@
+# 사용법: python3 tests/smoke34.py <주소>  (트레이너 '등록 관리' 탭 → 회원권 입력 → 재등록 저장)
+import sys
+from playwright.sync_api import sync_playwright
+url=sys.argv[1]
+with sync_playwright() as p:
+    b=getattr(p,__import__('os').environ.get('PW_BROWSER','chromium')).launch();pg=b.new_page(viewport={'width':375,'height':800},has_touch=True,is_mobile=True)
+    errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg.goto(url);pg.wait_for_timeout(400)
+    pg.evaluate("var au=document.querySelector('#auth');if(au)au.remove();document.body.classList.add('in');me={id:'t1',p:{role:'trainer'}};viewAs=null;SHOW_REG=true;me.members=[{id:\"m1\",display_name:\"회원A\",staff_consent:true}];DASH={today:baseDay(),hr:12,lessons:[],rows:[]};PTM={m1:{total:20,used:5,used1:0,start:'2026-10-01',end:'2026-12-31'}};renderDash()");pg.wait_for_timeout(200)
+    print('등록 관리 탭:',pg.evaluate("[...document.querySelectorAll('.dtabs button')].map(b=>b.innerText)"))
+    pg.evaluate("dView='reg';rFil='all';renderDash()");pg.wait_for_timeout(200)
+    print('회원권 입력 버튼:',pg.evaluate("!!document.querySelector('[data-a=regpick]')"))
+    pg.click('[data-a=regh]');pg.wait_for_timeout(400)
+    print('팝업 제목:',pg.evaluate("$('#sp h2').innerText"),'| 상세 이동 안 함:',pg.evaluate("!viewAs"))
+    print('팝업 내용:',pg.evaluate("$('#sp').innerText.replace(/\\n/g,' / ')")[:200])
+    pg.click('#sp [data-a=regpick]');pg.wait_for_timeout(200)
+    print('회원 미리 선택:',pg.evaluate("$('#f_rm').value"))
+    pg.fill('#f_rc','60');print('서비스칸 처음 실제로 안 보임:',pg.evaluate("$('#rsvw').offsetParent===null"));pg.check('#f_rsv');print('체크 후 실제로 보임:',pg.evaluate("$('#rsvw').offsetParent!==null"));pg.fill('#f_rs','3');pg.click('[data-a=regsave]');pg.wait_for_timeout(500)
+    print('저장 upsert:',pg.evaluate("JSON.stringify((window.__last||{}).pt_packages_up||null)"),'| 이력:',pg.evaluate("JSON.stringify((window.__last||{}).pt_payments||null)"))
+    pg.evaluate("closeS();me={id:'u1',p:{role:'member'}};dView='list';S.cycle=['2026-11-01'];S.cend={};location.hash='#body';render()");pg.wait_for_timeout(300)
+    print('생리 +기록 버튼:',pg.evaluate("!!document.querySelector('[data-a=cycnew]')"))
+    pg.evaluate("document.querySelector('[data-a=cycnew]').click()");pg.wait_for_timeout(200)
+    print('시트 제목/날짜:',pg.evaluate("$('#sp h2').innerText+' / '+$('#f_d').value"))
+    print('오류:',errs)
+    b.close()

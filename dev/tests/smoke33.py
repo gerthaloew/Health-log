@@ -1,0 +1,28 @@
+import sys
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    b=getattr(p,__import__('os').environ.get('PW_BROWSER','chromium')).launch();pg=b.new_page(viewport={'width':390,'height':844});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg.goto(sys.argv[1]);pg.wait_for_timeout(400)
+    pg.evaluate("""var au=document.querySelector('#auth');if(au)au.remove();window.__rows.user_foods=[{name:'내가만든 쉐이크',kcal:210,carb_g:20,protein_g:25,fat_g:3}];me={id:'u1',p:{role:'member',display_name:'t'}};viewAs=null;document.body.classList.add('in');S.meals=[];S.lessons=[];day=baseDay();location.hash='today';render();S.uf=[{n:'내가만든 쉐이크',k:210,c:20,p:25,f:3}];syncUF()""")
+    pg.wait_for_timeout(600)
+    print('내 음식 불러옴:',pg.evaluate("FOODS.filter(x=>x.u).map(x=>x.n)"))
+    pg.evaluate("sheet('meal')");pg.wait_for_timeout(200)
+    pg.fill('#fq','수제 샌드위치');pg.fill('#f_c','30');pg.fill('#f_p','20');pg.fill('#f_f','10')
+    print('열량 자동(30*4+20*4+10*9=290):',pg.input_value('#f_k'))
+    pg.fill('#f_f','5');print('지방 바꾸면(245):',pg.input_value('#f_k'))
+    pg.fill('#f_k','300');pg.fill('#f_p','25');print('열량 직접 입력 뒤 유지(300):',pg.input_value('#f_k'))
+    pg.fill('#f_k','');pg.fill('#f_p','10');print('열량 비우면 다시 자동(30*4+10*4+5*9=205):',pg.input_value('#f_k'))
+    pg.evaluate("document.querySelector('#f_n').value='수제 샌드위치'")
+    pg.click('[data-a=msave]');pg.wait_for_timeout(600)
+    print('내 음식 저장 호출:',pg.evaluate("[__ins.user_foods_up, JSON.stringify(__last.user_foods_up)]"))
+    print('검색에 반영:',pg.evaluate("FOODS.filter(x=>x.u).map(x=>x.n)"))
+    pg.evaluate("sheet('meal')");pg.wait_for_timeout(200)
+    pg.fill('#fq','수제');pg.wait_for_timeout(300)
+    print('검색 결과:',pg.locator('#fres').inner_text()[:80].replace(chr(10),' / '))
+    # DB 음식은 저장 안 함
+    n0=pg.evaluate("__ins.user_foods_up")
+    pg.evaluate("closeS();sheet('meal')");pg.fill('#fq','닭가슴살');pg.wait_for_timeout(300)
+    pg.evaluate("document.querySelector('#fres button, #fres .chip, #fres [data-a]')&&document.querySelector('#fres button, #fres .chip, #fres [data-a]').click()");pg.wait_for_timeout(200)
+    pg.click('[data-a=msave]');pg.wait_for_timeout(500)
+    print('DB 음식 저장시 추가 호출 없음:',pg.evaluate("__ins.user_foods_up")==n0)
+    print('오류:',errs)

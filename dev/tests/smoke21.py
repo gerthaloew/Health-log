@@ -1,0 +1,23 @@
+import sys
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    b=getattr(p,__import__('os').environ.get('PW_BROWSER','chromium')).launch();pg=b.new_page(viewport={'width':390,'height':844},device_scale_factor=2);errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg.goto(sys.argv[1]);pg.wait_for_timeout(400)
+    pg.evaluate("var au=document.querySelector('#auth');if(au)au.remove();me={id:'u1',p:{role:'member',display_name:'t'}};viewAs=null;document.body.classList.add('in');S.workouts=[{id:'w1',d:'2026-11-10',n:'',y:['웨이트'],g:[],b:['하체'],sets:[{n:'스쿼트',no:1,w:60,r:10,dn:0},{n:'스쿼트',no:2,w:70,r:8,dn:0},{n:'벤치프레스',no:1,w:40,r:12,dn:0}],cardio:[]}];render();wForm()");pg.wait_for_timeout(150)
+    print('부위 고르기 전 빠른 종목(비어야 함):',pg.evaluate("document.querySelectorAll('#exq .chip').length"),'| 운동 추가 버튼:',pg.evaluate("!!document.querySelector('[data-a=xopen]')"))
+    pg.click('[data-g=wy] [data-v=웨이트]');pg.click('[data-g=wb] [data-v=하체]');pg.wait_for_timeout(100)
+    print('빠른 종목 버튼:',pg.evaluate("[...document.querySelectorAll('#exq .chip')].map(x=>x.textContent)"))
+    pg.click('#exq [data-n=스쿼트]')
+    print('스쿼트 추가 -> 첫 세트 지난번 값:',pg.evaluate("JSON.stringify(wd.ex[0].sets)"),'| 부위/종류 자동:',pg.evaluate("[gv('wb'),gv('wy')]"),'| 접힌 요약:',pg.inner_text('#wsum'))
+    pg.click('[data-a=stp][data-f=w][data-s="5"]');pg.click('[data-a=stp][data-f=r][data-s="1"]');pg.click('[data-a=stp][data-f=r][data-s="-1"]')
+    print('+2.5kg, +1회, -1회 후:',pg.evaluate("JSON.stringify(wd.ex[0].sets)"),'| 입력칸:',pg.evaluate("[...document.querySelectorAll('#sets .sr input')].map(x=>x.value)"))
+    pg.click('#sets [data-a=addset]');print('세트 추가 -> 앞 세트 복사:',pg.evaluate("JSON.stringify(wd.ex[0].sets)"))
+    pg.click('#exq [data-n=스쿼트]');print('이미 있는 종목 다시 누르면 중복 없음:',pg.evaluate("wd.ex.length"))
+    pg.click('[data-a=xopen]');pg.click('#xl .xr >> nth=2');pg.click('#xdone');print('운동 추가 화면으로도 추가:',pg.evaluate("wd.ex.map(x=>x.n)"))
+    print('분류 칸 접힘:',not pg.evaluate("document.querySelector('#wfold').open"))
+    pg.screenshot(path='/tmp/claude-0/-home-claude/ec08bcda-e4be-5782-a64a-a9ccd7897c0c/scratchpad/mock/w1.png')
+    pg.evaluate("document.querySelector('#wfold').open=true");pg.evaluate("document.querySelector('#sp').scrollTop=9999");pg.wait_for_timeout(100)
+    pg.screenshot(path='/tmp/claude-0/-home-claude/ec08bcda-e4be-5782-a64a-a9ccd7897c0c/scratchpad/mock/w2.png')
+    pg.fill('#f_k','150');pg.click('.save[data-a=save]');pg.wait_for_timeout(300)
+    print('저장 호출:',pg.evaluate("JSON.stringify((window.__last||{}).workout_sets||(window.__ins||{}))")[:200])
+    print('오류:',errs);b.close()

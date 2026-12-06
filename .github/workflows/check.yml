@@ -1,0 +1,81 @@
+# 코드를 올릴 때마다 자동으로 검사해요. 하나라도 어긋나면 GitHub에 빨간 표시(✗)가 떠요.
+name: 검사
+on:
+  push:
+  pull_request:
+jobs:
+  chromium:
+    name: 빌드·정리 검사·화면 시험
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: 경로 준비
+        run: |
+          sudo mkdir -p /home/claude /mnt/user-data/outputs/health-app /opt/npm-tools
+          sudo chown -R "$USER" /home/claude /mnt/user-data /opt/npm-tools
+          ln -s "$GITHUB_WORKSPACE/dev" /home/claude/work
+          cp foods2.js dev/site/foods2.js
+          npm install --prefix /opt/npm-tools acorn
+      - name: 도구 설치
+        run: |
+          pip install playwright
+          playwright install --with-deps chromium
+      - name: 빌드한 결과가 올라간 index.html과 같은지 확인
+        run: |
+          python3 /home/claude/work/build.py
+          if ! cmp -s /mnt/user-data/outputs/health-app/index.html index.html; then
+            echo "::error title=빌드 불일치::dev/site 소스로 만든 결과와 올라간 index.html이 달라요. 소스를 고친 뒤 빌드한 index.html을 같이 올려 주세요"
+            exit 1
+          fi
+      - name: 죽은 코드·중복 검사
+        working-directory: /home/claude/work
+        run: |
+          out="$(node tools_deadcode.js; node tools_dedupe.js)"
+          if [ -n "$out" ]; then echo "$out"; echo "::error title=정리 검사::죽은 코드 또는 중복이 있어요"; exit 1; fi
+      - name: 화면 시험
+        run: python3 /home/claude/work/run_all.py
+  webkit:
+    name: 사파리 엔진(WebKit) 시험 (참고용)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: 경로 준비
+        run: |
+          sudo mkdir -p /home/claude /mnt/user-data/outputs/health-app
+          sudo chown -R "$USER" /home/claude /mnt/user-data
+          ln -s "$GITHUB_WORKSPACE/dev" /home/claude/work
+          cp foods2.js dev/site/foods2.js
+      - name: 도구 설치
+        run: |
+          pip install playwright
+          playwright install --with-deps webkit
+      - name: 빌드와 시험 (실패해도 경고만)
+        run: |
+          python3 /home/claude/work/build.py
+          PW_BROWSER=webkit python3 /home/claude/work/run_all.py --warn
+  live:
+    name: 배포 반영 확인 (main에 올렸을 때)
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: chromium
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 사이트에 새 버전이 뜰 때까지 기다리기 (최대 15분)
+        run: |
+          want="$(grep -o '<meta name="build" content="[0-9a-f]*"' index.html | head -1 | sed 's/.*content="//;s/"//')"
+          echo "올린 빌드: $want"
+          for i in $(seq 1 30); do
+            got="$(curl -fsS "https://gerthaloew.github.io/Health-log/?chk=$RANDOM$i" | grep -o '<meta name="build" content="[0-9a-f]*"' | head -1 | sed 's/.*content="//;s/"//' || true)"
+            echo "[$i] 사이트의 빌드: ${got:-읽지 못함}"
+            if [ "$got" = "$want" ]; then echo "반영 확인됨"; exit 0; fi
+            sleep 30
+          done
+          echo "::error title=배포 미반영::15분이 지나도 사이트에 새 버전이 나타나지 않았어요"
+          exit 1

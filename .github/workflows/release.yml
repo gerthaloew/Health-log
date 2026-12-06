@@ -1,0 +1,21 @@
+# v1.1.0 같은 태그를 올리면 변경 기록(CHANGELOG.md)에서 해당 버전 내용을 뽑아 릴리스를 만들어요.
+name: 릴리스
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 변경 기록에서 이 버전 내용 뽑기
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          awk -v v="$v" '$0 ~ "^## v"v" " {f=1; next} /^## v/ {f=0} f' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then echo "::error title=변경 기록 없음::CHANGELOG.md에 v$v 항목이 없어요"; exit 1; fi
+          cat notes.md
+      - uses: softprops/action-gh-release@v2
+        with:
+          body_path: notes.md
