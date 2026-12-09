@@ -99,7 +99,10 @@ function sleepBody(){const all=[...(S.sleep||[])].sort((x,y)=>x.d<y.d?1:-1),av=s
 var hK='body',hR='7';
 function histHTML(){const n=hR==='all'?9999:+hR,from=addDays(baseDay(),-(n-1)),isB=hK==='body',
 src=(isB?S.body:(S.sleep||[])).filter(x=>x.d>=from&&x.d<=baseDay()).sort((x,y)=>x.d<y.d?1:-1);
-let st='';if(src.length){if(isB){const w=src.filter(x=>x.w);if(w.length){const av=Math.round(w.reduce((t,x)=>t+x.w,0)/w.length*10)/10,ch=Math.round((w[0].w-w[w.length-1].w)*10)/10;st=`<div class="calc"><div class="mut">${src.length}건 · 평균 체중 <b style="font-size:18px">${av}</b> kg${w.length>1?' · 변화 '+(ch>0?'+':'')+ch+' kg':''}</div></div>`}}else st=`<div class="calc"><div class="mut">${src.length}일 · 평균 수면 <b style="font-size:18px">${slFmt(Math.round(src.reduce((t,x)=>t+x.m,0)/src.length))}</b></div></div>`}
+let st='';if(src.length){if(isB){const w=src.filter(x=>x.w);if(w.length){const av=Math.round(w.reduce((t,x)=>t+x.w,0)/w.length*10)/10,ch=Math.round((w[0].w-w[w.length-1].w)*10)/10;st=`<div class="calc">\
+<div class="mut">${src.length}건 · 평균 체중 <b style="font-size:18px">${av}</b> kg${w.length>1?' · 변화 '+(ch>0?'+':'')+ch+' kg':''}</div>\
+</div>`}}else st=`<div class="calc">\
+<div class="mut">${src.length}일 · 평균 수면 <b style="font-size:18px">${slFmt(Math.round(src.reduce((t,x)=>t+x.m,0)/src.length))}</b></div></div>`}
 return`<h2>${isB?'체중·인바디 기록':'수면 기록'}</h2><div class="chips" style="margin:0 0 10px">${[['7','7일'],['30','30일'],['90','90일'],['all','전체']].map(([v,l])=>`<button type="button" class="chip${hR===v?' on':''}" data-a="hrng" data-v="${v}">${l}</button>`).join('')}</div>${st}${src.map(isB?bodyRow:sleepRow).join('')||'<p class="empty">이 기간에는 기록이 없어요. 기간을 늘려 보세요.</p>'}${btnRow('')}`}
 function todaySleep(h){const k=h.indexOf('<section class="card hero"');if(k<0)return h+sleepToday();const e=h.indexOf('</section>',k)+10,a=h.indexOf('<section class="card tap wsq"'),z=a<0?-1:h.indexOf('</section>',a)+10,w=a<0?'':h.slice(a,z);if(a>=0)h=h.slice(0,a)+h.slice(z);return h.slice(0,e)+'<div class="two wsqs">'+sleepToday()+w+'</div>'+h.slice(e)};
 function bodySleep(h){const m=h.indexOf('<h3>생리주기추적</h3>'),k=m>0?h.lastIndexOf('<section',m):-1;return k>0?h.slice(0,k)+sleepBody()+h.slice(k):h+sleepBody()};

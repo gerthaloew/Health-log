@@ -40,7 +40,10 @@ if(a==='pick'&&d.k==='cycle'&&cdayC&&$('#f_d'))$('#f_d').value=cdayC});
 /* ===== 드롭세트, 유산소 첫 줄 자동 표시 ===== */
 const isWu=s=>s.dn===-1,SKN={'-1':'워밍업','-2':'실패'};
 const sTxt=s=>(s.w!=null?+s.w+'kg':'')+(s.w!=null&&s.r!=null?' × ':'')+(s.r!=null?s.r+'회':'');
-function setRows(wid,ex){const rows=[],ok=q=>String(q.w).trim()||String(q.r).trim();ex.forEach(e=>e.sets.forEach((s,j)=>{rows.push({workout_id:wid,user_id:OID(),exercise:e.n,set_no:j+1,drop_no:s.t==='w'?-1:s.t==='f'?-2:0,weight_kg:parseFloat(s.w)||null,reps:parseInt(s.r)||null,note:j===0&&e.cue?e.cue:null});(s.t==='w'?[]:s.d||[]).filter(ok).forEach((q,k)=>rows.push({workout_id:wid,user_id:OID(),exercise:e.n,set_no:j+1,drop_no:k+1,weight_kg:parseFloat(q.w)||null,reps:parseInt(q.r)||null}))}));return rows}
+function setRows(wid,ex){const rows=[],ok=q=>String(q.w).trim()||String(q.r).trim();ex.forEach(e=>e.sets.forEach((s,j)=>{
+rows.push({workout_id:wid,user_id:OID(),exercise:e.n,set_no:j+1,drop_no:s.t==='w'?-1:s.t==='f'?-2:0,weight_kg:parseFloat(s.w)||null,
+reps:parseInt(s.r)||null,note:j===0&&e.cue?e.cue:null});(s.t==='w'?[]:s.d||[]).filter(ok).forEach((q,k)=>rows.push({workout_id:wid,
+user_id:OID(),exercise:e.n,set_no:j+1,drop_no:k+1,weight_kg:parseFloat(q.w)||null,reps:parseInt(q.r)||null}))}));return rows}
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset||{};if(d.cue!=null&&wd.ex[+d.cue])wd.ex[+d.cue].cue=t.value;if(d.df&&wd.ex[+d.i]){const q=(wd.ex[+d.i].sets[+d.j].d||[])[+d.k];if(q)q[d.df]=t.value}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){const a=b.dataset.a,d=b.dataset;
 if(a==='skind'){const s=wd.ex[+d.i].sets[+d.j];s.t=s.t==='w'?'f':s.t==='f'?'':'w';if(!s.t)delete s.t;if(s.t==='w')s.d=[];drawSets()}

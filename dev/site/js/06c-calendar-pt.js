@@ -12,7 +12,9 @@ function clash(l,list){return l.st!=='cancelled'&&list.some(o=>o.id!==l.id&&o.st
 function calDashHTML(){if(!cM)cM=baseDay().slice(0,7);const[y,m]=cM.split('-').map(Number),first=new Date(Date.UTC(y,m-1,1)).getUTCDay(),dim=new Date(Date.UTC(y,m,0)).getUTCDate(),today=baseDay();
 let g='日月火水木金土'.split('').map((_,i)=>'<div class="wd">'+'일월화수목금토'[i]+'</div>').join('');
 for(let i=0;i<first;i++)g+='<div class="cd off"></div>';
-for(let d=1;d<=dim;d++){const k=cM+'-'+pad(d),all=CL.filter(l=>l.d===k),a=all.filter(l=>l.st!=='cancelled'),hol=HOL[k],cl=a.some(l=>clash(l,a));g+=`<button class="cd ${k===today?'td':''} ${k===cSel?'sel':''} ${hol?'hol':''}" data-a="cdsel" data-d="${k}"><b>${d}${hol?' <em>휴무</em>':''}${cl?' <em class="clash">⚠</em>':''}</b>${a.length?`<i>${a.length}건</i>`:''}${a.slice(0,2).map(l=>`<span class="pl">${l.h}시 ${esc(l.name)}</span>`).join('')}${a.length>2?`<span class="pl">+${a.length-2}건</span>`:''}</button>`}
+for(let d=1;d<=dim;d++){const k=cM+'-'+pad(d),all=CL.filter(l=>l.d===k),a=all.filter(l=>l.st!=='cancelled'),hol=HOL[k],cl=a.some(l=>clash(l,a));g+=`<button class="cd ${k===today?'td':''} ${k===cSel?'sel':''} ${hol?'hol':''}" data-a="cdsel" data-d="${k}">\
+<b>${d}${hol?' <em>휴무</em>':''}${cl?' <em class="clash">⚠</em>':''}</b>${a.length?`<i>${a.length}건</i>`:''}${a.slice(0,2).map(l=>`<span \
+class="pl">${l.h}시 ${esc(l.name)}</span>`).join('')}${a.length>2?`<span class="pl">+${a.length-2}건</span>`:''}</button>`}
 const sel=CL.filter(l=>l.d===cSel).sort((x,z)=>x.h*60+x.m-(z.h*60+z.m)),act=sel.filter(l=>l.st!=='cancelled');
 return`<div class="cnav"><button data-a="cmprev" aria-label="이전 달">‹</button><b>${y}년 ${m}월</b><button data-a="cmnext" aria-label="다음 달">›</button>\
 </div><div class="mcal">${g}</div>\
