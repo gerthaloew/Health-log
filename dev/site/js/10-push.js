@@ -9,7 +9,12 @@ if(!me||!me.p||viewAs)return;const sp=$('#sp'),el=sp&&sp.querySelector('[data-a=
 const staff=['trainer','admin'].includes(me.p.role);
 const mealCk=(k,t,hk,hs)=>`<div class="npk"><label style="flex:1;display:flex;align-items:center;gap:8px"><input type="checkbox" data-np="${k}"> ${t}</label><select data-np="${hk}" class="sel" style="width:auto">${hs.map(h=>`<option value="${h}">${h}시</option>`).join('')}</select></div>`;
 const ck=(k,t)=>`<label class="npk"><input type="checkbox" data-np="${k}"> ${t}</label>`;
-el.insertAdjacentHTML('afterend',`<div id="npbox" class="npbox"><div class="row"><span>알림</span><b id="npst">확인 중...</b></div><div id="npopt" hidden>${staff?ck('inquiry','새 문의 알림'):mealCk('meal_b','아침 식사 기록 알림','meal_hour_b',[7,8,9,10])+mealCk('meal_l','점심 식사 기록 알림','meal_hour_l',[11,12,13,14])+mealCk('meal','저녁 식사 기록 알림','meal_hour',[18,19,20,21,22])+ck('lesson','수업 하루 전 알림 (오후 6시)')+ck('note','트레이너 메모 알림')}<button type="button" class="cp" data-a="pushtest" style="margin-top:8px">테스트 알림 보내기</button></div><button class="save" data-a="pushon" id="npbtn" style="margin-top:8px;background:var(--pt);color:var(--pine)" hidden>알림 켜기</button><p class="mut" id="npnote" style="font-size:12px;margin:6px 0 0" hidden></p></div>`);
+el.insertAdjacentHTML('afterend',`<div id="npbox" class="npbox"><div class="row"><span>알림</span><b id="npst">확인 중...</b></div>\
+<div id="npopt" hidden>${staff?ck('inquiry','새 문의 알림'):mealCk('meal_b','아침 식사 기록 알림','meal_hour_b',[7,8,9,10])+mealCk('meal_l','점심 식사 기록 \
+알림','meal_hour_l',[11,12,13,14])+mealCk('meal','저녁 식사 기록 알림','meal_hour',[18,19,20,21,22])+ck('lesson','수업 하루 전 알림 (오후 6시)')+ck('note','트레이너 메모 \
+알림')}<button type="button" class="cp" data-a="pushtest" style="margin-top:8px">테스트 알림 보내기</button>\
+</div><button class="save" data-a="pushon" id="npbtn" style="margin-top:8px;background:var(--pt);color:var(--pine)" hidden>알림 켜기</button>\
+<p class="mut" id="npnote" style="font-size:12px;margin:6px 0 0" hidden></p></div>`);
 pushRefresh();
 }
 async function pushRefresh(){

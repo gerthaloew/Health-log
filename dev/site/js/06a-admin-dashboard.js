@@ -36,7 +36,12 @@ meals=r.ty.size?[...r.ty].sort((a,b)=>TYPES.indexOf(a)-TYPES.indexOf(b)).join(' 
 last=r.days==null?'기록 없음':r.days===0?'오늘':r.days+'일 전',
 nx=r.next?(r.next.d===DASH.today?'오늘':md(r.next.d))+' '+pad(r.next.h)+':'+pad(r.next.m)+' '+r.next.kind+(r.next.no?' '+r.next.no+'회차':''):'일정 없음',
 tag=r.stale?['기록 없음','no']:over?['열량 초과','no']:att?['확인 필요','wn']:r.days<=1?['기록 중','ok']:['','']
-;return`<button type="button" class="dr${att?' att':''}" data-a="vm" data-i="${p.id}" data-n="${esc(p.display_name)}"><span class="dn"><i class="av">${esc((p.display_name||'?')[0])}</i><b>${esc(p.display_name)}</b>${cyb(p.id)}${tag[0]?`<em class="stg ${tag[1]}">${tag[0]}</em>`:''}<small>${p.staff_consent?'입력·수정 가능':'열람만 가능'}</small></span><span data-l="오늘 식사" class="${r.ty.size?'ok':'no'}">${meals}</span><span data-l="섭취 / 목표" class="${over?'no':''}">${Math.round(r.kc)} / ${r.goal}</span><span data-l="오늘 운동" class="${r.wk?'ok':'no'}">${r.wk?r.wk+'회':'없음'}</span><span data-l="마지막 기록" class="${r.stale?'no':''}">${last}</span><span data-l="다음 수업">${nx}</span>${dPT(p.id)}</button>`}
+;return`<button type="button" class="dr${att?' att':''}" data-a="vm" data-i="${p.id}" data-n="${esc(p.display_name)}"><span class="dn">\
+<i class="av">${esc((p.display_name||'?')[0])}</i>\
+<b>${esc(p.display_name)}</b>${cyb(p.id)}${tag[0]?`<em class="stg ${tag[1]}">${tag[0]}</em>`:''}<small>${p.staff_consent?'입력·수정 가능':'열람만 가능'}</small>\
+</span><span data-l="오늘 식사" class="${r.ty.size?'ok':'no'}">${meals}</span>\
+<span data-l="섭취 / 목표" class="${over?'no':''}">${Math.round(r.kc)} / ${r.goal}</span>\
+<span data-l="오늘 운동" class="${r.wk?'ok':'no'}">${r.wk?r.wk+'회':'없음'}</span><span data-l="마지막 기록" class="${r.stale?'no':''}">${last}</span><span data-l="다음 수업">${nx}</span>${dPT(p.id)}</button>`}
 function dashHTML(){const D=DASH,rows=D.rows,att=r=>r.stale||r.kc>r.goal*1.2||(r.noMeal&&D.hr>=12),nM=rows.filter(r=>!r.noMeal).length,nW=rows.filter(r=>r.wk>0).length,nA=rows.filter(att).length,nR=rows.filter(r=>!r.noMeal||r.wk>0).length,pct=rows.length?Math.round(nR/rows.length*100):0,
 nl=D.lessons.filter(l=>l.t>=Date.now()-36e5)[0],mx=Math.max(1,rows.length),DW='일월화수목금토';
 const st=`<div class="dst"><div class="card"><span class="k">담당 회원</span><div class="v">${rows.length}<small> 명</small></div><div class="k">샘플 계정 제외</div></div><div class="card"><span class="k">오늘 기록한 회원</span><div class="v">${pct}<small> %</small></div><div class="bar"><i style="width:${pct}%"></i></div><div class="k" style="margin-top:6px">식사 ${nM}명 · 운동 ${nW}명</div></div><div class="card"><span class="k">오늘 수업</span><div class="v">${D.lessons.length}<small> 건</small></div><div class="k">${nl?'다음 수업 '+pad(nl.h)+':'+pad(nl.m)+' '+esc(nl.name):D.lessons.length?'오늘 수업이 모두 끝났어요':'오늘은 수업이 없어요'}</div></div></div>`;

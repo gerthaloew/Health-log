@@ -32,7 +32,11 @@ Object.assign(b,{d:o.log_date,w:o.weight,m:o.muscle_mass||undefined,f:o.body_fat
 async function dbody(id){const r=await sb.from('body_logs').delete().eq('id',id);if(r.error)throw r.error;S.body=S.body.filter(x=>String(x.id)!==String(id));closeS();render();toast('삭제했어요')}
 
 function cycList(){const al=[...S.cycle].sort().reverse(),s=cycAll?al:al.slice(0,2),c=cyc();if(!c)return'';const FL={spotting:'점출혈',light:'적음',medium:'보통',heavy:'많음'},t=baseDay(),ov=[addDays(c.next,-14),addDays(c.next,c.avg-14)].find(x=>x>=t);
-return`<div class="mut" style="margin-top:10px">다음 배란 예상일 ${ov?md(ov):'-'} (추정)</div><div style="margin-top:8px">`+s.map(st=>{const i=(S.cinfo||{})[st]||{};return`<div class="row tap" role="button" tabindex="0" data-a="cview" data-s="${st}"><span class="n">${md(st)}${i.e?' ~ '+md(i.e):''}<small>출혈량 ${FL[i.flow]||'-'}, 통증 ${i.pain==null?'-':i.pain+'/10'}, 진통제 ${i.pk?'복용':'안 먹음'}</small></span></div>`}).join('')+'</div>'+(al.length>2?`<button class="cp" data-a="cycmore" style="margin-top:6px">${cycAll?'접기':'더보기 ('+(al.length-2)+')'}</button>`:'')+'<p class="mut" style="margin:8px 0 0;font-size:12px">기록을 누르면 수정할 수 있어요. 배란기와 가임기는 평균 주기로 계산한 추정이에요. 피임이나 진단 용도로 쓰면 안 돼요.</p>'}
+return`<div class="mut" style="margin-top:10px">다음 배란 예상일 ${ov?md(ov):'-'} (추정)</div>\
+<div style="margin-top:8px">`+s.map(st=>{const i=(S.cinfo||{})[st]||{};return`<div class="row tap" role="button" tabindex="0" data-a="cview" data-s="${st}">\
+<span class="n">${md(st)}${i.e?' ~ '+md(i.e):''}<small>출혈량 ${FL[i.flow]||'-'}, 통증 ${i.pain==null?'-':i.pain+'/10'}, 진통제 ${i.pk?'복용':'안 먹음'}</small>\
+</span></div>`}).join('')+'</div>'+(al.length>2?`<button class="cp" data-a="cycmore" style="margin-top:6px">${cycAll?'접기':'더보기 \
+('+(al.length-2)+')'}</button>`:'')+'<p class="mut" style="margin:8px 0 0;font-size:12px">기록을 누르면 수정할 수 있어요. 배란기와 가임기는 평균 주기로 계산한 추정이에요. 피임이나 진단 용도로 쓰면 안 돼요.</p>'}
 function cycEdit(st){const i=(S.cinfo||{})[st]||{},id=(S.cid||{})[st];if(!id)return;const FM={spotting:'점출혈',light:'적음',medium:'보통',heavy:'많음'};
 $('#sp').innerHTML=`<h2>생리주기 기록 수정</h2><label>시작일<input id="f_d" type="date" value="${st}"></label>\
 <label>종료일 (선택)<input id="f_de" type="date" value="${i.e||''}"></label>\

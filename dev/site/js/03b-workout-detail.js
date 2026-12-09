@@ -29,7 +29,10 @@ function addCustomEx(name){const part=gv('wb')[0]||'';S.myex=S.myex||[];if(!S.my
 function wdetail(id){const x=S.workouts.find(y=>String(y.id)===String(id));if(!x)return;const g={};(x.sets||[]).forEach(s=>{(g[s.n]=g[s.n]||[]).push(s)});
 const N=v=>v==null||v===''||isNaN(+v)?0:+v,vol=(x.sets||[]).reduce((a,s)=>isWu(s)?a:a+N(s.w)*N(s.r),0),
 ex=Object.keys(g).map((n,i)=>{const a=g[n],rm=Math.max(0,...a.map(s=>!isWu(s)&&N(s.w)>0&&N(s.r)>0?N(s.w)*(1+N(s.r)/30):0)),pt=partOf(n);let k=0;
-return`<div class="exc"><div class="exh"><span class="no">${i+1}</span><div class="n">${esc(n)}${pt?`<small>${esc(pt)}</small>`:''}</div></div>${rm?`<div class="rm">추정 1RM ${Math.round(rm*10)/10}kg</div>`:''}<table class="wtb"><tr><th>세트</th><th>무게</th><th>횟수</th></tr>${a.map(s=>{if(!(s.dn>0)&&!isWu(s))k++;return`<tr><td class="s">${s.dn>0?'드롭':s.dn<0?SKN[s.dn]:k}</td><td><b>${s.w!=null&&s.w!==''?esc(s.w)+'kg':'-'}</b></td><td><b>${s.r!=null&&s.r!==''?esc(s.r)+'회':'-'}</b></td></tr>`}).join('')}</table>${(a.find(s=>s.c)||{}).c?`<div class="cuen">큐잉 · ${esc(a.find(s=>s.c).c)}</div>`:''}${mxStrip(x,n)}</div>`}).join(''),
+return`<div class="exc"><div class="exh"><span class="no">${i+1}</span><div class="n">${esc(n)}${pt?`<small>${esc(pt)}</small>`:''}</div>\
+</div>${rm?`<div class="rm">추정 1RM ${Math.round(rm*10)/10}kg</div>`:''}<table class="wtb"><tr><th>세트</th><th>무게</th><th>횟수</th>\
+</tr>${a.map(s=>{if(!(s.dn>0)&&!isWu(s))k++;return`<tr><td class="s">${s.dn>0?'드롭':s.dn<0?SKN[s.dn]:k}</td><td>\
+<b>${s.w!=null&&s.w!==''?esc(s.w)+'kg':'-'}</b></td><td><b>${s.r!=null&&s.r!==''?esc(s.r)+'회':'-'}</b></td></tr>`}).join('')}</table>${(a.find(s=>s.c)||{}).c?`<div class="cuen">큐잉 · ${esc(a.find(s=>s.c).c)}</div>`:''}${mxStrip(x,n)}</div>`}).join(''),
 cd=(x.cardio||[]).map(c=>`<div class="row"><span class="n">${esc(c.n)}<small>${esc(c.i||'')}</small></span><b>${c.t?hms(c.t)+' ':''}${c.k?c.k+' kcal':''}</b></div>`).join(''),h3=t=>`<h3 class="wsec">${t}</h3>`;
 $('#sp').innerHTML=`<h2>${esc(wName(x))}</h2><div class="mut" style="margin:-6px 0 8px">${md(x.d)}</div>\
 <div>${[...wt(x),...(x.g||[]),...(x.b||[]),x.c?'컨디션 '+x.c:'',x.src==='apple'||x.ext?'애플워치':''].filter(Boolean).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>${wStats(x)}${x.n?`\

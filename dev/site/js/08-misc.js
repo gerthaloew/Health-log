@@ -28,7 +28,13 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-a=sleepset]'))s
 /* ===== 애플 건강 연동 (단축어) ===== */
 const HS_URL=SB_URL+'/functions/v1/health-sync';
 function acctHealth(){const el=$('#sp').querySelector('[data-a="saveg"]');if(el&&!viewAs)el.insertAdjacentHTML('afterend','<button class="save" data-a="hsync" style="margin-top:12px;background:var(--pt);color:var(--pine)">애플 건강 연동 (단축어)</button>')};
-function hsSheet(tok,msg){$('#sp').innerHTML=`<h2>애플 건강 연동</h2><p class="mut" style="font-size:13px">아이폰 단축어가 체중·수면을 이 앱으로 보내요. 아래 두 값을 단축어에 붙여넣어요.</p><label>주소</label><input readonly id="hs_u" value="${esc(HS_URL)}"><button class="cp" data-a="hscopy" data-t="hs_u" style="margin:6px 0 10px">주소 복사</button><label>내 토큰 (비밀번호처럼 다른 사람에게 알려주지 마세요)</label><input readonly id="hs_t" value="${esc(tok)}"><button class="cp" data-a="hscopy" data-t="hs_t" style="margin:6px 0 10px">토큰 복사</button>${msg?'<p class="mut">'+msg+'</p>':''}<button class="save" data-a="hsrot" style="background:none;color:var(--fat)">토큰 다시 만들기</button><button class="save" data-a="shut" style="background:none;color:var(--mut);margin-top:0">닫기</button>`;$('#sh').hidden=false}
+function hsSheet(tok,msg){$('#sp').innerHTML=`<h2>애플 건강 연동</h2>\
+<p class="mut" style="font-size:13px">아이폰 단축어가 체중·수면을 이 앱으로 보내요. 아래 두 값을 단축어에 붙여넣어요.</p><label>주소</label>\
+<input readonly id="hs_u" value="${esc(HS_URL)}"><button class="cp" data-a="hscopy" data-t="hs_u" style="margin:6px 0 10px">주소 복사</button>\
+<label>내 토큰 (비밀번호처럼 다른 사람에게 알려주지 마세요)</label><input readonly id="hs_t" value="${esc(tok)}">\
+<button class="cp" data-a="hscopy" data-t="hs_t" style="margin:6px 0 10px">토큰 복사</button>${msg?'\
+<p class="mut">'+msg+'</p>':''}<button class="save" data-a="hsrot" style="background:none;color:var(--fat)">토큰 다시 만들기</button><button class="save" \
+data-a="shut" style="background:none;color:var(--mut);margin-top:0">닫기</button>`;$('#sh').hidden=false}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a=hsync],[data-a=hsrot],[data-a=hscopy]');if(!b)return;const a=b.dataset.a;
 if(a==='hscopy'){const v=($('#'+b.dataset.t)||{}).value||'';try{await navigator.clipboard.writeText(v);toast('복사했어요')}catch(_){const i=$('#'+b.dataset.t);i&&(i.select(),toast('길게 눌러 복사해 주세요'))}return}
 if(busy)return;busy=true;try{

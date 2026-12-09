@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta name="build" content="3442d2ecb9"><meta charset="utf-8">
+<html lang="ko"><head><meta name="build" content="7b65e7be97"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>오늘 기록</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -706,7 +706,10 @@ function addCustomEx(name){const part=gv('wb')[0]||'';S.myex=S.myex||[];if(!S.my
 function wdetail(id){const x=S.workouts.find(y=>String(y.id)===String(id));if(!x)return;const g={};(x.sets||[]).forEach(s=>{(g[s.n]=g[s.n]||[]).push(s)});
 const N=v=>v==null||v===''||isNaN(+v)?0:+v,vol=(x.sets||[]).reduce((a,s)=>isWu(s)?a:a+N(s.w)*N(s.r),0),
 ex=Object.keys(g).map((n,i)=>{const a=g[n],rm=Math.max(0,...a.map(s=>!isWu(s)&&N(s.w)>0&&N(s.r)>0?N(s.w)*(1+N(s.r)/30):0)),pt=partOf(n);let k=0;
-return`<div class="exc"><div class="exh"><span class="no">${i+1}</span><div class="n">${esc(n)}${pt?`<small>${esc(pt)}</small>`:''}</div></div>${rm?`<div class="rm">추정 1RM ${Math.round(rm*10)/10}kg</div>`:''}<table class="wtb"><tr><th>세트</th><th>무게</th><th>횟수</th></tr>${a.map(s=>{if(!(s.dn>0)&&!isWu(s))k++;return`<tr><td class="s">${s.dn>0?'드롭':s.dn<0?SKN[s.dn]:k}</td><td><b>${s.w!=null&&s.w!==''?esc(s.w)+'kg':'-'}</b></td><td><b>${s.r!=null&&s.r!==''?esc(s.r)+'회':'-'}</b></td></tr>`}).join('')}</table>${(a.find(s=>s.c)||{}).c?`<div class="cuen">큐잉 · ${esc(a.find(s=>s.c).c)}</div>`:''}${mxStrip(x,n)}</div>`}).join(''),
+return`<div class="exc"><div class="exh"><span class="no">${i+1}</span><div class="n">${esc(n)}${pt?`<small>${esc(pt)}</small>`:''}</div>\
+</div>${rm?`<div class="rm">추정 1RM ${Math.round(rm*10)/10}kg</div>`:''}<table class="wtb"><tr><th>세트</th><th>무게</th><th>횟수</th>\
+</tr>${a.map(s=>{if(!(s.dn>0)&&!isWu(s))k++;return`<tr><td class="s">${s.dn>0?'드롭':s.dn<0?SKN[s.dn]:k}</td><td>\
+<b>${s.w!=null&&s.w!==''?esc(s.w)+'kg':'-'}</b></td><td><b>${s.r!=null&&s.r!==''?esc(s.r)+'회':'-'}</b></td></tr>`}).join('')}</table>${(a.find(s=>s.c)||{}).c?`<div class="cuen">큐잉 · ${esc(a.find(s=>s.c).c)}</div>`:''}${mxStrip(x,n)}</div>`}).join(''),
 cd=(x.cardio||[]).map(c=>`<div class="row"><span class="n">${esc(c.n)}<small>${esc(c.i||'')}</small></span><b>${c.t?hms(c.t)+' ':''}${c.k?c.k+' kcal':''}</b></div>`).join(''),h3=t=>`<h3 class="wsec">${t}</h3>`;
 $('#sp').innerHTML=`<h2>${esc(wName(x))}</h2><div class="mut" style="margin:-6px 0 8px">${md(x.d)}</div>\
 <div>${[...wt(x),...(x.g||[]),...(x.b||[]),x.c?'컨디션 '+x.c:'',x.src==='apple'||x.ext?'애플워치':''].filter(Boolean).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>${wStats(x)}${x.n?`\
@@ -776,7 +779,11 @@ Object.assign(b,{d:o.log_date,w:o.weight,m:o.muscle_mass||undefined,f:o.body_fat
 async function dbody(id){const r=await sb.from('body_logs').delete().eq('id',id);if(r.error)throw r.error;S.body=S.body.filter(x=>String(x.id)!==String(id));closeS();render();toast('삭제했어요')}
 
 function cycList(){const al=[...S.cycle].sort().reverse(),s=cycAll?al:al.slice(0,2),c=cyc();if(!c)return'';const FL={spotting:'점출혈',light:'적음',medium:'보통',heavy:'많음'},t=baseDay(),ov=[addDays(c.next,-14),addDays(c.next,c.avg-14)].find(x=>x>=t);
-return`<div class="mut" style="margin-top:10px">다음 배란 예상일 ${ov?md(ov):'-'} (추정)</div><div style="margin-top:8px">`+s.map(st=>{const i=(S.cinfo||{})[st]||{};return`<div class="row tap" role="button" tabindex="0" data-a="cview" data-s="${st}"><span class="n">${md(st)}${i.e?' ~ '+md(i.e):''}<small>출혈량 ${FL[i.flow]||'-'}, 통증 ${i.pain==null?'-':i.pain+'/10'}, 진통제 ${i.pk?'복용':'안 먹음'}</small></span></div>`}).join('')+'</div>'+(al.length>2?`<button class="cp" data-a="cycmore" style="margin-top:6px">${cycAll?'접기':'더보기 ('+(al.length-2)+')'}</button>`:'')+'<p class="mut" style="margin:8px 0 0;font-size:12px">기록을 누르면 수정할 수 있어요. 배란기와 가임기는 평균 주기로 계산한 추정이에요. 피임이나 진단 용도로 쓰면 안 돼요.</p>'}
+return`<div class="mut" style="margin-top:10px">다음 배란 예상일 ${ov?md(ov):'-'} (추정)</div>\
+<div style="margin-top:8px">`+s.map(st=>{const i=(S.cinfo||{})[st]||{};return`<div class="row tap" role="button" tabindex="0" data-a="cview" data-s="${st}">\
+<span class="n">${md(st)}${i.e?' ~ '+md(i.e):''}<small>출혈량 ${FL[i.flow]||'-'}, 통증 ${i.pain==null?'-':i.pain+'/10'}, 진통제 ${i.pk?'복용':'안 먹음'}</small>\
+</span></div>`}).join('')+'</div>'+(al.length>2?`<button class="cp" data-a="cycmore" style="margin-top:6px">${cycAll?'접기':'더보기 \
+('+(al.length-2)+')'}</button>`:'')+'<p class="mut" style="margin:8px 0 0;font-size:12px">기록을 누르면 수정할 수 있어요. 배란기와 가임기는 평균 주기로 계산한 추정이에요. 피임이나 진단 용도로 쓰면 안 돼요.</p>'}
 function cycEdit(st){const i=(S.cinfo||{})[st]||{},id=(S.cid||{})[st];if(!id)return;const FM={spotting:'점출혈',light:'적음',medium:'보통',heavy:'많음'};
 $('#sp').innerHTML=`<h2>생리주기 기록 수정</h2><label>시작일<input id="f_d" type="date" value="${st}"></label>\
 <label>종료일 (선택)<input id="f_de" type="date" value="${i.e||''}"></label>\
@@ -1165,7 +1172,12 @@ meals=r.ty.size?[...r.ty].sort((a,b)=>TYPES.indexOf(a)-TYPES.indexOf(b)).join(' 
 last=r.days==null?'기록 없음':r.days===0?'오늘':r.days+'일 전',
 nx=r.next?(r.next.d===DASH.today?'오늘':md(r.next.d))+' '+pad(r.next.h)+':'+pad(r.next.m)+' '+r.next.kind+(r.next.no?' '+r.next.no+'회차':''):'일정 없음',
 tag=r.stale?['기록 없음','no']:over?['열량 초과','no']:att?['확인 필요','wn']:r.days<=1?['기록 중','ok']:['','']
-;return`<button type="button" class="dr${att?' att':''}" data-a="vm" data-i="${p.id}" data-n="${esc(p.display_name)}"><span class="dn"><i class="av">${esc((p.display_name||'?')[0])}</i><b>${esc(p.display_name)}</b>${cyb(p.id)}${tag[0]?`<em class="stg ${tag[1]}">${tag[0]}</em>`:''}<small>${p.staff_consent?'입력·수정 가능':'열람만 가능'}</small></span><span data-l="오늘 식사" class="${r.ty.size?'ok':'no'}">${meals}</span><span data-l="섭취 / 목표" class="${over?'no':''}">${Math.round(r.kc)} / ${r.goal}</span><span data-l="오늘 운동" class="${r.wk?'ok':'no'}">${r.wk?r.wk+'회':'없음'}</span><span data-l="마지막 기록" class="${r.stale?'no':''}">${last}</span><span data-l="다음 수업">${nx}</span>${dPT(p.id)}</button>`}
+;return`<button type="button" class="dr${att?' att':''}" data-a="vm" data-i="${p.id}" data-n="${esc(p.display_name)}"><span class="dn">\
+<i class="av">${esc((p.display_name||'?')[0])}</i>\
+<b>${esc(p.display_name)}</b>${cyb(p.id)}${tag[0]?`<em class="stg ${tag[1]}">${tag[0]}</em>`:''}<small>${p.staff_consent?'입력·수정 가능':'열람만 가능'}</small>\
+</span><span data-l="오늘 식사" class="${r.ty.size?'ok':'no'}">${meals}</span>\
+<span data-l="섭취 / 목표" class="${over?'no':''}">${Math.round(r.kc)} / ${r.goal}</span>\
+<span data-l="오늘 운동" class="${r.wk?'ok':'no'}">${r.wk?r.wk+'회':'없음'}</span><span data-l="마지막 기록" class="${r.stale?'no':''}">${last}</span><span data-l="다음 수업">${nx}</span>${dPT(p.id)}</button>`}
 function dashHTML(){const D=DASH,rows=D.rows,att=r=>r.stale||r.kc>r.goal*1.2||(r.noMeal&&D.hr>=12),nM=rows.filter(r=>!r.noMeal).length,nW=rows.filter(r=>r.wk>0).length,nA=rows.filter(att).length,nR=rows.filter(r=>!r.noMeal||r.wk>0).length,pct=rows.length?Math.round(nR/rows.length*100):0,
 nl=D.lessons.filter(l=>l.t>=Date.now()-36e5)[0],mx=Math.max(1,rows.length),DW='일월화수목금토';
 const st=`<div class="dst"><div class="card"><span class="k">담당 회원</span><div class="v">${rows.length}<small> 명</small></div><div class="k">샘플 계정 제외</div></div><div class="card"><span class="k">오늘 기록한 회원</span><div class="v">${pct}<small> %</small></div><div class="bar"><i style="width:${pct}%"></i></div><div class="k" style="margin-top:6px">식사 ${nM}명 · 운동 ${nW}명</div></div><div class="card"><span class="k">오늘 수업</span><div class="v">${D.lessons.length}<small> 건</small></div><div class="k">${nl?'다음 수업 '+pad(nl.h)+':'+pad(nl.m)+' '+esc(nl.name):D.lessons.length?'오늘 수업이 모두 끝났어요':'오늘은 수업이 없어요'}</div></div></div>`;
@@ -1199,12 +1211,20 @@ function otThisMonth(){const ym=baseDay().slice(0,7);return(S.lessons||[]).filte
 function ptCard(){const st=isStaff()&&viewAs,p=S.pt;if(!p&&!st)return'';const u=ptUsed(),t=p&&p.total!=null?p.total:null,dl=p&&p.mem_end?dLeft(p.mem_end):null,ot=otThisMonth();
 const mem=p&&p.mem_end?`<div class="row"><span>회원권</span><b${dl!=null&&dl<=30?' style="color:var(--fat)"':''}>${p.mem_start?ymd(p.mem_start)+' ~ ':'~ '}${ymd(p.mem_end)} <small>${memTxt(dl,p.mem_end).replace(/ \(.*/,'')}</small></b></div>`:'';
 const pt=t!=null?`<div class="row"><span>PT 남은 횟수</span><b${t-u<5?' style="color:var(--fat)"':''}>${Math.max(t-u,0)}회 <small>(총 ${t}회 중 ${u}회 진행)</small></b></div>`:'';
-return`<section class="card"><h3>회원권 · PT${st?'<button class="cp" data-a="ptset">'+(p?'수정':'설정')+'</button>':''}</h3>${mem}${pt}${t==null?`<div class="row"><span>이번 달 OT</span><b>${ot} / ${OTMAX}회 <small>(회원권 등록 시 월 ${OTMAX}회 무료)</small></b></div>`:''}${!p?'<p class="empty">아직 등록 정보가 없어요.</p>':''}${(S.pay||[]).length?`<details class="fold"><summary>등록 이력<small>${S.pay.length}건 · 눌러서 조회</small></summary>${S.pay.map(x=>`<div class="row" style="align-items:flex-start"><span class="n"><b>${ymd(x.paid_at)}</b><small>PT +${x.pt_count}회${x.mem_end?' · ~'+ymd(x.mem_end):''}${x.note?' · '+esc(x.note):''}</small></span></div>`).join('')}</details>`:''}</section>`}
+return`<section class="card">\
+<h3>회원권 · PT${st?'<button class="cp" data-a="ptset">'+(p?'수정':'설정')+'</button>':''}</h3>${mem}${pt}${t==null?`<div class="row"><span>이번 달 OT</span>\
+<b>${ot} / ${OTMAX}회 <small>(회원권 등록 시 월 ${OTMAX}회 무료)</small></b></div>`:''}${!p?'\
+<p class="empty">아직 등록 정보가 없어요.</p>':''}${(S.pay||[]).length?`<details class="fold"><summary>등록 이력<small>${S.pay.length}건 · 눌러서 조회</small>\
+</summary>${S.pay.map(x=>`<div class="row" style="align-items:flex-start"><span class="n"><b>${ymd(x.paid_at)}</b>\
+<small>PT +${x.pt_count}회${x.mem_end?' · ~'+ymd(x.mem_end):''}${x.note?' · '+esc(x.note):''}</small></span></div>`).join('')}</details>`:''}</section>`}
 /* 메모에서 ==이렇게== 감싼 글자는 형광펜으로 보여요 */
 function hlText(t){return esc(t).replace(/==(.+?)==/g,'<mark class="hl">$1</mark>')}
 function onelineCard(){const st=isStaff()&&viewAs,n=(S.notes||[]).find(x=>x.kind==='oneline'&&x.note_date===day);if(!n&&!st)return'';
 return`<section class="card"><h3>오늘의 한줄평${st?'<button class="cp" data-a="olset">'+(n?'수정':'+ 작성')+'</button>':''}</h3>${n?`<div class="tip">${hlText(n.body)}</div>`:'<p class="empty">아직 한줄평이 없어요.</p>'}</section>`}
-function notesCard(){const a=(S.notes||[]).filter(x=>x.kind!=='oneline').slice(0,5),st=isStaff()&&viewAs;let m='';if(a.length||st)m=`<section class="card"><h3>${st?'트레이너 메모':'트레이너 피드백'}${st?'<button class="cp" data-a="noteadd">+ 메모</button>':''}</h3>${a.map(n=>`<div class="row" style="align-items:flex-start"><span class="n"><b>${md(n.note_date)}</b><small style="white-space:pre-wrap;color:var(--ink);font-size:14px">${hlText(n.body)}</small></span>${n.author_id===me.id?`<button class="x" data-a="ndel" data-i="${n.id}" aria-label="삭제">×</button>`:''}</div>`).join('')||'<p class="empty">아직 메모가 없어요.</p>'}</section>`;
+function notesCard(){const a=(S.notes||[]).filter(x=>x.kind!=='oneline').slice(0,5),st=isStaff()&&viewAs;let m='';if(a.length||st)m=`<section class="card">\
+<h3>${st?'트레이너 메모':'트레이너 피드백'}${st?'<button class="cp" data-a="noteadd">+ 메모</button>':''}</h3>${a.map(n=>`<div class="row" style="align-items:flex-start">\
+<span class="n"><b>${md(n.note_date)}</b><small style="white-space:pre-wrap;color:var(--ink);font-size:14px">${hlText(n.body)}</small>\
+</span>${n.author_id===me.id?`<button class="x" data-a="ndel" data-i="${n.id}" aria-label="삭제">×</button>`:''}</div>`).join('')||'<p class="empty">아직 메모가 없어요.</p>'}</section>`;
 return onelineCard()+ptCard()+m}
 function todayNotes(h){const i=h.indexOf('<section'),j=h.indexOf('</header>');const nc=notesCard();if(!nc)return h;const k=h.indexOf('<section class="card hero"');return k>0?h.slice(0,k)+nc+h.slice(k):h+nc};
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,d=b.dataset;
@@ -1459,7 +1479,13 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-a=sleepset]'))s
 /* ===== 애플 건강 연동 (단축어) ===== */
 const HS_URL=SB_URL+'/functions/v1/health-sync';
 function acctHealth(){const el=$('#sp').querySelector('[data-a="saveg"]');if(el&&!viewAs)el.insertAdjacentHTML('afterend','<button class="save" data-a="hsync" style="margin-top:12px;background:var(--pt);color:var(--pine)">애플 건강 연동 (단축어)</button>')};
-function hsSheet(tok,msg){$('#sp').innerHTML=`<h2>애플 건강 연동</h2><p class="mut" style="font-size:13px">아이폰 단축어가 체중·수면을 이 앱으로 보내요. 아래 두 값을 단축어에 붙여넣어요.</p><label>주소</label><input readonly id="hs_u" value="${esc(HS_URL)}"><button class="cp" data-a="hscopy" data-t="hs_u" style="margin:6px 0 10px">주소 복사</button><label>내 토큰 (비밀번호처럼 다른 사람에게 알려주지 마세요)</label><input readonly id="hs_t" value="${esc(tok)}"><button class="cp" data-a="hscopy" data-t="hs_t" style="margin:6px 0 10px">토큰 복사</button>${msg?'<p class="mut">'+msg+'</p>':''}<button class="save" data-a="hsrot" style="background:none;color:var(--fat)">토큰 다시 만들기</button><button class="save" data-a="shut" style="background:none;color:var(--mut);margin-top:0">닫기</button>`;$('#sh').hidden=false}
+function hsSheet(tok,msg){$('#sp').innerHTML=`<h2>애플 건강 연동</h2>\
+<p class="mut" style="font-size:13px">아이폰 단축어가 체중·수면을 이 앱으로 보내요. 아래 두 값을 단축어에 붙여넣어요.</p><label>주소</label>\
+<input readonly id="hs_u" value="${esc(HS_URL)}"><button class="cp" data-a="hscopy" data-t="hs_u" style="margin:6px 0 10px">주소 복사</button>\
+<label>내 토큰 (비밀번호처럼 다른 사람에게 알려주지 마세요)</label><input readonly id="hs_t" value="${esc(tok)}">\
+<button class="cp" data-a="hscopy" data-t="hs_t" style="margin:6px 0 10px">토큰 복사</button>${msg?'\
+<p class="mut">'+msg+'</p>':''}<button class="save" data-a="hsrot" style="background:none;color:var(--fat)">토큰 다시 만들기</button><button class="save" \
+data-a="shut" style="background:none;color:var(--mut);margin-top:0">닫기</button>`;$('#sh').hidden=false}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a=hsync],[data-a=hsrot],[data-a=hscopy]');if(!b)return;const a=b.dataset.a;
 if(a==='hscopy'){const v=($('#'+b.dataset.t)||{}).value||'';try{await navigator.clipboard.writeText(v);toast('복사했어요')}catch(_){const i=$('#'+b.dataset.t);i&&(i.select(),toast('길게 눌러 복사해 주세요'))}return}
 if(busy)return;busy=true;try{
@@ -1529,7 +1555,12 @@ if(!me||!me.p||viewAs)return;const sp=$('#sp'),el=sp&&sp.querySelector('[data-a=
 const staff=['trainer','admin'].includes(me.p.role);
 const mealCk=(k,t,hk,hs)=>`<div class="npk"><label style="flex:1;display:flex;align-items:center;gap:8px"><input type="checkbox" data-np="${k}"> ${t}</label><select data-np="${hk}" class="sel" style="width:auto">${hs.map(h=>`<option value="${h}">${h}시</option>`).join('')}</select></div>`;
 const ck=(k,t)=>`<label class="npk"><input type="checkbox" data-np="${k}"> ${t}</label>`;
-el.insertAdjacentHTML('afterend',`<div id="npbox" class="npbox"><div class="row"><span>알림</span><b id="npst">확인 중...</b></div><div id="npopt" hidden>${staff?ck('inquiry','새 문의 알림'):mealCk('meal_b','아침 식사 기록 알림','meal_hour_b',[7,8,9,10])+mealCk('meal_l','점심 식사 기록 알림','meal_hour_l',[11,12,13,14])+mealCk('meal','저녁 식사 기록 알림','meal_hour',[18,19,20,21,22])+ck('lesson','수업 하루 전 알림 (오후 6시)')+ck('note','트레이너 메모 알림')}<button type="button" class="cp" data-a="pushtest" style="margin-top:8px">테스트 알림 보내기</button></div><button class="save" data-a="pushon" id="npbtn" style="margin-top:8px;background:var(--pt);color:var(--pine)" hidden>알림 켜기</button><p class="mut" id="npnote" style="font-size:12px;margin:6px 0 0" hidden></p></div>`);
+el.insertAdjacentHTML('afterend',`<div id="npbox" class="npbox"><div class="row"><span>알림</span><b id="npst">확인 중...</b></div>\
+<div id="npopt" hidden>${staff?ck('inquiry','새 문의 알림'):mealCk('meal_b','아침 식사 기록 알림','meal_hour_b',[7,8,9,10])+mealCk('meal_l','점심 식사 기록 \
+알림','meal_hour_l',[11,12,13,14])+mealCk('meal','저녁 식사 기록 알림','meal_hour',[18,19,20,21,22])+ck('lesson','수업 하루 전 알림 (오후 6시)')+ck('note','트레이너 메모 \
+알림')}<button type="button" class="cp" data-a="pushtest" style="margin-top:8px">테스트 알림 보내기</button>\
+</div><button class="save" data-a="pushon" id="npbtn" style="margin-top:8px;background:var(--pt);color:var(--pine)" hidden>알림 켜기</button>\
+<p class="mut" id="npnote" style="font-size:12px;margin:6px 0 0" hidden></p></div>`);
 pushRefresh();
 }
 async function pushRefresh(){
@@ -1958,7 +1989,10 @@ for(const g of ch)out.push(await shRender(shDrawPhotos,{day,ac,imgs,ph:g,pg:pl(+
 if(!mode||two)out.push(await shRender(shDraw,{list,day,imgs:await shLoad(list),ac,pg:pl(++n)}));
 shOpen(out.map((b,i)=>({bl:b,nm:'기록_'+day+(out.length>1?'_'+(i+1):'')+'.png'})))}catch(e){toast('이미지를 만들지 못했어요')}}
 function shOpen(a){shUrls.forEach(u=>URL.revokeObjectURL(u));shFiles=a.map(q=>new File([q.bl],q.nm,{type:'image/png'}));shUrls=shFiles.map(f=>URL.createObjectURL(f));
-$('#sp').innerHTML=`<h2>기록 이미지 ${a.length>1?a.length+'장':''}</h2>${shUrls.map(u=>`<img class="shimg" src="${u}" alt="기록 이미지" style="margin-bottom:10px">`).join('')}<p class="mut" style="font-size:13px;margin:8px 0">이미지를 꾹 눌러서 사진첩에 저장할 수도 있어요</p><button class="save" data-a="shgo">공유하기 (카톡 등)</button><button class="save" data-a="shdl" style="margin-top:8px;background:var(--pt);color:var(--pine)">사진첩에 저장</button><p class="mut" style="font-size:12px;margin:4px 0 0">누르면 나오는 창에서 '이미지 저장'을 고르면 사진첩에 바로 저장돼요</p><button class="save" data-a="shut" style="margin-top:8px;background:none;color:var(--mut)">닫기</button>`;$('#sh').hidden=false}
+$('#sp').innerHTML=`<h2>기록 이미지 ${a.length>1?a.length+'장':''}</h2>${shUrls.map(u=>`<img class="shimg" src="${u}" alt="기록 이미지" style="margin-bottom:10px">`).join('')}\
+<p class="mut" style="font-size:13px;margin:8px 0">이미지를 꾹 눌러서 사진첩에 저장할 수도 있어요</p><button class="save" data-a="shgo">공유하기 (카톡 등)</button>\
+<button class="save" data-a="shdl" style="margin-top:8px;background:var(--pt);color:var(--pine)">사진첩에 저장</button>\
+<p class="mut" style="font-size:12px;margin:4px 0 0">누르면 나오는 창에서 '이미지 저장'을 고르면 사진첩에 바로 저장돼요</p><button class="save" data-a="shut" style="margin-top:8px;background:none;color:var(--mut)">닫기</button>`;$('#sh').hidden=false}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a=wshare],[data-a=wshare1],[data-a=tshare],[data-a=mshare],[data-a=shgo],[data-a=shdl]');if(!b)return;const a=b.dataset.a,srt=l=>l.slice().sort((p,q)=>(Date.parse(p.st)||p.ts||0)-(Date.parse(q.st)||q.ts||0));
 if(a==='wshare')shMake(srt(dw(day)),day);
 else if(a==='wshare1'){const x=S.workouts.find(y=>String(y.id)===String(b.dataset.i));if(x)shMake([x],x.d)}
