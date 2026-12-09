@@ -41,7 +41,11 @@ const d=st.days[st.cur],pk=rtPick(st,st.cur),nxt=st.days[(st.last+1+st.days.leng
 return`<section class="card rtc"><h3>${st.doneToday?'오늘 운동 완료':'오늘의 추천'}${ro?'':'<button type="button" class="rtl" data-a="rtedit">분할 설정</button>'}</h3>
 <div class="rtd">${d.t.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}<b>${esc(rtLbl(d.t))}</b></div>
 <p class="mut" style="margin:6px 0 0;font-size:13px">${st.lw?`지난운동: ${esc(rtLbl(st.days[st.last].t))} (${st.ago===0?'오늘':st.ago+'일 전'}) · ${esc(S.rt.name||st.days.length+'분할')} ${st.cur+1}/${st.days.length}`:'아직 기록이 없어서 첫 번째 날부터 시작해요'}</p>
-${st.doneToday?`<p class="mut" style="margin:6px 0 0;font-size:13px">다음 차례는 <b>${esc(rtLbl(nxt.t))}</b>이에요</p>`:`${pk.mix.length?'<details class="fold rtf"><summary>오늘의 추천운동 보기</summary><div class="rtx">'+pk.mix.map(x=>`<span class="tag${x.fr?' fr':''}">${x.fr?'✦ ':''}${esc(x.n)}</span>`).join('')+'</div>'+(pk.fresh.length?'<p class="mut" style="margin:6px 0 0;font-size:12px">✦ 3주 넘게 안 한 운동을 섞었어요</p>':'')+(ro?'':'<button type="button" class="save" data-a="rtstart" style="margin-top:12px">이 구성으로 기록 시작</button>')+'</details>':(ro?'':'<button type="button" class="save" data-a="rtstart" style="margin-top:12px">기록 시작</button>')}`}</section>`}
+${st.doneToday?`<p class="mut" style="margin:6px 0 0;font-size:13px">다음 차례는 \
+<b>${esc(rtLbl(nxt.t))}</b>이에요</p>`:`${pk.mix.length?'<details class="fold rtf"><summary>오늘의 추천운동 보기</summary>\
+<div class="rtx">'+pk.mix.map(x=>`<span class="tag${x.fr?' fr':''}">${x.fr?'✦ ':''}${esc(x.n)}</span>`).join('')+'</div>'+(pk.fresh.length?'<p \
+class="mut" style="margin:6px 0 0;font-size:12px">✦ 3주 넘게 안 한 운동을 섞었어요</p>':'')+(ro?'':'<button type="button" class="save" data-a="rtstart" \
+style="margin-top:12px">이 구성으로 기록 시작</button>')+'</details>':(ro?'':'<button type="button" class="save" data-a="rtstart" style="margin-top:12px">기록 시작</button>')}`}</section>`}
 /* 기록 창을 부위·종목이 채워진 채로 열기 */
 function rtStart(pt){const st=rtState();if(!st){window.wPre={parts:[],ex:[],pt:!!pt};return wForm()}const i=st.cur,d=st.days[i],pk=rtPick(st,i);window.wPre={parts:[...new Set(d.t.map(rtPart))],ex:pk.mix.map(x=>({n:x.n,sets:Array.from({length:Math.max(1,Math.min(x.k,6))},()=>({w:'',r:''}))})),pt:!!pt};wForm()}
 function wPreApply(){const p=window.wPre;window.wPre=null;if(!p)return;const on=(g,v)=>document.querySelectorAll('[data-g="'+g+'"] .chip').forEach(b=>b.classList.toggle('on',v.includes(b.dataset.v)));
@@ -49,7 +53,15 @@ on('wy',['웨이트']);on('wb',p.parts);if(p.pt)on('wg',['PT']);$('#wpart').hidd
 /* 분할 설정 시트 */
 function rtForm(){if(!RTE)RTE=JSON.parse(JSON.stringify((S.rt&&S.rt.days)||[]));if(RTN==null&&RTE.length>=2&&RTE.length<=5)RTN=RTE.length;
 const rows=RTE.map((d,i)=>`<div class="rte"><div class="rth"><b>${i+1}번째 날</b><span><button type="button" class="x" data-a="rtup" data-i="${i}" aria-label="위로">↑</button><button type="button" class="x" data-a="rtdn" data-i="${i}" aria-label="아래로">↓</button><button type="button" class="x" data-a="rtdel" data-i="${i}" aria-label="삭제">×</button></span></div>${chips('rt'+i,RT_TAGS,d.t,1)}</div>`).join('');
-$('#sp').innerHTML=`<h2>운동 분할 설정</h2><p class="mut" style="font-size:13px;margin:0 0 8px">먼저 몇 분할인지 고르고, 구성을 고르거나 직접 만들어요. 위에서부터 차례대로 돌아가고, 마지막으로 한 날의 다음 차례를 추천해요.</p><label>몇 분할로 할까요?</label><div class="rtp rtn">${[2,3,4,5].map(n=>`<button type="button" class="chip${RTN===n?' on':''}" data-a="rtn" data-i="${n}">${n}분할</button>`).join('')}</div>${RTN?`<label>${RTN}분할 구성 고르기</label><div class="rtp">${RT_PRE.map((p,i)=>[p,i]).filter(x=>x[0][1].length===RTN).map(x=>`<button type="button" class="chip${RTPre===x[1]?' on':''}" data-a="rtpre" data-i="${x[1]}">${esc(x[0][0].split(' · ')[1])}</button>`).join('')}</div>`:''}<label>날 구성 <small class="mut">한 날에 할 부위를 모두 골라요</small></label>${rows||'<p class="empty">위에서 분할을 고르거나 아래 버튼으로 날을 추가해 주세요.</p>'}<button type="button" class="cp" data-a="rtadd">+ 날 추가</button><button type="button" class="save" data-a="rtsave" style="margin-top:14px">저장</button>${S.rt?'<button type="button" class="save" data-a="rtoff" style="margin-top:8px;background:var(--pt);color:var(--pine)">분할 해제</button>':''}`;$('#sh').hidden=false}
+$('#sp').innerHTML=`<h2>운동 분할 설정</h2>\
+<p class="mut" style="font-size:13px;margin:0 0 8px">먼저 몇 분할인지 고르고, 구성을 고르거나 직접 만들어요. 위에서부터 차례대로 돌아가고, 마지막으로 한 날의 다음 차례를 추천해요.</p>\
+<label>몇 분할로 할까요?</label>\
+<div class="rtp rtn">${[2,3,4,5].map(n=>`<button type="button" class="chip${RTN===n?' on':''}" data-a="rtn" data-i="${n}">${n}분할</button>`).join('')}</div>${RTN?`<label>${RTN}분할 구성 고르기</label>\
+<div class="rtp">${RT_PRE.map((p,i)=>[p,i]).filter(x=>x[0][1].length===RTN).map(x=>`<button type="button" class="chip${RTPre===x[1]?' on':''}" \
+data-a="rtpre" data-i="${x[1]}">${esc(x[0][0].split(' · ')[1])}</button>`).join('')}</div>`:''}<label>날 구성 <small class="mut">한 날에 할 부위를 모두 골라요</small>\
+</label>${rows||'<p class="empty">위에서 분할을 고르거나 아래 버튼으로 날을 추가해 주세요.</p>'}<button type="button" class="cp" data-a="rtadd">+ 날 추가</button><button \
+type="button" class="save" data-a="rtsave" style="margin-top:14px">저장</button>${S.rt?'<button type="button" class="save" data-a="rtoff" \
+style="margin-top:8px;background:var(--pt);color:var(--pine)">분할 해제</button>':''}`;$('#sh').hidden=false}
 function rtRead(){RTE=RTE.map((d,i)=>({t:RT_TAGS.filter(x=>gv('rt'+i).includes(x))}))}
 async function loadRoutine(){const uid=viewAs?viewAs.id:me.id;try{const r=await sb.from('user_routines').select('*').eq('user_id',uid).maybeSingle();S.rt=r.data||null}catch(e){S.rt=null}}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=+b.dataset.i;
