@@ -25,7 +25,11 @@ const moreBtn=(k,n)=>n>2?`<button type="button" class="cp" data-a="hist" data-k=
 function bodyList(){const all=[...S.body].sort((x,y)=>x.d<y.d?1:-1);if(!all.length)return'';
 return`<section class="card"><h3>체중·인바디 기록<span class="mut" style="font-weight:400;font-size:12px">눌러서 수정</span></h3>${all.slice(0,2).map(bodyRow).join('')}${moreBtn('body',all.length)}</section>`}
 function bodyEdit(id){const b=S.body.find(x=>String(x.id)===String(id));if(!b)return;
-$('#sp').innerHTML=`<h2>체중·인바디 수정</h2><label>날짜<input id="f_bd" type="date" value="${b.d}"></label><label>체중 (kg)<input id="f_w" inputmode="decimal" value="${b.w==null?'':b.w}"></label><div class="g3" style="grid-template-columns:1fr 1fr"><label>골격근량<input id="f_m" inputmode="decimal" value="${b.m==null?'':b.m}"></label><label>체지방량<input id="f_f" inputmode="decimal" value="${b.f==null?'':b.f}"></label></div><button class="save" data-a="ubody" data-i="${b.id}">저장</button><button class="save" data-a="dbody" data-i="${b.id}" style="background:none;color:var(--fat);margin-top:0">삭제</button>`;$('#sh').hidden=false}
+$('#sp').innerHTML=`<h2>체중·인바디 수정</h2><label>날짜<input id="f_bd" type="date" value="${b.d}"></label>\
+<label>체중 (kg)<input id="f_w" inputmode="decimal" value="${b.w==null?'':b.w}"></label><div class="g3" style="grid-template-columns:1fr 1fr">\
+<label>골격근량<input id="f_m" inputmode="decimal" value="${b.m==null?'':b.m}"></label>\
+<label>체지방량<input id="f_f" inputmode="decimal" value="${b.f==null?'':b.f}"></label></div>\
+<button class="save" data-a="ubody" data-i="${b.id}">저장</button><button class="save" data-a="dbody" data-i="${b.id}" style="background:none;color:var(--fat);margin-top:0">삭제</button>`;$('#sh').hidden=false}
 async function ubody(id){const b=S.body.find(x=>String(x.id)===String(id));if(!b)return;if(!fv('bd'))return toast('날짜를 선택해 주세요');if(!nv('w'))return toast('체중을 입력해 주세요');
 const o={log_date:fv('bd'),weight:nv('w'),muscle_mass:nv('m')||null,body_fat_mass:nv('f')||null},r=await sb.from('body_logs').update(o).eq('id',b.id);if(r.error)throw r.error;
 Object.assign(b,{d:o.log_date,w:o.weight,m:o.muscle_mass||undefined,f:o.body_fat_mass||undefined});closeS();render();toast('저장했어요')}

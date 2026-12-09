@@ -135,7 +135,10 @@ XSUB={'하체':['앞허벅지','뒷허벅지','엉덩이','안쪽허벅지','종
 XEQ=['바벨','덤벨','머신(핀)','머신(원판)','케이블','스미스','맨몸'],
 XT=[['fav','즐겨찾기'],['all','운동'],['my','내 운동']];
 let XS={tab:'all',q:'',p:'',s:'',e:'',sel:[],fold:false,mk:null};
-const XREN={"뉴텍 스쿼트 & 카프레이즈": "Newtech 스쿼트 & 카프레이즈", "토처 스쿼트": "M-Torture 스쿼트", "렙콘 리니어 로우": "Repcon 리니어 로우", "리니어 로우": "Repcon 리니어 로우", "아웃타이": "아웃타이(힙 어브덕션)", "이너타이": "이너타이(힙 어덕션)", "글루트": "글루트(몬스터 글루트)", "몬스터 글루트": "글루트(몬스터 글루트)", "롱 풀": "시티드 로우(케이블 로우, 롱 풀)", "시티드 로우": "시티드 로우(케이블 로우, 롱 풀)", "케이블 로우": "시티드 로우(케이블 로우, 롱 풀)", "하이 로우": "MTS 하이 로우", "원암 레터럴 로우": "ISO 레터럴 로우(원암)", "원암 프론트 풀 다운": "프론트 풀 다운(원암)", "원암 덤벨 로우": "덤벨 로우(원암)", "ISO 레터럴 인클라인 프레스": "ISO 인클라인 프레스", "사이벡스 OHP": "Cybex OHP", "덤벨 오버 헤드 익스텐션": "덤벨 오버헤드 익스텐션", "래터럴": "레터럴"};
+const XREN={"뉴텍 스쿼트 & 카프레이즈": "Newtech 스쿼트 & 카프레이즈", "토처 스쿼트": "M-Torture 스쿼트", "렙콘 리니어 로우": "Repcon 리니어 로우", "리니어 로우": "Repcon 리니어 로우",
+ "아웃타이": "아웃타이(힙 어브덕션)", "이너타이": "이너타이(힙 어덕션)", "글루트": "글루트(몬스터 글루트)", "몬스터 글루트": "글루트(몬스터 글루트)", "롱 풀": "시티드 로우(케이블 로우, 롱 풀)",
+ "시티드 로우": "시티드 로우(케이블 로우, 롱 풀)", "케이블 로우": "시티드 로우(케이블 로우, 롱 풀)", "하이 로우": "MTS 하이 로우", "원암 레터럴 로우": "ISO 레터럴 로우(원암)", "원암 프론트 풀 다운": "프론트 풀 다운(원암)",
+ "원암 덤벨 로우": "덤벨 로우(원암)", "ISO 레터럴 인클라인 프레스": "ISO 인클라인 프레스", "사이벡스 OHP": "Cybex OHP", "덤벨 오버 헤드 익스텐션": "덤벨 오버헤드 익스텐션", "래터럴": "레터럴"};
 const xRen=n=>XREN[n]||n;
 function xfav(){try{return[...new Set(JSON.parse(localStorage.getItem('xfav')||'[]').map(xRen))]}catch(_){return[]}}
 function xfavSave(a){try{localStorage.setItem('xfav',JSON.stringify(a))}catch(_){}}
@@ -147,7 +150,9 @@ if(XS.p)a=a.filter(r=>r.p===XS.p);if(XS.s)a=a.filter(r=>r.s===XS.s);if(XS.e)a=a.
 if(q)a=a.filter(r=>r.n.replace(/\s/g,'').includes(q));
 return a.sort((x,y)=>x.n.localeCompare(y.n,'ko'))}
 function xList(){const el=$('#xl');if(!el)return;const on=new Set(wd.ex.map(x=>x.n)),f=xfav(),a=xRows();
-el.innerHTML=a.map(r=>`<div class="xr${XS.sel.includes(r.n)||on.has(r.n)?' on':''}" data-a="xrow" data-n="${esc(r.n)}">${xIco(r.p)}<span class="xn"><b>${esc(r.n)}</b><small>${esc([r.p,r.s,r.e].filter(Boolean).join(' · '))}${on.has(r.n)?' · 추가됨':''}</small></span><button type="button" class="xh2${f.includes(r.n)?' on':''}" data-a="xheart" data-n="${esc(r.n)}" aria-label="즐겨찾기">${f.includes(r.n)?'♥':'♡'}</button></div>`).join('')||`<p class="empty">${XS.tab==='fav'?'하트를 누르면 여기에 모여요.':XS.tab==='my'?'+ 버튼으로 내 운동을 만들 수 있어요.':'찾는 운동이 없어요. 위의 + 버튼으로 직접 만들 수 있어요.'}</p>`;
+el.innerHTML=a.map(r=>`<div class="xr${XS.sel.includes(r.n)||on.has(r.n)?' on':''}" data-a="xrow" data-n="${esc(r.n)}">${xIco(r.p)}<span class="xn"><b>${esc(r.n)}</b><small>${esc([r.p,
+r.s,r.e].filter(Boolean).join(' · '))}${on.has(r.n)?' · 추가됨':''}</small></span><button type="button" class="xh2${f.includes(r.n)?' on':''}" data-a="xheart" data-n="${esc(r.n)}" aria-label="즐겨찾기">${f.includes(r.n)?'♥':'♡'}</button></div>`).join('')||`<p class="empty">${XS.tab==='fav'?'하트를 누르면 여기에 모여요.':XS.tab==='my'?'+ 버튼으로 내 운동을 만들 수 있어요.':'찾는 운동이 없어요. 위의 + 버튼으로 직접 만들 수 있어요.'}</p>`;
+
 if(XS.q.trim()&&!XS.mk&&!a.some(r=>r.n.replace(/\s/g,'')===XS.q.replace(/\s/g,'')))el.innerHTML+=`<button type="button" class="xq2" data-a="xnew">‘${esc(XS.q.trim())}’ 내 운동으로 추가</button>`;
 const b=$('#xdone');if(b){b.textContent=XS.sel.length?XS.sel.length+'개 운동 추가':'운동을 선택해 주세요';b.disabled=!XS.sel.length}}
 function xDraw(){const o=$('#xp');if(!o)return;const fl=[XS.p,XS.s,XS.e].filter(Boolean),chip=(a,v,t)=>`<button type="button" class="chip${(a==='xpart'?XS.p:a==='xsub'?XS.s:XS.e)===v?' on':''}" data-a="${a}" data-v="${esc(v)}">${esc(t)}</button>`;
@@ -155,7 +160,8 @@ o.innerHTML=`<div class="xh"><button type="button" class="xb" data-a="xclose" ar
 <input id="xq" class="xs" placeholder="운동 검색" value="${esc(XS.q)}" autocomplete="off">
 <div class="xt">${XT.map(([k,t])=>`<button type="button" class="${XS.tab===k?'on':''}" data-a="xtab" data-v="${k}">${t}</button>`).join('')}</div>
 <div class="xf"><div class="xfs" data-a="xfold"><span>필터 <b>${fl.length?esc(fl.join(' · ')):'전체'}</b></span><span>${XS.fold?'펼치기':'접기'}</span></div>${XS.fold?'':`<div class="xc"><em>부위</em>${chip('xpart','','전체')}${Object.keys(XPC).map(p=>chip('xpart',p,p)).join('')}</div>${XS.p?`<div class="xc"><em></em>${XSUB[XS.p].map(s=>chip('xsub',s,s)).join('')}</div>`:''}<div class="xc"><em>기구</em>${chip('xeq','','전체')}${XEQ.map(e=>chip('xeq',e,e)).join('')}</div>`}</div>
-<div class="xl" id="xl"></div>${XS.mk?`<div class="xmk"><b>내 운동 만들기</b><input id="xmn" class="xs" placeholder="운동 이름" value="${esc(XS.mk.n)}" autocomplete="off"><div class="xc">${Object.keys(XPC).map(p=>`<button type="button" class="chip${XS.mk.p===p?' on':''}" data-a="xmpart" data-v="${p}">${p}</button>`).join('')}</div><div class="xmb"><button type="button" class="cp" data-a="xmcancel">취소</button><button type="button" class="save" data-a="xmok">만들기</button></div></div>`:''}<div class="xbar"><button type="button" class="save" id="xdone" data-a="xdone" disabled></button></div>`;xList()}
+<div class="xl" id="xl"></div>${XS.mk?`<div class="xmk"><b>내 운동 만들기</b><input id="xmn" class="xs" placeholder="운동 이름" value="${esc(XS.mk.n)}" autocomplete="off"><div class="xc">${Object.keys(XPC).map(p=>`<button type="button" class="chip${XS.mk.p===p?' on':''}" data-a="xmpart" data-v="${p}">${p}</button>`).join('')}</div><div class="xmb"><button type="button" class="cp" data-a="xmcancel">취소</button><button type="button" class="save" data-a="xmok">만들기</button></div></div>`:''}
+<div class="xbar"><button type="button" class="save" id="xdone" data-a="xdone" disabled></button></div>`;xList()}
 function xOpen(){XS={tab:'all',q:'',p:'',s:'',e:'',sel:[],fold:false,mk:null};const ps=gv('wb');if(ps.length===1)XS.p=ps[0];let o=$('#xp');if(!o){o=document.createElement('div');o.id='xp';o.className='xp';document.body.appendChild(o)}o.hidden=false;xDraw()}
 function xClose(){const o=$('#xp');if(o)o.hidden=true}
 document.addEventListener('input',e=>{if(e.target.id==='xq'){XS.q=e.target.value;xList()}if(e.target.id==='xmn'&&XS.mk)XS.mk.n=e.target.value});

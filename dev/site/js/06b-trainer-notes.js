@@ -1,6 +1,10 @@
 /* ===== 트레이너 메모 / 수업 후 피드백 ===== */
 const isStaff=()=>me&&['trainer','admin'].includes(me.p.role);
-async function loadNotes(){try{const r=await sb.from('trainer_notes').select('*').eq('member_id',OID()).order('note_date',{ascending:false}).order('created_at',{ascending:false}).limit(30);S.notes=r.error?[]:(r.data||[])}catch(e){S.notes=[]}try{const p=await sb.from('pt_packages').select('total,mem_start,mem_end').eq('member_id',OID()).maybeSingle();S.pt=p.data||null}catch(e){S.pt=null}try{const h=await sb.from('pt_payments').select('*').eq('member_id',OID()).order('paid_at',{ascending:false}).order('created_at',{ascending:false}).limit(5);S.pay=Array.isArray(h.data)?h.data:[]}catch(e){S.pay=[]}}
+async function loadNotes(){try{const r=await sb.from('trainer_notes').select('*').eq('member_id',OID()).order('note_date',
+{ascending:false}).order('created_at',{ascending:false}).limit(30);S.notes=r.error?[]:(r.data||[])}catch(e){S.notes=[]}try{
+const p=await sb.from('pt_packages').select('total,mem_start,mem_end').eq('member_id',OID()).maybeSingle();S.pt=p.data||null}
+catch(e){S.pt=null}try{const h=await sb.from('pt_payments').select('*').eq('member_id',OID()).order('paid_at',{ascending:false}).order('created_at',
+{ascending:false}).limit(5);S.pay=Array.isArray(h.data)?h.data:[]}catch(e){S.pay=[]}}
 function ptUsed(){const n=sp(new Date().toISOString()),k=n.d+pad(n.h)+pad(n.m);return(S.lessons||[]).filter(l=>l.kind==='PT'&&l.status!=='cancelled'&&(l.d+pad(l.h)+pad(l.m))<k).length}
 /* 회원의 등록 상태에 맞춰 PT만 / OT만 보여주고, 아직 등록이 없으면 둘 다 */
 function ckChips(mid){const p=PTM[mid]||{},k=p.total!=null?['PT']:p.end?['OT']:['PT','OT'];return'<label>수업 종류</label>'+chips('ck',[...k,'요가','필라테스','기타'],[k[0]])}

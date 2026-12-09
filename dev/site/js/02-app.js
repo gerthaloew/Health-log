@@ -66,7 +66,11 @@ if(k==='meal'){if(!fv('n'))return toast('음식 이름을 입력해 주세요');
 const id=crypto.randomUUID(),fl=$('#f_img').files[0],row={id,user_id:OID(),log_date:day,meal_type:gv('mt')[0]||guess(),name:fv('n'),calories:nv('k'),carb_g:nv('c'),protein_g:nv('p'),fat_g:nv('f'),amount:mealAmt()};let img;
 if(fl){const blob=await shrinkBlob(fl),path=OID()+'/'+id+'.jpg',u=await sb.storage.from('meal-photos').upload(path,blob,{contentType:'image/jpeg'});if(u.error)throw u.error;row.photo_path=path;img=URL.createObjectURL(blob)}
 const r=await sb.from('meal_logs').insert(row).select().single();if(r.error)throw r.error;S.meals.push({...mapMeal(r.data),img});to='meals'}
-else if(k==='lesson'){if(!fv('ld')||!fv('lt'))return toast('날짜와 시간을 입력해 주세요');if((gv('lk')[0]||'PT')==='OT'&&otCount(fv('ld').slice(0,7))>=OTMAX)return toast('OT는 한 달에 '+OTMAX+'회까지만 등록할 수 있어요');const kind=gv('lk')[0]||'PT',o={member_id:viewAs?viewAs.id:me.id,trainer_id:viewAs?me.id:null,start_at:fv('ld')+'T'+fv('lt')+':00+09:00',kind,session_no:parseInt(fv('ln'))||null,memo:fv('lm')||null,status:'scheduled'},r=await sb.from('lessons').insert(o).select().single();if(r.error)throw r.error;S.lessons=(S.lessons||[]).concat([mapLesson(r.data)]);sday=fv('ld');cmS=sday.slice(0,7);to='schedule'}
+else if(k==='lesson'){if(!fv('ld')||!fv('lt'))return toast('날짜와 시간을 입력해 주세요');if((gv('lk')[0]||'PT')==='OT'&&otCount(fv('ld').slice(0,
+7))>=OTMAX)return toast('OT는 한 달에 '+OTMAX+'회까지만 등록할 수 있어요');const kind=gv('lk')[0]||'PT',o={member_id:viewAs?viewAs.id:me.id,
+trainer_id:viewAs?me.id:null,start_at:fv('ld')+'T'+fv('lt')+':00+09:00',kind,session_no:parseInt(fv('ln'))||null,memo:fv('lm')||null,
+status:'scheduled'},r=await sb.from('lessons').insert(o).select().single();if(r.error)throw r.error;S.lessons=(S.lessons||[]).concat([mapLesson(r.data)]);
+sday=fv('ld');cmS=sday.slice(0,7);to='schedule'}
 else if(k==='workout2'){const wo=gv('wy').includes('웨이트'),ex=wd.ex.map(e=>({n:e.n,cue:(e.cue||'').trim(),sets:e.sets.filter(s=>String(s.w).trim()||String(s.r).trim())})).filter(e=>wo&&e.sets.length),cd=(($('#cdwrap')&&$('#cdwrap').hidden)?[]:wd.cd).map(c=>({...c,n:String(c.n||'').trim()||((+c.t||+c.k||String(c.i||'').trim())?'유산소':'')})).filter(c=>c.n);
 if(!ex.length&&!cd.length&&!gv('wy').length)return toast('운동 종류나 종목을 선택해 주세요');
 const id=crypto.randomUUID(),kc=wk()+cd.reduce((t,c)=>t+(+c.k||0),0),r=await sb.from('workout_logs').insert({id,user_id:OID(),log_date:day,kinds:gv('wy'),categories:gv('wg'),parts:wo?gv('wb'):[],main_exercise:wo?wd.main.join(', '):'',calories:kc,condition:gv('wc')[0]||null,notes:$('#f_nt').value.trim()||null,...wExtra()}).select().single();if(r.error)throw r.error;
@@ -79,7 +83,11 @@ const r=await sb.from('workout_logs').insert({user_id:OID(),log_date:day,kinds:g
 else if(k==='body'){if(!nv('w'))return toast('체중을 입력해 주세요');
 const r=await sb.from('body_logs').insert({user_id:OID(),log_date:day,weight:nv('w'),muscle_mass:nv('m')||null,body_fat_mass:nv('f')||null}).select().single();if(r.error)throw r.error;S.body.push(mapBody(r.data));to='body'}
 else if(k==='cycle'){if(!fv('d'))return toast('날짜를 선택해 주세요');
-const r=await sb.from('cycle_logs').insert({user_id:OID(),start_date:fv('d'),end_date:fv('de')||null,flow:({'점출혈':'spotting','적음':'light','보통':'medium','많음':'heavy'})[gv('cf')[0]]||null,pain:+$('#f_pn').value||0,painkiller:$('#f_pk').checked}).select().single();if(r.error)throw r.error;(S.cid=S.cid||{})[fv('d')]=r.data.id;S.cycle.push(fv('d'));(S.cinfo=S.cinfo||{})[fv('d')]={flow:({'점출혈':'spotting','적음':'light','보통':'medium','많음':'heavy'})[gv('cf')[0]]||null,pain:+$('#f_pn').value||0,pk:$('#f_pk').checked,e:fv('de')||null};S.cend=S.cend||{};if(fv('de'))S.cend[fv('d')]=fv('de');to='body'}
+const r=await sb.from('cycle_logs').insert({user_id:OID(),start_date:fv('d'),end_date:fv('de')||null,flow:({'점출혈':'spotting',
+'적음':'light','보통':'medium','많음':'heavy'})[gv('cf')[0]]||null,pain:+$('#f_pn').value||0,painkiller:$('#f_pk').checked}).select().single();
+if(r.error)throw r.error;(S.cid=S.cid||{})[fv('d')]=r.data.id;S.cycle.push(fv('d'));(S.cinfo=S.cinfo||{})[fv('d')]={flow:({
+'점출혈':'spotting','적음':'light','보통':'medium','많음':'heavy'})[gv('cf')[0]]||null,pain:+$('#f_pn').value||0,pk:$('#f_pk').checked,
+e:fv('de')||null};S.cend=S.cend||{};if(fv('de'))S.cend[fv('d')]=fv('de');to='body'}
 else if(k==='goal'){const c=nv('gc'),p=nv('gp'),f=nv('gf');if(!(c+p+f))return toast('탄수화물, 단백질, 지방 목표를 입력해 주세요');
 if(fv('dn')&&!fv('dd'))return toast('디데이 날짜를 선택해 주세요');if(!fv('dn')&&fv('dd'))return toast('디데이 이름을 입력해 주세요');
 const g=await sb.from('goals').upsert({user_id:OID(),carb_g:c,protein_g:p,fat_g:f,target_weight:nv('gw')||null,burn_goal:nv('gb')||null,updated_at:new Date().toISOString()});if(g.error)throw g.error;

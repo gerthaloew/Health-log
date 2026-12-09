@@ -1,5 +1,8 @@
 /* ===== 개인정보 제공 동의 (가입·트레이너 연결과 함께) ===== */
-function consentSheet(){$('#sp').innerHTML=`<h2>개인정보 제공 동의</h2><p>담당 트레이너와 관리자가 내 모든 개인정보(식사, 운동, 체중·인바디, 수면, 생리주기, 수업 일정 포함)를 보고, 필요하면 대신 입력·수정할 수 있어요.</p><p class="mut">이 앱은 트레이너와 연결해서 쓰는 서비스라서, 연결을 유지하려면 동의가 필요해요. 동의하지 않으면 트레이너가 기록을 볼 수 없어요.</p><button class="save" data-a="agreeall">동의하고 계속</button><button class="save" data-a="logout" style="background:none;color:var(--mut);margin-top:0">로그아웃</button>`;$('#sh').hidden=false}
+function consentSheet(){$('#sp').innerHTML=`<h2>개인정보 제공 동의</h2>\
+<p>담당 트레이너와 관리자가 내 모든 개인정보(식사, 운동, 체중·인바디, 수면, 생리주기, 수업 일정 포함)를 보고, 필요하면 대신 입력·수정할 수 있어요.</p>\
+<p class="mut">이 앱은 트레이너와 연결해서 쓰는 서비스라서, 연결을 유지하려면 동의가 필요해요. 동의하지 않으면 트레이너가 기록을 볼 수 없어요.</p><button class="save" data-a="agreeall">동의하고 \
+계속</button><button class="save" data-a="logout" style="background:none;color:var(--mut);margin-top:0">로그아웃</button>`;$('#sh').hidden=false}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a=agreeall]');if(!b)return;if(busy)return;busy=true;
 try{const r=await sb.from('profiles').update({staff_consent:true,staff_edit_ok:true}).eq('id',me.id);if(r.error)throw r.error;me.p.staff_consent=true;me.p.staff_consent=true;closeS();toast('동의했어요')}catch(err){toast('저장하지 못했어요: '+(err.message||''))}finally{busy=false}});
 

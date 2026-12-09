@@ -64,7 +64,11 @@ if(a==='regsave'&&(gv('rmode')[0]||'').startsWith('재등록')){if(busy)return;c
 try{const total=(p.total||0)+c,start=p.start||fv('rd'),r=await sb.from('pt_packages').upsert({member_id:id,trainer_id:me.id,total,mem_start:start,mem_end:end,updated_at:new Date().toISOString()});if(r.error)throw r.error;
 const h=await sb.from('pt_payments').insert({member_id:id,trainer_id:me.id,paid_at:fv('rd'),pt_count:c,mem_start:start,mem_end:end,note:[sv?'결제 '+c0+' + 서비스 '+sv:'',fv('rn')].filter(Boolean).join(' · ')||null});if(h.error)toast('이력 기록에 실패했어요: '+h.error.message);
 closeS();await loadPT();renderDash();toast('재등록을 저장했어요 (총 '+total+'회'+(sv?', 서비스 '+sv+'회 포함':'')+')')}catch(err){toast(saveErr(err))}finally{busy=false}}
-else if(a==='regsave'){if(busy)return;const tv=fv('pt'),t=tv===''?null:parseInt(tv);if(t!=null&&(isNaN(t)||t<0))return toast('횟수를 숫자로 입력해 주세요');if(fv('ms')&&fv('me')&&fv('me')<fv('ms'))return toast('종료일이 시작일보다 빨라요');busy=true;try{const r=await sb.from('pt_packages').upsert({member_id:b.dataset.i||fv('rm'),trainer_id:me.id,total:t,mem_start:fv('ms')||null,mem_end:fv('me')||null,updated_at:new Date().toISOString()});if(r.error)throw r.error;closeS();await loadPT();renderDash();toast('저장했어요')}catch(err){toast(saveErr(err))}finally{busy=false}}
+else if(a==='regsave'){if(busy)return;const tv=fv('pt'),t=tv===''?null:parseInt(tv);if(t!=null&&(isNaN(t)||t<0))return toast('횟수를 숫자로 입력해 주세요');
+if(fv('ms')&&fv('me')&&fv('me')<fv('ms'))return toast('종료일이 시작일보다 빨라요');busy=true;try{const r=await sb.from('pt_packages').upsert({
+member_id:b.dataset.i||fv('rm'),trainer_id:me.id,total:t,mem_start:fv('ms')||null,mem_end:fv('me')||null,updated_at:new Date().toISOString()});
+if(r.error)throw r.error;closeS();await loadPT();renderDash();toast('저장했어요')}catch(err){toast(saveErr(err))}finally{busy=false}
+}
 });
 
 function fillRM(){const id=($('#f_rm')||{}).value,p=PTM[id]||{};$('#f_ms').value=p.start||'';$('#f_me').value=p.end||'';$('#f_pt').value=p.total!=null?p.total:'';const c=$('#rcur');if(c)c.textContent=p.total!=null||p.end?'현재: PT 총 '+(p.total!=null?p.total+'회':'미입력')+' · 회원권 '+(p.end?(p.start?ymd(p.start)+' ~ ':'~ ')+ymd(p.end):'미입력'):'현재 등록된 정보가 없어요'}
