@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta name="build" content="bb1ea962cd"><meta charset="utf-8">
+<html lang="ko"><head><meta name="build" content="403d323e88"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>오늘 기록</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1172,7 +1172,12 @@ function mealCalc(items,name){const R=k=>Math.round(items.reduce((t,x)=>t+(+x[k]
 return{name:name||autoName(items),calories:R('k'),carb_g:R('c'),protein_g:R('p'),fat_g:R('f'),amount:multi?null:(items[0].amt||null),items:multi?items.map(x=>({n:x.n,amt:x.amt||'',k:+x.k||0,c:+x.c||0,p:+x.p||0,f:+x.f||0})):null}}
 function mbTot(a,k){return Math.round(a.reduce((t,x)=>t+(+x[k]||0),0)*10)/10}
 function renderMB(){const e=$('#mb');if(!e)return;const keep=($('#f_mname')||{}).value||'';if(!mb.length){e.innerHTML='';mnameTouched=false;return}
-e.innerHTML=`<div class="calc" style="margin:4px 0 10px"><div class="mut">이 끼니에 담은 음식 ${mb.length}가지</div>${mb.map((x,i)=>`<div class="row"><span class="n"><b>${esc(x.n)}</b><small>${x.amt?esc(x.amt)+' · ':''}${Math.round(x.k)} kcal</small></span><button type="button" class="x" data-a="mrm" data-i="${i}" aria-label="빼기">×</button></div>`).join('')}<div style="margin-top:8px"><b>${Math.round(mbTot(mb,'k'))}</b> kcal<div class="mut">탄 ${mbTot(mb,'c')}g · 단 ${mbTot(mb,'p')}g · 지 ${mbTot(mb,'f')}g</div></div><label style="display:block;margin-top:10px">기록 이름 (자동으로 채워져요, 바꾸려면 수정)<span class="clr"><input id="f_mname" maxlength="60" autocomplete="off"><button type="button" class="x" data-a="mclr" aria-label="이름 모두 지우기">×</button></span></label></div>`;const mn=$('#f_mname');if(mn)mn.value=mnameTouched?keep:autoName(mb)}
+e.innerHTML=`<div class="calc" style="margin:4px 0 10px"><div class="mut">이 끼니에 담은 음식 ${mb.length}가지</div>${mb.map((x,i)=>`<div class="row">\
+<span class="n"><b>${esc(x.n)}</b><small>${x.amt?esc(x.amt)+' · ':''}${Math.round(x.k)} kcal</small></span>\
+<button type="button" class="x" data-a="mrm" data-i="${i}" aria-label="빼기">×</button></div>`).join('')}<div style="margin-top:8px">\
+<b>${Math.round(mbTot(mb,'k'))}</b> kcal<div class="mut">탄 ${mbTot(mb,'c')}g · 단 ${mbTot(mb,'p')}g · 지 ${mbTot(mb,'f')}g</div></div>\
+<label style="display:block;margin-top:10px">기록 이름 (자동으로 채워져요, 바꾸려면 수정)<span class="clr"><input id="f_mname" maxlength="60" autocomplete="off">\
+<button type="button" class="x" data-a="mclr" aria-label="이름 모두 지우기">×</button></span></label></div>`;const mn=$('#f_mname');if(mn)mn.value=mnameTouched?keep:autoName(mb)}
 document.addEventListener('input',e=>{if(e.target.id==='f_mname')mnameTouched=true});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-a=mclr]');if(!b)return;const i=$('#f_mname');if(i){i.value='';mnameTouched=true;i.focus()}});
 function takeItem(){const n=fv('n');if(!n)return null;return{n,k:nv('k'),c:nv('c'),p:nv('p'),f:nv('f'),amt:mealAmt()}}
@@ -1193,7 +1198,16 @@ catch(err){toast(saveErr(err))}finally{busy=false}}
 });
 
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||viewAs)return;const a=b.dataset.a;
-if(a==='regpick'){const ms=me.members||[];if(!ms.length)return toast('연결된 회원이 없어요');const R='재등록 (횟수 추가)',D='직접 수정';$('#sp').innerHTML=`<h2>회원권 · PT 입력</h2><label>회원<select id="f_rm" class="sel">${ms.map(m=>`<option value="${m.id}">${esc(m.display_name)}</option>`).join('')}</select></label><label>방식</label>${chips('rmode',[R,D],[R])}<p class="mut" id="rcur" style="margin:8px 0"></p><div id="rb1"><label>등록일<input id="f_rd" type="date" value="${baseDay()}"></label><label>결제 PT 횟수<input id="f_rc" inputmode="numeric"></label><label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input id="f_rsv" type="checkbox" style="width:auto;margin:0">서비스 회차 추가</label><label id="rsvw" hidden>서비스 횟수<input id="f_rs" inputmode="numeric"></label><label>회원권 종료일 (바뀐 경우)<input id="f_re" type="date"></label><label>메모 (선택)<input id="f_rn"></label><p class="mut">추가한 횟수는 기존 횟수에 더해지고, 등록 이력에 기록돼요.</p></div><div id="rb2" hidden><label>회원권 시작일<input id="f_ms" type="date"></label><label>회원권 종료일<input id="f_me" type="date"></label><label>PT 총 등록 횟수<input id="f_pt" inputmode="numeric" placeholder="예: 20 (없으면 비워두세요)"></label><p class="mut">잘못 입력한 값을 바로잡을 때 사용해요. 이력에는 남지 않아요.</p></div><button class="save" data-a="regsave">저장</button>`;$('#sh').hidden=false;if(b.dataset.i)$('#f_rm').value=b.dataset.i;fillRM()}
+if(a==='regpick'){const ms=me.members||[];if(!ms.length)return toast('연결된 회원이 없어요');const R='재등록 (횟수 추가)',D='직접 수정';$('#sp').innerHTML=`<h2>회원권 · PT 입력</h2>\
+<label>회원<select id="f_rm" class="sel">${ms.map(m=>`<option value="${m.id}">${esc(m.display_name)}</option>`).join('')}</select></label>\
+<label>방식</label>${chips('rmode',[R,D],[R])}<p class="mut" id="rcur" style="margin:8px 0"></p><div id="rb1">\
+<label>등록일<input id="f_rd" type="date" value="${baseDay()}"></label><label>결제 PT 횟수<input id="f_rc" inputmode="numeric"></label>\
+<label style="display:flex;gap:8px;align-items:center;color:var(--ink)">\
+<input id="f_rsv" type="checkbox" style="width:auto;margin:0">서비스 회차 추가</label><label id="rsvw" hidden>서비스 횟수<input id="f_rs" inputmode="numeric">\
+</label><label>회원권 종료일 (바뀐 경우)<input id="f_re" type="date"></label><label>메모 (선택)<input id="f_rn"></label>\
+<p class="mut">추가한 횟수는 기존 횟수에 더해지고, 등록 이력에 기록돼요.</p></div><div id="rb2" hidden><label>회원권 시작일<input id="f_ms" type="date"></label>\
+<label>회원권 종료일<input id="f_me" type="date"></label><label>PT 총 등록 횟수<input id="f_pt" inputmode="numeric" placeholder="예: 20 (없으면 비워두세요)"></label>\
+<p class="mut">잘못 입력한 값을 바로잡을 때 사용해요. 이력에는 남지 않아요.</p></div><button class="save" data-a="regsave">저장</button>`;$('#sh').hidden=false;if(b.dataset.i)$('#f_rm').value=b.dataset.i;fillRM()}
 if(a==='regsave'&&(gv('rmode')[0]||'').startsWith('재등록')){if(busy)return;const id=fv('rm'),c0=parseInt(fv('rc')),sv=$('#f_rsv').checked?parseInt(fv('rs'))||0:0,c=(isNaN(c0)?0:c0)+sv,p=PTM[id]||{};if(isNaN(c0)||c0<=0)return toast('결제 PT 횟수를 입력해 주세요');if(sv<0)return toast('서비스 횟수를 확인해 주세요');if(!fv('rd'))return toast('등록일을 입력해 주세요');const end=fv('re')||p.end||null;busy=true;
 try{const total=(p.total||0)+c,start=p.start||fv('rd'),r=await sb.from('pt_packages').upsert({member_id:id,trainer_id:me.id,total,mem_start:start,mem_end:end,updated_at:new Date().toISOString()});if(r.error)throw r.error;
 const h=await sb.from('pt_payments').insert({member_id:id,trainer_id:me.id,paid_at:fv('rd'),pt_count:c,mem_start:start,mem_end:end,note:[sv?'결제 '+c0+' + 서비스 '+sv:'',fv('rn')].filter(Boolean).join(' · ')||null});if(h.error)toast('이력 기록에 실패했어요: '+h.error.message);
@@ -1236,7 +1250,11 @@ function bodySleep(h){const m=h.indexOf('<h3>생리주기추적</h3>'),k=m>0?h.l
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
 if(a==='hist'){hK=b.dataset.k;hR='7';$('#sp').innerHTML=histHTML();$('#sh').hidden=false}
 if(a==='hrng'){hR=b.dataset.v;$('#sp').innerHTML=histHTML()}
-if(a==='sleepset'){if(!slCan())return toast('이 회원은 열람만 동의했어요');const d=b.dataset.d||day,r=slOf(d);$('#sp').innerHTML=`<h2>수면 기록</h2><label>일어난 날<input id="f_sd" type="date" value="${d}"></label><div class="g3" style="grid-template-columns:1fr 1fr"><label>잠든 시각<input id="f_sa" type="time" value="${r&&r.a?r.a:'23:00'}"></label><label>일어난 시각<input id="f_sb" type="time" value="${r&&r.b?r.b:'07:00'}"></label></div><div class="mut" id="slsum" style="margin:6px 0 10px"></div><button class="save" data-a="sleepsave">저장</button>${r?'<button class="save" data-a="sleepdel" data-i="'+r.id+'" style="background:none;color:var(--fat);margin-top:0">삭제</button>':''}`;$('#sh').hidden=false}
+if(a==='sleepset'){if(!slCan())return toast('이 회원은 열람만 동의했어요');const d=b.dataset.d||day,r=slOf(d);$('#sp').innerHTML=`<h2>수면 기록</h2>\
+<label>일어난 날<input id="f_sd" type="date" value="${d}"></label><div class="g3" style="grid-template-columns:1fr 1fr">\
+<label>잠든 시각<input id="f_sa" type="time" value="${r&&r.a?r.a:'23:00'}"></label>\
+<label>일어난 시각<input id="f_sb" type="time" value="${r&&r.b?r.b:'07:00'}"></label></div><div class="mut" id="slsum" style="margin:6px 0 \
+10px"></div><button class="save" data-a="sleepsave">저장</button>${r?'<button class="save" data-a="sleepdel" data-i="'+r.id+'" style="background:none;color:var(--fat);margin-top:0">삭제</button>':''}`;$('#sh').hidden=false}
 if(a==='sleepsave'){if(busy)return;const dd=fv('sd'),A=fv('sa'),B=fv('sb');if(!dd||!A||!B)return toast('날짜와 잠든·일어난 시각을 입력해 주세요');const sl=slCalc(dd,A,B);if(sl.min<=0||sl.min>1440)return toast('수면 시간을 확인해 주세요');busy=true;
 try{const r=await sb.from('sleep_logs').upsert({user_id:OID(),log_date:dd,minutes:sl.min,sleep_start:sl.st,sleep_end:sl.en,source:'manual'},{onConflict:'user_id,log_date'}).select().single();if(r.error)throw r.error;S.sleep=[...(S.sleep||[]).filter(x=>x.d!==dd),{id:(r.data&&r.data.id)||dd,d:dd,m:sl.min,a:A,b:B,src:'manual'}];closeS();render();toast('저장했어요')}catch(err){toast(saveErr(err))}finally{busy=false}}
 if(a==='sleepdel'){if(busy)return;busy=true;try{const r=await sb.from('sleep_logs').delete().eq('id',b.dataset.i);if(r.error)throw r.error;S.sleep=(S.sleep||[]).filter(x=>String(x.id)!==b.dataset.i);closeS();render();toast('삭제했어요')}catch(err){toast('삭제하지 못했어요')}finally{busy=false}}
