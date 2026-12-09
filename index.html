@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta name="build" content="403d323e88"><meta charset="utf-8">
+<html lang="ko"><head><meta name="build" content="3d67b3a9d3"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>오늘 기록</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -949,18 +949,32 @@ function foodFill(){const g=+(($('#fg')||{}).value)||0;if(!curFood||!g||!$('#f_k
 const nextNo=k=>{if(k!=='PT')return'';const a=(S.lessons||[]).filter(l=>l.kind==='PT'&&l.no&&l.status!=='cancelled');return a.length?Math.max(...a.map(l=>l.no))+1:''};
 function mapLesson(l){const q=sp(l.start_at);return{id:l.id,d:q.d,h:q.h,m:q.m,kind:l.kind,no:l.session_no,memo:l.memo||'',own:!l.trainer_id,tid:l.trainer_id,status:l.status}}
 const canEd=l=>viewAs?(viewAs.edit||(me.p.role==='trainer'&&l.tid===me.id)):l.own;
-function vSched(){if(!sday)sday=baseDay();const a=lessonsOn(sday),add=!viewAs||viewAs.edit||me.p.role==='trainer';return head('스케줄',false)+calCard('sched')+`<section class="card"><h3>${md(sday)} 수업${add?'<button class="cp" data-a="pick" data-k="lesson">+ 일정 추가</button>':''}</h3>${a.map(l=>`<div class="row${canEd(l)?' tap':''}" ${canEd(l)?`role="button" tabindex="0" data-a="lview" data-i="${l.id}"`:''}><span class="n">${lDot(l)}${lsTxt(l)}<small>${l.tid?'트레이너 등록':'직접 등록'}${l.memo?', '+esc(l.memo):''}</small></span></div>`).join('')||'<p class="empty">이 날은 수업 일정이 없어요.</p>'}</section>`}
+function vSched(){if(!sday)sday=baseDay();const a=lessonsOn(sday),add=!viewAs||viewAs.edit||me.p.role==='trainer';return head('스케줄',false)+calCard('sched')+`<section class="card">\
+<h3>${md(sday)} 수업${add?'<button class="cp" data-a="pick" data-k="lesson">+ 일정 추가</button>':''}</h3>${a.map(l=>`<div class="row${canEd(l)?' tap':''}" \
+${canEd(l)?`role="button" tabindex="0" data-a="lview" data-i="${l.id}"`:''}>\
+<span class="n">${lDot(l)}${lsTxt(l)}<small>${l.tid?'트레이너 등록':'직접 등록'}${l.memo?', '+esc(l.memo):''}</small></span></div>`).join('')||'<p class="empty">이 날은 수업 일정이 없어요.</p>'}</section>`}
 
 /* ===== 체중 그래프 기간, 목표선 ===== */
 var bRange='3m';
 function chart(){const t=baseDay(),cut=addDays(t,-({'1m':30,'3m':90,'all':99999}[bRange]||90)),a=[...S.body].filter(b=>b.w&&b.d>=cut).sort((x,y)=>x.d<y.d?-1:1);
 if(a.length<2)return'<p class="empty">이 기간에 체중을 2번 이상 기록하면 그래프가 보여요.</p>';
 const W=320,H=130,P=14,gw=S.goal&&S.goal.w,v=a.map(b=>b.w).concat(gw?[gw]:[]),mn=Math.min(...v)-.3,mx=Math.max(...v)+.3,T=d=>new Date(d+'T12:00:00').getTime(),t0=T(a[0].d),sp0=Math.max(T(a[a.length-1].d)-t0,1),X=b=>P+(T(b.d)-t0)/sp0*(W-2*P),Y=x=>P+(mx-x)*(H-2*P)/(mx-mn),p=a.map(b=>X(b).toFixed(1)+','+Y(b.w).toFixed(1));
-return`<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="체중 변화 그래프"><polygon class="ar" points="${P},${H-P} ${p.join(' ')} ${W-P},${H-P}"/>${gw?`<line x1="${P}" x2="${W-P}" y1="${Y(gw)}" y2="${Y(gw)}" stroke="var(--rose)" stroke-width="1.5" stroke-dasharray="4 3"/><text x="${W-P}" y="${Y(gw)-4}" text-anchor="end" font-size="10" fill="var(--rose)">목표 ${gw}kg</text>`:''}<polyline class="ln" points="${p.join(' ')}"/>${a.length<=40?a.map(b=>`<circle class="dt" r="2.5" cx="${X(b).toFixed(1)}" cy="${Y(b.w).toFixed(1)}"/>`).join(''):`<circle class="dt" r="4" cx="${X(a[a.length-1]).toFixed(1)}" cy="${Y(a[a.length-1].w).toFixed(1)}"/>`}</svg><div class="axis"><span>${md(a[0].d)}</span><span>${md(a[a.length-1].d)}</span></div>`}
+return`<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="체중 변화 그래프">\
+<polygon class="ar" points="${P},${H-P} ${p.join(' ')} ${W-P},${H-P}"/>${gw?`<line x1="${P}" x2="${W-P}" y1="${Y(gw)}" y2="${Y(gw)}" stroke="var(--rose)" stroke-width="1.5" stroke-dasharray="4 3"/>\
+<text x="${W-P}" y="${Y(gw)-4}" text-anchor="end" font-size="10" fill="var(--rose)">목표 ${gw}kg</text>`:''}<polyline class="ln" points="${p.join(' \
+')}"/>${a.length<=40?a.map(b=>`<circle class="dt" r="2.5" cx="${X(b).toFixed(1)}" cy="${Y(b.w).toFixed(1)}"/>`).join(''):`<circle class="dt" r="4" \
+cx="${X(a[a.length-1]).toFixed(1)}" cy="${Y(a[a.length-1].w).toFixed(1)}"/>`}</svg>\
+<div class="axis"><span>${md(a[0].d)}</span><span>${md(a[a.length-1].d)}</span></div>`}
 
 /* ===== 개인정보 처리방침, 회원 탈퇴 ===== */
 const OP_CONTACT=SUPPORT_EMAIL+' (앱 안의 문의·버그 신고로도 접수할 수 있어요)';
-const privBody=()=>`<div class="mut" style="font-size:12px;line-height:1.65;margin-top:6px"><b>1. 수집 항목</b><br>이메일, 이름, 성별, 그리고 직접 입력한 건강 기록(식사, 식사 사진, 운동, 체중, 체성분, 생리주기, 수업 일정). 건강 정보는 민감정보에 해당해요. 앱에서 오류가 나면 오류 내용, 앱 버전, 기기와 브라우저 종류가 함께 기록돼요(건강 기록 내용은 포함되지 않아요). 또 앱을 열거나 화면을 옮기고 저장 버튼을 누른 횟수 같은 사용 기록(이벤트 이름, 앱 버전, 화면 이름)이 남아요(기록한 내용은 포함되지 않아요).<br><b>2. 이용 목적</b><br>기록 서비스 제공, 담당 트레이너와 관리자의 회원 관리, 오류 확인과 앱 개선.<br><b>3. 제3자 열람과 대리 입력</b><br>동의한 경우에만 담당 트레이너와 관리자가 내 모든 기록(생리주기 포함)을 보고, 필요하면 회원을 대신해 입력·수정할 수 있어요. 동의는 가입할 때 받으며, 철회하려면 회원 탈퇴를 하거나 문의로 요청해 주세요.<br><b>4. 보관과 삭제</b><br>회원 탈퇴 시 모든 기록과 사진을 즉시 삭제해요.<br><b>5. 처리 위탁</b><br>데이터 저장은 Supabase, 앱 배포는 GitHub Pages를 사용하며 서버가 국외에 있을 수 있어요.<br><b>6. 이용자 권리</b><br>열람, 수정, 삭제, 동의 철회(회원 탈퇴)를 요구할 수 있어요.<br><b>7. 문의</b><br>${esc(OP_CONTACT)}</div>`;
+const privBody=()=>`<div class="mut" style="font-size:12px;line-height:1.65;margin-top:6px"><b>1. 수집 항목</b>\
+<br>이메일, 이름, 성별, 그리고 직접 입력한 건강 기록(식사, 식사 사진, 운동, 체중, 체성분, 생리주기, 수업 일정). 건강 정보는 민감정보에 해당해요. 앱에서 오류가 나면 오류 내용, 앱 버전, 기기와 브라우저 종류가 함께 기록돼요(건강 기록 내용은 \
+포함되지 않아요). 또 앱을 열거나 화면을 옮기고 저장 버튼을 누른 횟수 같은 사용 기록(이벤트 이름, 앱 버전, 화면 이름)이 남아요(기록한 내용은 포함되지 않아요).\
+<br><b>2. 이용 목적</b><br>기록 서비스 제공, 담당 트레이너와 관리자의 회원 관리, 오류 확인과 앱 개선.<br><b>3. 제3자 열람과 대리 입력</b>\
+<br>동의한 경우에만 담당 트레이너와 관리자가 내 모든 기록(생리주기 포함)을 보고, 필요하면 회원을 대신해 입력·수정할 수 있어요. 동의는 가입할 때 받으며, 철회하려면 회원 탈퇴를 하거나 문의로 요청해 주세요.<br><b>4. 보관과 삭제</b>\
+<br>회원 탈퇴 시 모든 기록과 사진을 즉시 삭제해요.<br><b>5. 처리 위탁</b><br>데이터 저장은 Supabase, 앱 배포는 GitHub Pages를 사용하며 서버가 국외에 있을 수 있어요.<br><b>6. 이용자 권리</b>\
+<br>열람, 수정, 삭제, 동의 철회(회원 탈퇴)를 요구할 수 있어요.<br><b>7. 문의</b><br>${esc(OP_CONTACT)}</div>`;
 const privHTML=()=>`<details style="margin:10px 0"><summary class="cp">개인정보 처리방침 보기</summary>${privBody()}</details>`;
 function acctPriv(){const p=(me&&me.p)||{},el=$('#sp').querySelector('[data-a="logout"]');if(el)el.insertAdjacentHTML('beforebegin',privHTML()+(p.role==='member'?'<button class="save" data-a="delask" style="margin-top:12px;background:none;color:var(--mut)">회원 탈퇴</button>':''))};
 function authUI(m,d){_authBase(m,d);const x=$('#a_x');if(x)x.insertAdjacentHTML('beforeend',privHTML())};
