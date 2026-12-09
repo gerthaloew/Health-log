@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta name="build" content="3d67b3a9d3"><meta charset="utf-8">
+<html lang="ko"><head><meta name="build" content="2b35c66a3b"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>오늘 기록</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -435,14 +435,25 @@ const num=v=>v==null?undefined:+v;
 const isNet=m=>/Failed to fetch|NetworkError|Load failed|network/i.test(m||'');
 const saveErr=e=>{const m=(e&&e.message)||'';return isNet(m)?'인터넷 연결이 불안정해서 저장하지 못했어요. 입력한 내용은 그대로 있으니 연결을 확인하고 다시 눌러 주세요':'저장하지 못했어요: '+m};
 const retryQ=async f=>{let r=await f();if(r&&r.error&&isNet(r.error.message)){await new Promise(o=>setTimeout(o,1200));r=await f()}return r};
-const em=m=>/Invalid login/i.test(m)?'이메일 또는 비밀번호가 맞지 않아요':/already registered/i.test(m)?'이미 가입된 이메일이에요':/Password should/i.test(m)?'비밀번호는 6자 이상이어야 해요':/not confirmed/i.test(m)?'이메일 확인이 필요해요. Supabase에서 Confirm email을 꺼 주세요 ('+m+')':/rate limit/i.test(m)?'요청이 너무 많아요. 잠시 후 다시 시도해 주세요 ('+m+')':/signups.*disabled/i.test(m)?'Supabase에서 이메일 가입이 꺼져 있어요 ('+m+')':/Failed to fetch|NetworkError|Load failed/i.test(m)?'서버에 연결하지 못했어요. 올린 주소(github.io)로 열었는지 확인해 주세요 ('+m+')':m;
+const em=m=>/Invalid login/i.test(m)?'이메일 또는 비밀번호가 맞지 않아요':/already registered/i.test(m)?'이미 가입된 이메일이에요':/Password should/i.test(m)?'비밀번호는 6자 이상이어야 \
+해요':/not confirmed/i.test(m)?'이메일 확인이 필요해요. Supabase에서 Confirm email을 꺼 주세요 ('+m+')':/rate limit/i.test(m)?'요청이 너무 많아요. 잠시 후 다시 시도해 주세요 \
+('+m+')':/signups.*disabled/i.test(m)?'Supabase에서 이메일 가입이 꺼져 있어요 ('+m+')':/Failed to fetch|NetworkError|Load failed/i.test(m)?'서버에 연결하지 못했어요. 올린 주소(github.io)로 열었는지 확인해 주세요 ('+m+')':m;
 const mapMeal=r=>({id:r.id,d:r.log_date,t:r.meal_type,n:r.name,k:+r.calories,c:+r.carb_g,p:+r.protein_g,f:+r.fat_g,path:r.photo_path,amt:r.amount||'',it:Array.isArray(r.items)?r.items:null,ts:Date.parse(r.created_at)});
 const mapWork=r=>({id:r.id,d:r.log_date,y:r.kinds,g:normCat(r.categories),b:normParts(r.parts),n:r.main_exercise||'',k:r.calories,c:r.condition||'',notes:r.notes||'',du:num(r.duration_min),hr:num(r.avg_hr),ef:num(r.effort),di:num(r.distance_km),src:r.source||'',ext:r.ext_id||'',st:r.start_at||'',ts:Date.parse(r.created_at)||0});
 const mapBody=r=>({id:r.id,d:r.log_date,w:num(r.weight),m:num(r.muscle_mass),f:num(r.body_fat_mass)});
 const shrinkBlob=f=>new Promise((ok,no)=>{const r=new FileReader();r.onerror=no;r.onload=()=>{const i=new Image();i.onerror=no;i.onload=()=>{const s=Math.min(1,960/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):no(new Error('image')),'image/jpeg',.75)};i.src=r.result};r.readAsDataURL(f)});
 
 function _authBase(msg,done){document.body.classList.remove('in');let a=$('#auth');if(!a){a=document.createElement('div');a.id='auth';a.className='au';document.body.appendChild(a)}
-a.innerHTML=`<div class="ap"><h1>건강 기록</h1><p class="mut">${msg||'로그인하고 어디서든 기록을 이어가요'}</p><label>이메일<input id="a_e" type="email" autocomplete="email"></label><label>비밀번호 (6자 이상)<input id="a_p" type="password" autocomplete="current-password"></label><div id="a_x" hidden><label>이름<input id="a_n" autocomplete="name"></label><label>성별</label>${chips('ag',['여성','남성'],['여성'])}<label style="display:flex;gap:8px;align-items:flex-start;color:var(--ink);margin-top:8px"><input id="a_c" type="checkbox" style="width:auto;margin-top:4px">가입과 트레이너 연결을 위해, 담당 트레이너와 관리자가 내 모든 개인정보(식사, 운동, 체중·인바디, 수면, 생리주기, 수업 일정 포함)를 보고 필요하면 대신 입력·수정할 수 있음에 동의합니다.</label></div><p id="a_err" style="color:var(--fat);font-size:13px;margin:0 0 10px;word-break:break-all"></p><button class="save" data-a="login">로그인</button><button class="save" data-a="signup" style="background:none;color:var(--pine);margin-top:0">가입하기</button><button class="cp" data-a="forgot" style="display:block;margin:14px auto 0">비밀번호를 잊으셨나요?</button>${footHTML()}</div>`;if(done)a.innerHTML=`<div class="ap"><h1>메일을 확인해 주세요</h1><p>${msg}</p><button class="save" data-a="back">로그인 화면으로</button></div>`}
+a.innerHTML=`<div class="ap"><h1>건강 기록</h1><p class="mut">${msg||'로그인하고 어디서든 기록을 이어가요'}</p>\
+<label>이메일<input id="a_e" type="email" autocomplete="email"></label>\
+<label>비밀번호 (6자 이상)<input id="a_p" type="password" autocomplete="current-password"></label><div id="a_x" hidden>\
+<label>이름<input id="a_n" autocomplete="name"></label>\
+<label>성별</label>${chips('ag',['여성','남성'],['여성'])}<label style="display:flex;gap:8px;align-items:flex-start;color:var(--ink);margin-top:8px">\
+<input id="a_c" type="checkbox" style="width:auto;margin-top:4px">가입과 트레이너 연결을 위해, 담당 트레이너와 관리자가 내 모든 개인정보(식사, 운동, 체중·인바디, 수면, 생리주기, 수업 일정 포함)를 보고 필요하면 대신 입력·수정할 수 있음에 동의합니다.</label>\
+</div><p id="a_err" style="color:var(--fat);font-size:13px;margin:0 0 10px;word-break:break-all"></p><button class="save" data-a="login">로그인</button>\
+<button class="save" data-a="signup" style="background:none;color:var(--pine);margin-top:0">가입하기</button>\
+<button class="cp" data-a="forgot" style="display:block;margin:14px auto 0">비밀번호를 잊으셨나요?</button>${footHTML()}</div>`;if(done)a.innerHTML=`<div class="ap">\
+<h1>메일을 확인해 주세요</h1><p>${msg}</p><button class="save" data-a="back">로그인 화면으로</button></div>`}
 
 async function loadAll(){
 const q=t=>fetchAll(t,viewAs?viewAs.id:me.id);
@@ -461,7 +472,16 @@ await loadWx();await loadLessons();await loadRoutine();await loadNotes();await l
 async function start(u){me={id:u.id};const r=await sb.from('profiles').select('*').eq('id',u.id).maybeSingle();me.p=r.data||{};if(['trainer','admin'].includes(me.p.role))return void await adminUI();document.body.classList.add('in');if(me.p.is_demo){try{await sb.rpc('reset_demo')}catch(_){}document.body.classList.add('ro');showDemoBar()}await loadAll();const a=$('#auth');if(a)a.remove();await checkLink()}
 sb.auth.onAuthStateChange((ev,s)=>{if(ev==='PASSWORD_RECOVERY'){recov=true;setTimeout(resetUI,0);return}setTimeout(()=>{if(recov)return;if(s&&s.user){if(!me||me.id!==s.user.id)start(s.user)}else{me=null;S.meals=[];S.workouts=[];S.body=[];S.cycle=[];S.dday=[];authUI()}},0)});
 
-function _acctBase(){const p=(me&&me.p)||{};$('#sp').innerHTML=`<h2>설정</h2><div class="row"><span>이름</span><b>${esc(p.display_name||'')}</b></div><div class="row"><span>유형</span><b>${p.role==='trainer'?'트레이너':'회원'}</b></div><div class="row"><span>앱 버전</span><b>v${APP_VER}${(document.querySelector('meta[name=build]')||{}).content?' · '+document.querySelector('meta[name=build]').content.slice(0,6):''}</b></div><label style="margin-top:12px">성별</label>${chips('ag',['여성','남성'],[p.gender==='male'?'남성':'여성'])}${p.role==='member'?`<div class="row" style="margin-top:12px"><span>개인정보 제공 동의</span><b>${p.staff_consent?'동의함':'동의 필요'}</b></div><p class="mut" style="margin:4px 0 0;font-size:12px">${p.staff_consent?'가입과 트레이너 연결 시 담당 트레이너의 열람·입력·수정에 동의한 상태예요.':'담당 트레이너를 연결하면 열람·입력·수정에 동의하게 돼요.'}</p>`:''}<button class="cp" data-a="saveg">설정 저장</button>${['trainer','admin'].includes(p.role)?'<button class="save" data-a="toadmin" style="margin-top:12px;background:var(--pt);color:var(--pine)">회원 관리 화면으로</button>':''}<button class="save" data-a="logout" style="margin-top:12px">로그아웃</button><button class="save" data-a="shut" style="background:none;color:var(--mut);margin-top:0">닫기</button>`;$('#sh').hidden=false}
+function _acctBase(){const p=(me&&me.p)||{};$('#sp').innerHTML=`<h2>설정</h2><div class="row"><span>이름</span><b>${esc(p.display_name||'')}</b></div>\
+<div class="row"><span>유형</span><b>${p.role==='trainer'?'트레이너':'회원'}</b></div><div class="row"><span>앱 버전</span>\
+<b>v${APP_VER}${(document.querySelector('meta[name=build]')||{}).content?' · '+document.querySelector('meta[name=build]').content.slice(0,6):''}</b>\
+</div>\
+<label style="margin-top:12px">성별</label>${chips('ag',['여성','남성'],[p.gender==='male'?'남성':'여성'])}${p.role==='member'?`<div class="row" style="margin-top:12px">\
+<span>개인정보 제공 동의</span><b>${p.staff_consent?'동의함':'동의 필요'}</b></div>\
+<p class="mut" style="margin:4px 0 0;font-size:12px">${p.staff_consent?'가입과 트레이너 연결 시 담당 트레이너의 열람·입력·수정에 동의한 상태예요.':'담당 트레이너를 연결하면 열람·입력·수정에 동의하게 \
+돼요.'}</p>`:''}<button class="cp" data-a="saveg">설정 저장</button>${['trainer','admin'].includes(p.role)?'<button class="save" data-a="toadmin" \
+style="margin-top:12px;background:var(--pt);color:var(--pine)">회원 관리 화면으로</button>':''}<button class="save" data-a="logout" \
+style="margin-top:12px">로그아웃</button><button class="save" data-a="shut" style="background:none;color:var(--mut);margin-top:0">닫기</button>`;$('#sh').hidden=false}
 
 /* 저장(서버)로 바꾼 함수들: 위의 같은 이름 함수를 덮어써요 */
 async function _doSave(k){let to='today';
