@@ -181,15 +181,44 @@ if(a==='xmcancel'){XS.mk=null;return xDraw()}
 if(a==='xmok'){const n=(XS.mk.n||'').trim();if(!n)return toast('운동 이름을 입력해 주세요');if(XR.some(r=>r.n===n)||(S.myex||[]).some(x=>x.name===n))return toast('이미 있는 운동이에요');const p=XS.mk.p;S.myex=S.myex||[];S.myex.push({name:n,part:p});sb.from('user_exercises').insert({user_id:OID(),name:n,part:p||null}).then(()=>{},()=>{});XS.tab='my';XS.sel.push(n);XS.mk=null;XS.q='';return xDraw()}
 if(a==='xdone'){if(!XS.sel.length)return;XS.sel.forEach(n=>addEx(n));xClose();drawSets();drawQex();return}
 if(a==='xhist')return xHist(b.dataset.n);
+if(a==='xhf')return xHist(XH.n,v);
 if(a==='xhclose'){const o=$('#xhp');if(o)o.hidden=true}});
-/* 운동별 기록: 날짜별 세트와 추정 1RM 변화 */
-function xHist(n){const N=v=>v==null||v===''||isNaN(+v)?0:+v,rows=(S.workouts||[]).filter(w=>(w.sets||[]).some(s=>s.n===n)).sort((a,b)=>a.d<b.d?1:-1).map(w=>{const ss=w.sets.filter(s=>s.n===n&&s.dn<=0&&s.dn!==-1);return{d:w.d,t:ss.map(sTxt).join(', '),rm:Math.max(0,...ss.map(s=>N(s.w)>0&&N(s.r)>0?N(s.w)*(1+N(s.r)/30):0))}}),pts=rows.filter(r=>r.rm>0).slice(0,12).reverse(),info=xInfo(n)||{p:partOf(n)};
-let svg='';if(pts.length>1){const W=300,H=90,mx=Math.max(...pts.map(r=>r.rm)),mn=Math.min(...pts.map(r=>r.rm)),sp=mx-mn||1,xy=pts.map((r,i)=>[10+i*(W-20)/(pts.length-1),H-12-(r.rm-mn)/sp*(H-30)]);svg=`<svg viewBox="0 0 ${W} ${H}" class="xchart"><polyline fill="none" stroke="var(--pine)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${xy.map(p=>p.join(',')).join(' ')}"/>${xy.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="var(--pine)"/>`).join('')}</svg>`}
-let o=$('#xhp');if(!o){o=document.createElement('div');o.id='xhp';o.className='xp';document.body.appendChild(o)}o.hidden=false;
+/* 운동별 기록: 날짜별 세트와 추정 1RM 변화. PT 기록과 개인 운동을 한 화면에서 이어서 봐요 (F-08) */
+const XH={n:'',f:'all'};
+function xHist(n,f){XH.n=n;XH.f=f||'all';
+const N=v=>v==null||v===''||isNaN(+v)?0:+v,r10=v=>Math.round(v*10)/10;
+const all=(S.workouts||[]).filter(w=>(w.sets||[]).some(s=>s.n===n)).sort((a,b)=>a.d<b.d?1:-1).map(w=>{
+const ss=w.sets.filter(s=>s.n===n&&s.dn<=0&&s.dn!==-1),top=ss.reduce((m,s)=>N(s.w)>N(m&&m.w)?s:m,null);
+return{d:w.d,pt:(w.g||[]).includes('PT'),t:ss.map(sTxt).join(', '),k:ss.length,top,
+cue:(w.sets.find(s=>s.n===n&&s.c)||{}).c||'',
+rm:Math.max(0,...ss.map(s=>N(s.w)>0&&N(s.r)>0?N(s.w)*(1+N(s.r)/30):0))}});
+const nPT=all.filter(r=>r.pt).length,nMe=all.length-nPT,both=nPT>0&&nMe>0;
+if(!both)XH.f='all';
+const rows=all.filter(r=>XH.f==='all'||(XH.f==='pt')===r.pt);
+const pts=rows.filter(r=>r.rm>0).slice(0,12).reverse(),info=xInfo(n)||{p:partOf(n)};
+let svg='';if(pts.length>1){const W=300,H=90,mx=Math.max(...pts.map(r=>r.rm)),mn=Math.min(...pts.map(r=>r.rm)),sp=mx-mn||1,
+xy=pts.map((r,i)=>[10+i*(W-20)/(pts.length-1),H-12-(r.rm-mn)/sp*(H-30),r.pt]);
+svg=`<svg viewBox="0 0 ${W} ${H}" class="xchart"><polyline fill="none" stroke="var(--pine)" stroke-width="2.5" stroke-linejoin="round" \
+stroke-linecap="round" points="${xy.map(p=>p[0]+','+p[1]).join(' ')}"/>${xy.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" \
+r="${both?4:3.5}" fill="${both&&!p[2]?'var(--sf)':'var(--pine)'}" stroke="var(--pine)" stroke-width="2"/>`).join('')}</svg>`;
+if(both)svg+=`<div class="xleg"><span><i class="pt"></i>PT</span><span><i></i>개인 운동</span></div>`}
 const best=pts.length?Math.max(...pts.map(r=>r.rm)):0;
+/* 이어서 하기: 마지막 PT와 그 뒤 개인 운동 */
+let cont='';const lp=XH.f==='all'?all.find(r=>r.pt&&r.top&&N(r.top.w)>0):null;
+if(lp){const me=all.find(r=>!r.pt&&r.top&&N(r.top.w)>0),aft=me&&me.d>lp.d,pw=N(lp.top.w);
+const box=(h,r)=>`<div class="xcb"><small>${h} · ${md(r.d)}</small><b>${esc(sTxt(r.top))}</b><small>${r.k}세트</small></div>`;
+let tip;if(!aft)tip=`다음 개인 운동은 <b>${r10(Math.max(2.5,Math.round((pw-2.5)/2.5)*2.5))}kg</b>부터 해 보세요.`;
+else if(N(me.top.w)>=pw)tip='개인 운동에서도 PT 무게만큼 하고 있어요.';
+else tip=`다음 개인 운동은 <b>${r10(Math.min(pw,N(me.top.w)+2.5))}kg</b>부터 해 보세요.`;
+cont=`<div class="xcont"><div class="xct">이어서 하기</div><div class="xcg">${box('마지막 PT',lp)}${me?box(aft?'그 뒤 개인':'지난 개인',me):`\
+<div class="xcb"><small>개인 운동</small><b>아직 없어요</b></div>`}</div><p>${tip}${lp.cue?` 트레이너 큐잉: "${esc(lp.cue)}"`:''}</p></div>`}
+const chip=(v,t)=>`<button type="button" class="chip${XH.f===v?' on':''}" data-a="xhf" data-v="${v}" aria-pressed="${XH.f===v}">${t}</button>`;
+const tag=r=>both?`<span class="xtag${r.pt?' pt':''}">${r.pt?'PT':'개인'}</span>`:'';
+let o=$('#xhp');if(!o){o=document.createElement('div');o.id='xhp';o.className='xp';document.body.appendChild(o)}o.hidden=false;
 o.innerHTML=`<div class="xh"><button type="button" class="xb" data-a="xhclose" aria-label="닫기">‹</button><b>${esc(n)}</b><span class="xb"></span>\
 </div><div class="xbody"><div class="xmeta">${xIco(info.p)}<span>${esc([info.p,info.s,info.e].filter(Boolean).join(' · ')||'기록 보기')}</span></div>\
-<h3 class="sh3">추정 1RM 변화</h3>${best?`<div class="rm">최고 ${Math.round(best*10)/10}kg <small class="mut">(무게 × (1 + 횟수/30))</small></div>`:''}${svg||`\
+${both?`<div class="chips xhf" role="group" aria-label="기록 구분">${chip('all','전체 '+all.length)}${chip('pt','PT '+nPT)}${chip('me','개인 운동 '+nMe)}</div>`:''}${cont}\
+<h3 class="sh3">추정 1RM 변화</h3>${best?`<div class="rm">최고 ${r10(best)}kg <small class="mut">(무게 × (1 + 횟수/30))</small></div>`:''}${svg||`\
 <p class="mut">${best?'기록이 2번 이상 쌓이면 그래프가 나와요.':'무게와 횟수를 기록하면 계산돼요.'}</p>`}<p class="mut" style="font-size:12px">추정값이에요. 무리해서 최대 중량을 시도하지 마세요.</p>\
-<h3 class="sh3">이전 내역</h3>${rows.length?rows.slice(0,30).map(r=>`<div class="row"><span class="n"><b>${md(r.d)}</b><small>${esc(r.t)}</small></span>\
-</div>`).join(''):'<p class="mut">아직 기록이 없어요.</p>'}</div>`}
+<h3 class="sh3">이전 내역</h3>${rows.length?rows.slice(0,30).map(r=>`<div class="row"><span class="n"><b>${md(r.d)}</b>${tag(r)}<small>${esc(r.t)}</small>\
+${r.pt&&r.cue?`<small>큐잉 · ${esc(r.cue)}</small>`:''}</span></div>`).join(''):'<p class="mut">아직 기록이 없어요.</p>'}</div>`}
