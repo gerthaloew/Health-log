@@ -308,3 +308,12 @@ body:has(#auth) .sh{z-index:60}
 .rtx{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.rtx em{font-style:normal;font-size:12px;color:var(--mut);width:100%}
 .rte{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0}.rth{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.rth span{display:flex;gap:2px}
 .rtp{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px}.rtp .chip{text-align:left;white-space:normal}.rtp.rtn{flex-direction:row}.rtp.rtn .chip{flex:1;text-align:center;white-space:nowrap}
+/* 운동별 기록: PT·개인 운동 합쳐 보기 (F-08) */
+.xhf{margin:4px 0 10px}.xhf .chip{min-height:40px}
+.xtag{display:inline-block;margin-left:6px;font-size:11px;padding:0 7px;border-radius:99px;background:var(--bg);color:var(--mut);border:1px solid var(--line);vertical-align:1px}
+.xtag.pt{background:var(--pine);color:var(--onp);border-color:var(--pine)}
+.xcont{background:var(--pt);border-radius:20px;padding:12px 14px;margin:4px 0 6px}.xct{font-size:13px;font-weight:700;color:var(--pine);margin-bottom:8px}
+.xcg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.xcb{background:var(--sf);border-radius:14px;padding:8px 12px}
+.xcb small{display:block;font-size:12px;color:var(--mut)}.xcb b{display:block;font-size:17px}.xcont p{margin:8px 0 0;font-size:13px}
+.xleg{display:flex;gap:14px;font-size:12px;color:var(--mut);margin-top:2px}.xleg span{display:flex;align-items:center;gap:5px}
+.xleg i{width:9px;height:9px;border-radius:50%;border:2px solid var(--pine);background:var(--sf)}.xleg i.pt{background:var(--pine)}
