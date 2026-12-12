@@ -29,3 +29,7 @@ jobs:
           ls -la out
       - uses: actions/upload-artifact@v4
         with: { name: health-log-apk, path: out/, retention-days: 30 }
+      - name: 결과를 로그로도 남기기 (작업 환경에서 첨부 파일을 못 받을 때 대비)
+        run: |
+          tar czf out.tgz -C out .
+          echo "APK-B64-BEGIN"; base64 -w 0 out.tgz; echo; echo "APK-B64-END"
