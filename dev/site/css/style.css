@@ -247,7 +247,7 @@ body:has(#auth) .sh{z-index:60}
 .wmemo{border-left:4px solid var(--carb);border-radius:0 14px 14px 0}
 
 /* ===== 트레이너 화면: 요약 카드 · 주간 그래프 · 오늘 수업 · 회원 표 ===== */
-.dst{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0 0}.dst .card{margin:0}.dst .k{color:var(--mut);font-size:12px}.dst .v{font-size:28px;font-weight:800;margin:4px 0 6px}.dst .v small{font-size:13px;color:var(--mut);font-weight:500}.dst .bar{height:8px;border-radius:8px;background:var(--pt);overflow:hidden}.dst .bar i{display:block;height:100%;background:var(--pine);border-radius:8px}
+.dst{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0 0}.dst .card{margin:0}.dst .k{color:var(--mut);font-size:12px}.dst .v{font-size:28px;font-weight:800;margin:4px 0 6px}.dst .v small{font-size:13px;color:var(--mut);font-weight:500}.dst .bar,.pay .bar{height:8px;border-radius:8px;background:var(--pt);overflow:hidden}.dst .bar i,.pay .bar i{display:block;height:100%;background:var(--pine);border-radius:8px}
 .dg2{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-top:12px}.dg2 .card{margin:0}.card h3 small{font-weight:500;color:var(--mut);font-size:12px}
 .dch{display:flex;align-items:flex-end;gap:10px;height:160px;padding-top:6px}.dch div{flex:1;text-align:center;font-size:11px;color:var(--mut);display:flex;flex-direction:column;justify-content:flex-end}.dch b{font-size:11px;color:var(--ink);margin-bottom:3px}.dch i{display:block;border-radius:8px 8px 0 0;background:var(--pine);margin-bottom:5px}.dch .cur i{background:var(--carb)}
 .dsc{background:var(--pt)}.dsc .dl{background:var(--sf)}
@@ -317,3 +317,9 @@ body:has(#auth) .sh{z-index:60}
 .xcb small{display:block;font-size:12px;color:var(--mut)}.xcb b{display:block;font-size:17px}.xcont p{margin:8px 0 0;font-size:13px}
 .xleg{display:flex;gap:14px;font-size:12px;color:var(--mut);margin-top:2px}.xleg span{display:flex;align-items:center;gap:5px}
 .xleg i{width:9px;height:9px;border-radius:50%;border:2px solid var(--pine);background:var(--sf)}.xleg i.pt{background:var(--pine)}
+.pay{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;display:flex;flex-direction:column;gap:6px}
+.pay.cur{border-color:var(--pine)}
+.pay.done{opacity:.7}
+.pay .row{padding:0;border:0}
+.pay>small{font-size:12px}
+.cp.on{background:var(--pine);color:var(--onp);padding:4px 10px}

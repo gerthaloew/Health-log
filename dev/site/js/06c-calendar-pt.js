@@ -32,13 +32,23 @@ if(a==='cdsel'){cSel=b.dataset.d;renderDash()}
 if(a==='drefresh'&&dView==='cal'){try{await loadCal()}catch(x){}renderDash()}if(a==='drefresh'&&dView==='wk'){try{await loadWeek()}catch(x){WK=null}renderDash()}});
 async function checkLink(){if(me.p&&me.p.role==='member'&&!me.p.staff_consent)consentSheet()};
 /* ===== PT 횟수, 한줄평, 캘린더에서 수업 등록 ===== */
-var PTM={},OTM={},rFil='target';
+var PTM={},OTM={},rFil='target',REGH=null;
 const OTMAX=2;
 const ymd=k=>k?k.slice(0,4)+'.'+k.slice(5,7)+'.'+k.slice(8,10):'';
 function dLeft(e){return Math.round((Date.parse(e+'T00:00:00Z')-Date.parse(baseDay()+'T00:00:00Z'))/864e5)}
 function ptLeft(x){return x&&x.total!=null?Math.max(x.total-x.used,0):null}
 function regInfo(id){const x=PTM[id]||{},left=ptLeft(x),dl=x.end?dLeft(x.end):null,ym=baseDay().slice(0,7),ot=OTM[id]||0,left1=x.total!=null?Math.max(x.total-(x.used1||0),0):null;
 return{x,left,left1,dl,ot,exp:!!x.end&&x.end.slice(0,7)===ym,ended:dl!=null&&dl<0&&x.end.slice(0,7)<ym,low:left!=null&&left<5,soon:left!=null&&left<10,tgt:(!!x.end&&x.end.slice(0,7)===ym)||(left1!=null&&left1<5),none:x.total==null&&!x.end}}
+/* 수업권(등록 이력)별 사용 횟수: '우선 사용' 수업권부터, 나머지는 오래된 것부터 차감해요. 이력 합계가 총 횟수와 다르면 나누지 않아요 */
+function payAlloc(h,used,total){if(!Array.isArray(h)||!h.length||total==null||h.reduce((s,y)=>s+(y.pt_count||0),0)!==total)return null;
+const o=[...h].sort((a,b)=>(b.use_first?1:0)-(a.use_first?1:0)||String(a.paid_at).localeCompare(String(b.paid_at))||String(a.created_at||'').localeCompare(String(b.created_at||'')));
+let r=used||0,cur=false;return o.map(y=>{const c=y.pt_count||0,u=Math.min(r,c),left=c-u,inUse=left>0&&!cur;r-=u;if(inUse)cur=true;return{...y,c,u,left,inUse}})}
+function payHTML(h,used,total,mid,edit){const a=payAlloc(h,used,total);if(!a)return null;const on=a.filter(y=>y.left>0),dn=a.filter(y=>y.left<=0);
+const nm=y=>esc(y.note||'결제')+' · '+y.c+'회',dt=y=>ymd(y.paid_at)+(y.mem_end?' · 회원권 ~'+ymd(y.mem_end):'');
+const btn=y=>edit?`<button class="cp${y.use_first?' on':''}" data-a="payfirst" data-p="${y.use_first?'':y.id}" data-i="${mid}">우선 사용${y.use_first?' ✓':''}</button>`:y.use_first?'<span class="tag">우선 사용</span>':'';
+return on.map(y=>`<div class="pay${y.inUse?' cur':''}"><div class="row"><span class="n"><b>${nm(y)}</b>${y.inUse?' <span class="tag">사용 중</span>':''}<small>${dt(y)}</small></span>${btn(y)}</div>\
+<div class="bar"><i style="width:${Math.round(y.u/y.c*100)}%"></i></div><small>${y.u}회 사용 · <b>${y.left}회 남음</b></small></div>`).join('')+(dn.length?`<details class="fold"><summary>사용완료<small>${dn.length}개</small></summary>\
+${dn.map(y=>`<div class="pay done"><div class="row"><span class="n"><b>${nm(y)}</b><small>${dt(y)}</small></span><span class="tag">사용완료</span></div></div>`).join('')}</details>`:'')+(edit?'<p class="mut">"우선 사용"으로 정한 수업권부터 빠지고, 나머지는 오래된 것부터 빠져요.</p>':'')}
 function memTxt(dl,end){return dl==null?'':dl<0?'만료됨 ('+ymd(end)+')':dl===0?'오늘 만료':'D-'+dl+' ('+ymd(end)+')'}
 function dPT(id){const r=regInfo(id);return`<span data-l="회원권" class="${r.ended||r.exp?'no':''}">${r.x.end?memTxt(r.dl,r.x.end):'미입력'}${r.left!=null?` · PT ${r.left}/${r.x.total}회`:` · OT ${r.ot}/${OTMAX}회`}</span>`}
 async function loadPT(){PTM={};OTM={};try{const p=await sb.from('pt_packages').select('member_id,total,mem_start,mem_end');(Array.isArray(p.data)?p.data:[]).forEach(r=>PTM[r.member_id]={total:r.total,start:r.mem_start,end:r.mem_end,used:0,used1:0});
@@ -94,9 +104,13 @@ if(a==='rfil'){rFil=b.dataset.v;renderDash()}
 if(a==='vm')closeS();
 if(a==='regh'){const id=b.dataset.i,n=b.dataset.n,x=PTM[id]||{},r=regInfo(id);$('#sp').innerHTML=`<h2>${esc(n)}님 등록 내역</h2><div class="row">\
 <span>회원권</span><b>${x.end?(x.start?ymd(x.start)+' ~ ':'~ ')+ymd(x.end):'미입력'}</b></div><div class="row"><span>PT</span>\
-<b>${r.left!=null?r.left+' / '+x.total+'회 남음':'미입력'}</b></div><h3 style="margin:16px 0 4px">결제 이력</h3><div id="rhl"><p class="mut">불러오는 중…</p></div>\
+<b>${r.left!=null?r.left+' / '+x.total+'회 남음':'미입력'}</b></div><h3 style="margin:16px 0 4px">수업권 · 차감 순서</h3><div id="rhl"><p class="mut">불러오는 중…</p></div>\
 <button class="save" data-a="regpick" data-i="${id}">재등록 · 수정</button><button class="cp" style="margin-top:12px" data-a="vm" data-i="${id}" data-n="${esc(n)}">회원 상세 보기 ›</button>`;$('#sh').hidden=false;
-let h;try{const q=await sb.from('pt_payments').select('paid_at,pt_count,mem_start,mem_end,note').eq('member_id',id).order('paid_at',{ascending:false}).order('created_at',{ascending:false});if(q.error)throw q.error;h=q.data||[]}catch(_){h=null}
-const el=$('#rhl');if(!el)return;el.innerHTML=h===null?'<p class="mut">이력을 불러오지 못했어요.</p>':h.length?h.map(y=>`<div class="row"><span class="n"><b>${ymd(y.paid_at)} · +${y.pt_count||0}회</b><small>${esc([y.note,y.mem_end?'회원권 ~ '+ymd(y.mem_end):''].filter(Boolean).join(' · '))}</small></span></div>`).join(''):'<p class="mut">아직 기록된 결제 이력이 없어요. 재등록을 저장하면 여기에 쌓여요.</p>'}
+let h;try{const q=await sb.from('pt_payments').select('id,paid_at,pt_count,mem_start,mem_end,note,use_first,created_at').eq('member_id',id).order('paid_at',{ascending:false}).order('created_at',{ascending:false});if(q.error)throw q.error;h=q.data||[]}catch(_){h=null}
+const el=$('#rhl');if(!el)return;REGH={id,h};const ph=h&&payHTML(h,x.used,x.total,id,true);el.innerHTML=ph?ph:h===null?'<p class="mut">이력을 불러오지 못했어요.</p>':h.length?h.map(y=>`<div class="row"><span class="n"><b>${ymd(y.paid_at)} · +${y.pt_count||0}회</b><small>${esc([y.note,y.mem_end?'회원권 ~ '+ymd(y.mem_end):''].filter(Boolean).join(' · '))}</small></span></div>`).join(''):'<p class="mut">아직 기록된 결제 이력이 없어요. 재등록을 저장하면 여기에 쌓여요.</p>'}
+if(a==='payfirst'){if(busy)return;const mid=b.dataset.i,pid=b.dataset.p;busy=true;try{let r=await sb.from('pt_payments').update({use_first:false}).eq('member_id',mid).eq('use_first',true);if(r.error)throw r.error;
+if(pid){r=await sb.from('pt_payments').update({use_first:true}).eq('id',pid);if(r.error)throw r.error}
+[REGH&&REGH.id===mid?REGH.h:null,OID()===mid?S.pay:null].forEach(l=>(l||[]).forEach(y=>y.use_first=!!pid&&y.id===pid));
+const el=$('#rhl');if(el&&REGH&&REGH.id===mid)el.innerHTML=payHTML(REGH.h,(PTM[mid]||{}).used,(PTM[mid]||{}).total,mid,true)||el.innerHTML;if(OID()===mid&&!el)render();toast(pid?'이 수업권부터 사용해요':'우선 사용을 풀었어요')}catch(err){toast(saveErr(err))}finally{busy=false}}
 if(a==='dview'&&b.dataset.v==='reg'){await loadPT();renderDash()}});
 

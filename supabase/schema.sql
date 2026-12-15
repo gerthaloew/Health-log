@@ -355,6 +355,7 @@ create table public.pt_payments (
   mem_end date,
   note text,
   created_at timestamp with time zone default now() not null,
+  use_first boolean default false not null,
   constraint pt_payments_pkey PRIMARY KEY (id),
   constraint pt_payments_member_id_fkey FOREIGN KEY (member_id) REFERENCES auth.users(id) ON DELETE CASCADE,
   constraint pt_payments_trainer_id_fkey FOREIGN KEY (trainer_id) REFERENCES auth.users(id) ON DELETE SET NULL
@@ -424,6 +425,7 @@ CREATE INDEX meal_logs_user_id_log_date_idx ON public.meal_logs USING btree (use
 CREATE INDEX pt_packages_trainer_id_idx ON public.pt_packages USING btree (trainer_id);
 CREATE INDEX pt_payments_member_idx ON public.pt_payments USING btree (member_id, paid_at);
 CREATE INDEX pt_payments_trainer_id_idx ON public.pt_payments USING btree (trainer_id);
+CREATE UNIQUE INDEX pt_payments_use_first_uq ON public.pt_payments USING btree (member_id) WHERE use_first; -- 우선 사용 수업권은 회원당 하나
 CREATE INDEX push_subscriptions_user_idx ON public.push_subscriptions USING btree (user_id);
 CREATE INDEX trainer_links_trainer_id_idx ON public.trainer_links USING btree (trainer_id);
 CREATE INDEX trainer_notes_author_id_idx ON public.trainer_notes USING btree (author_id);
