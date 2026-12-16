@@ -20,14 +20,42 @@ cx="${X(a[a.length-1]).toFixed(1)}" cy="${Y(a[a.length-1].w).toFixed(1)}"/>`}</s
 <div class="axis"><span>${md(a[0].d)}</span><span>${md(a[a.length-1].d)}</span></div>`}
 
 /* ===== 개인정보 처리방침, 회원 탈퇴 ===== */
-const OP_CONTACT=SUPPORT_EMAIL+' (앱 안의 문의·버그 신고로도 접수할 수 있어요)';
-const privBody=()=>`<div class="mut" style="font-size:12px;line-height:1.65;margin-top:6px"><b>1. 수집 항목</b>\
-<br>이메일, 이름, 성별, 그리고 직접 입력한 건강 기록(식사, 식사 사진, 운동, 체중, 체성분, 생리주기, 수업 일정). 건강 정보는 민감정보에 해당해요. 앱에서 오류가 나면 오류 내용, 앱 버전, 기기와 브라우저 종류가 함께 기록돼요(건강 기록 내용은 \
-포함되지 않아요). 또 앱을 열거나 화면을 옮기고 저장 버튼을 누른 횟수 같은 사용 기록(이벤트 이름, 앱 버전, 화면 이름)이 남아요(기록한 내용은 포함되지 않아요).\
-<br><b>2. 이용 목적</b><br>기록 서비스 제공, 담당 트레이너와 관리자의 회원 관리, 오류 확인과 앱 개선.<br><b>3. 제3자 열람과 대리 입력</b>\
-<br>동의한 경우에만 담당 트레이너와 관리자가 내 모든 기록(생리주기 포함)을 보고, 필요하면 회원을 대신해 입력·수정할 수 있어요. 동의는 가입할 때 받으며, 철회하려면 회원 탈퇴를 하거나 문의로 요청해 주세요.<br><b>4. 보관과 삭제</b>\
-<br>회원 탈퇴 시 모든 기록과 사진을 즉시 삭제해요.<br><b>5. 처리 위탁</b><br>데이터 저장은 Supabase, 앱 배포는 GitHub Pages를 사용하며 서버가 국외에 있을 수 있어요.<br><b>6. 이용자 권리</b>\
-<br>열람, 수정, 삭제, 동의 철회(회원 탈퇴)를 요구할 수 있어요.<br><b>7. 문의</b><br>${esc(OP_CONTACT)}</div>`;
+const OP_CONTACT=SUPPORT_EMAIL+' (앱 안의 문의·버그 신고로도 접수할 수 있습니다)';
+const POLICY_VER='2026-12-23'; /* 처리방침·약관 판. 바꾸면 가입 시 동의한 판으로 계정에 남아요 */
+const privBody=()=>`<div class="mut pol" style="font-size:12.5px;line-height:1.7;margin-top:6px"><p>시행일: 2026년 12월 23일</p>\
+<b>1. 처리 목적</b><br>운영자는 기록 서비스 제공, PT 수업과 회원 관리(담당 트레이너·관리자), 알림 발송, 오류 확인과 앱 개선을 위해 개인정보를 처리합니다.\
+<br><b>2. 처리 항목</b><br>· 필수: 이메일, 비밀번호(암호화하여 저장), 이름, 성별\
+<br>· 건강정보(민감정보): 식사와 식사 사진, 운동 기록과 운동 사진·영상, 체중·체성분, 수면, 생리주기, 수업 일정과 회원권\
+<br>· 자동 생성 정보: 오류 기록(오류 내용, 앱 버전, 기기·브라우저 종류), 사용 기록(화면 이름, 버튼 이름, 앱 버전). 기록 내용은 포함되지 않습니다.\
+<br>· 알림을 켠 경우: 알림을 받을 기기 주소\
+<br><b>3. 보유 기간과 파기</b><br>· 회원 탈퇴 시 모든 기록과 사진·영상을 즉시 삭제합니다.\
+<br>· 매일 생성되는 자동 백업 파일에는 탈퇴 후에도 최대 28일간 남아 있으며, 보관 기간이 지나면 자동으로 삭제됩니다. 백업은 관리자만 열람할 수 있으며 복구가 필요한 경우에만 사용합니다.\
+<br>· 오류 기록과 사용 기록은 1년이 지나면 자동으로 삭제합니다.<br>· 파기 시 DB의 기록과 저장소의 파일을 삭제하여 복구할 수 없도록 합니다.\
+<br><b>4. 제3자 제공 (담당 트레이너·관리자)</b><br>· 제공받는 자: 같은 센터의 트레이너와 관리자<br>· 목적: PT 수업 진행, 운동·식단 지도, 회원 관리\
+<br>· 항목: 2번의 건강정보 전체(생리주기 포함)와 이름·성별<br>· 범위: 열람 및 필요 시 대리 입력·수정<br>· 보유 기간: 회원 탈퇴 또는 동의 철회 시까지\
+<br>이용자는 동의를 거부할 권리가 있습니다. 다만 이 앱은 센터 PT 회원용 서비스이므로, 동의하지 않으면 가입할 수 없습니다. 동의 철회는 문의를 통해 요청하거나 회원 탈퇴로 할 수 있습니다.\
+<br><b>5. 처리 위탁</b><br>· Supabase Inc.(미국): 로그인, 기록·사진 저장, 자동 백업, 알림 발송. 데이터는 서울 리전(대한민국)에 저장됩니다.\
+<br>· GitHub Inc.(미국): 앱 화면 파일 배포. 개인정보는 저장하지 않습니다.<br>· Apple, Google: 알림을 켠 경우 알림 전달. 알림 문구만 전달됩니다.\
+<br><b>6. 이용자의 권리와 행사 방법</b><br>이용자는 언제든지 개인정보의 열람, 정정, 삭제, 처리 정지, 동의 철회를 요구할 수 있습니다. 앱의 설정 화면에서 직접 수정하거나 탈퇴할 수 있으며, \
+그 밖의 요청은 문의·버그 신고 또는 아래 이메일로 보내 주시기 바랍니다. 요청은 10일 이내에 처리합니다.\
+<br><b>7. 안전성 확보 조치</b><br>모든 통신은 암호화(HTTPS)합니다. 비밀번호는 암호화하여 저장하며 운영자도 확인할 수 없습니다. \
+행 단위 접근 제어를 적용하여 본인과 동의한 트레이너·관리자만 기록에 접근할 수 있습니다. 사진·영상·백업 파일은 비공개 저장소에 보관합니다.\
+<br><b>8. 자동 수집 장치의 설치·운영</b><br>로그인 유지와 화면 설정을 위해 브라우저 저장소를 사용합니다. 광고나 추적을 위한 쿠키는 사용하지 않습니다.\
+<br><b>9. 만 14세 미만 아동</b><br>만 14세 미만은 가입할 수 없습니다.\
+<br><b>10. 개인정보 보호책임자</b><br>성명: 운영자 · 연락처: ${esc(OP_CONTACT)}\
+<br><b>11. 권익 침해 구제 방법</b><br>개인정보침해신고센터 국번 없이 118 (privacy.kisa.or.kr), 개인정보분쟁조정위원회 1833-6972 (www.kopico.go.kr), 대검찰청 국번 없이 1301, 경찰청 국번 없이 182\
+<br><b>12. 처리방침의 변경</b><br>이 처리방침이 변경되는 경우 시행 7일 전부터 앱 안에서 알려 드립니다.</div>`;
+/* 가입 동의: 전체 동의 + 필수 5개. 모두 체크해야 가입돼요 */
+const CONSENTS=[['age','만 14세 이상이에요',''],['tos','이용약관 동의','<p>서비스 이용 조건이에요. 아래 "이용약관"에서 전문을 볼 수 있어요.</p>'],
+['pi','개인정보 수집·이용 동의','항목: 이메일, 비밀번호, 이름, 성별, 오류·사용 기록<br>목적: 로그인, 기록 서비스, 오류 확인<br>기간: 탈퇴 때까지 (백업에는 최대 28일)<br>동의하지 않으면 가입할 수 없어요.'],
+['hl','건강정보(민감정보) 처리 동의','항목: 식사·사진, 운동·사진·영상, 체중·체성분, 수면, 생리주기, 수업 일정<br>목적: 기록하고 그래프·추천으로 보여 주기<br>기간: 탈퇴 때까지 (백업에는 최대 28일)<br>동의하지 않으면 가입할 수 없어요.'],
+['st','트레이너·관리자 열람·수정 동의','받는 사람: 같은 센터 트레이너와 관리자<br>목적: PT 수업, 운동·식단 지도, 회원 관리<br>항목: 위 건강정보 전체(생리주기 포함)<br>범위: 보기, 필요하면 대신 입력·수정<br>기간: 탈퇴 또는 철회 때까지<br>센터 PT 회원용 앱이라 동의하지 않으면 가입할 수 없어요.']];
+const consentHTML=()=>`<div class="cbx"><label class="ck all"><input type="checkbox" id="c_all">전체 동의</label>${CONSENTS.map(c=>`<label class="ck"><input type="checkbox" data-ck="${c[0]}">\
+<span><b>[필수]</b> ${c[1]}</span>${c[2]?`<button type="button" class="cm" data-cm="${c[0]}">보기</button>`:''}</label>${c[2]?`<div class="cmore" id="cm_${c[0]}" hidden>${c[2]}</div>`:''}`).join('')}</div>`;
+const consentOk=()=>{const a=[...document.querySelectorAll('#auth [data-ck]')];return a.length===CONSENTS.length&&a.every(x=>x.checked)};
+document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('#auth .cbx'))return;const a=[...document.querySelectorAll('#auth [data-ck]')];
+if(t.id==='c_all')a.forEach(x=>x.checked=t.checked);const all=$('#c_all');if(all)all.checked=a.every(x=>x.checked)});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#auth [data-cm]');if(!b)return;e.preventDefault();const m=$('#cm_'+b.dataset.cm);if(!m)return;m.hidden=!m.hidden;b.textContent=m.hidden?'보기':'접기'});
 const privHTML=()=>`<details style="margin:10px 0"><summary class="cp">개인정보 처리방침 보기</summary>${privBody()}</details>`;
 function acctPriv(){const p=(me&&me.p)||{},el=$('#sp').querySelector('[data-a="logout"]');if(el)el.insertAdjacentHTML('beforebegin',privHTML()+(p.role==='member'?'<button class="save" data-a="delask" style="margin-top:12px;background:none;color:var(--mut)">회원 탈퇴</button>':''))};
 function authUI(m,d){_authBase(m,d);const x=$('#a_x');if(x)x.insertAdjacentHTML('beforeend',privHTML())};

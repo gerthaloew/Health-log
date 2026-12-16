@@ -20,3 +20,4 @@
 
 - 2026-12-12: 처음 작성. 운동 이름 변경 백업 표(`bak_exercise_rename_20261202`) 삭제, `app_errors(user_id)` 색인 추가를 반영했어요.
 - 2026-12-16: 자동 백업 추가 (저장소 `backups`, 표 `backup_runs`, 정기 실행 `daily-backup`, 서버 함수 `backup-cron`).
+- 2026-12-16: 오류·사용 기록 1년 지나면 지우는 정기 실행 `purge-old-logs` 추가.

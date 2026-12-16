@@ -24,8 +24,7 @@ a.innerHTML=`<div class="ap"><h1>건강 기록</h1><p class="mut">${msg||'로그
 <label>이메일<input id="a_e" type="email" autocomplete="email"></label>\
 <label>비밀번호 (6자 이상)<input id="a_p" type="password" autocomplete="current-password"></label><div id="a_x" hidden>\
 <label>이름<input id="a_n" autocomplete="name"></label>\
-<label>성별</label>${chips('ag',['여성','남성'],['여성'])}<label style="display:flex;gap:8px;align-items:flex-start;color:var(--ink);margin-top:8px">\
-<input id="a_c" type="checkbox" style="width:auto;margin-top:4px">가입과 트레이너 연결을 위해, 담당 트레이너와 관리자가 내 모든 개인정보(식사, 운동, 체중·인바디, 수면, 생리주기, 수업 일정 포함)를 보고 필요하면 대신 입력·수정할 수 있음에 동의합니다.</label>\
+<label>성별</label>${chips('ag',['여성','남성'],['여성'])}${consentHTML()}\
 </div><p id="a_err" style="color:var(--fat);font-size:13px;margin:0 0 10px;word-break:break-all"></p><button class="save" data-a="login">로그인</button>\
 <button class="save" data-a="signup" style="background:none;color:var(--pine);margin-top:0">가입하기</button>\
 <button class="cp" data-a="forgot" style="display:block;margin:14px auto 0">비밀번호를 잊으셨나요?</button>${footHTML()}</div>`;if(done)a.innerHTML=`<div class="ap">\
@@ -145,7 +144,7 @@ if(a==='logout'){closeS();return void await sb.auth.signOut()}
 if(a==='login'||a==='signup'){const email=$('#a_e').value.trim(),password=$('#a_p').value;if(!email||!password)return toast('이메일과 비밀번호를 입력해 주세요');
 if(a==='login'){if(window.__li)return;window.__li=1;try{const r=await sb.auth.signInWithPassword({email,password});if(r.error)throw r.error}finally{window.__li=0}return}
 if($('#a_x').hidden){$('#a_x').hidden=false;return toast('이름과 성별을 확인하고 가입하기를 한 번 더 눌러 주세요')}
-if(!$('#a_c').checked)return toast('동의에 체크해 주세요');const r=await sb.auth.signUp({email,password,options:{data:{staff_consent:true,staff_edit_ok:true,display_name:$('#a_n').value.trim()||'회원',gender:gv('ag')[0]==='남성'?'male':'female'}}});if(r.error)throw r.error;
+if(!consentOk())return toast('필수 항목에 모두 동의해 주세요');const r=await sb.auth.signUp({email,password,options:{data:{staff_consent:true,staff_edit_ok:true,consent_ver:POLICY_VER,consent_at:new Date().toISOString(),display_name:$('#a_n').value.trim()||'회원',gender:gv('ag')[0]==='남성'?'male':'female'}}});if(r.error)throw r.error;
 if(!r.data.session)authUI('가입 확인 메일을 보냈어요. 메일의 링크를 누른 뒤 로그인해 주세요.',true);return}
 if(a==='del'||a==='del2'){const tb=a==='del2'?'meals':d.k,tn={meals:'meal_logs',workouts:'workout_logs'}[tb],x=S[tb].find(y=>String(y.id)===d.i),r=await sb.from(tn).delete().eq('id',d.i);if(r.error)throw r.error;
 if(x&&x.path)await sb.storage.from('meal-photos').remove([x.path]);if(x&&x.media&&x.media.length)await sb.storage.from('workout-media').remove(x.media.map(m=>m.path));S[tb]=S[tb].filter(y=>String(y.id)!==d.i);if(a==='del2')closeS();render();return toast('삭제했어요')}
