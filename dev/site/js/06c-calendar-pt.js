@@ -44,7 +44,7 @@ function payAlloc(h,used,total){if(!Array.isArray(h)||!h.length||total==null||h.
 const o=[...h].sort((a,b)=>(b.use_first?1:0)-(a.use_first?1:0)||String(a.paid_at).localeCompare(String(b.paid_at))||String(a.created_at||'').localeCompare(String(b.created_at||'')));
 let r=used||0,cur=false;return o.map(y=>{const c=y.pt_count||0,u=Math.min(r,c),left=c-u,inUse=left>0&&!cur;r-=u;if(inUse)cur=true;return{...y,c,u,left,inUse}})}
 function payHTML(h,used,total,mid,edit){const a=payAlloc(h,used,total);if(!a)return null;const on=a.filter(y=>y.left>0),dn=a.filter(y=>y.left<=0);
-const nm=y=>esc(y.note||'결제')+' · '+y.c+'회',dt=y=>ymd(y.paid_at)+(y.mem_end?' · 회원권 ~'+ymd(y.mem_end):'');
+const nm=y=>esc(y.note||'결제')+' · '+y.c+'회',dt=y=>ymd(y.paid_at);
 const btn=y=>edit?`<button class="cp${y.use_first?' on':''}" data-a="payfirst" data-p="${y.use_first?'':y.id}" data-i="${mid}">우선 사용${y.use_first?' ✓':''}</button>`:y.use_first?'<span class="tag">우선 사용</span>':'';
 return on.map(y=>`<div class="pay${y.inUse?' cur':''}"><div class="row"><span class="n"><b>${nm(y)}</b>${y.inUse?' <span class="tag">사용 중</span>':''}<small>${dt(y)}</small></span>${btn(y)}</div>\
 <div class="bar"><i style="width:${Math.round(y.u/y.c*100)}%"></i></div><small>${y.u}회 사용 · <b>${y.left}회 남음</b></small></div>`).join('')+(dn.length?`<details class="fold"><summary>사용완료<small>${dn.length}개</small></summary>\
