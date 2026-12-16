@@ -124,8 +124,10 @@ create table public.workout_logs (
   source text,
   ext_id text,
   start_at timestamp with time zone,
+  duration_sec integer,
   constraint workout_logs_pkey PRIMARY KEY (id),
   constraint workout_logs_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE,
+  constraint workout_logs_duration_sec_chk CHECK (((duration_sec IS NULL) OR ((duration_sec >= 0) AND (duration_sec <= 86400)))),
   constraint workout_logs_extra_chk CHECK ((((effort IS NULL) OR ((effort >= 1) AND (effort <= 10))) AND ((duration_min IS NULL) OR ((duration_min >= 0) AND (duration_min <= 1440))) AND ((avg_hr IS NULL) OR ((avg_hr >= 20) AND (avg_hr <= 260))) AND ((distance_km IS NULL) OR (distance_km >= (0)::numeric))))
 );
 
@@ -549,7 +551,7 @@ begin
 end $function$;
 
 -- 회원 탈퇴: 나머지 표는 auth.users 삭제 시 ON DELETE CASCADE로 같이 지워져요.
--- (사진 파일은 앱이 이 함수를 부르기 전에 식사 사진·운동 사진·영상 폴더에서 먼저 지워요, v1.4.1)
+-- (사진 파일은 앱이 이 함수를 부르기 전에 식사 사진·운동 사진·영상 폴더에서 먼저 지워요, v1.4.2)
 CREATE OR REPLACE FUNCTION public.delete_my_account() RETURNS void
  LANGUAGE plpgsql SECURITY DEFINER SET search_path TO ''
 AS $function$
