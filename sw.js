@@ -5,7 +5,7 @@ EXT=['cdn.jsdelivr.net','unpkg.com','fonts.googleapis.com','fonts.gstatic.com'];
 self.addEventListener('install',e=>{self.skipWaiting();
   e.waitUntil(caches.open(SHELL).then(c=>Promise.all(PRE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))))});
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
-  for(const k of await caches.keys())if(k!==SHELL&&k!==RUN)await caches.delete(k);
+  for(const k of await caches.keys())if(k!==SHELL&&k!==RUN&&k!==BADGE)await caches.delete(k);
   await self.clients.claim()})()));
 const put=async(name,req,res)=>{try{if(res&&(res.ok||res.type==='opaque')){const c=await caches.open(name);
   const u=new URL(req.url);if(u.origin===location.origin){for(const k of await c.keys()){const x=new URL(k.url);if(x.pathname===u.pathname&&x.search!==u.search)await c.delete(k)}}
@@ -22,10 +22,14 @@ self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;c
       return (await net)||Response.error()})())}});
 self.addEventListener('push',e=>{
   let d={};try{d=e.data?e.data.json():{}}catch(_){}
-  e.waitUntil(self.registration.showNotification(d.title||'건강 기록',{
+  e.waitUntil(Promise.all([self.registration.showNotification(d.title||'건강 기록',{
     body:d.body||'',icon:'icon-192.png',badge:'icon-192.png',data:{url:d.url||'./'}
-  }));
+  }),badgeUp()]));
 });
+/* 앱 아이콘 숫자: 알림이 올 때마다 1 올리고, 앱을 열면 앱이 0으로 지워요 (아이폰 홈 화면 앱 등 지원하는 기기만) */
+const BADGE='badge-v1';
+async function badgeUp(){try{if(!self.navigator||!self.navigator.setAppBadge)return;const c=await caches.open(BADGE),r=await c.match('n'),n=(r?+(await r.text())||0:0)+1;
+  await c.put('n',new Response(String(n)));await self.navigator.setAppBadge(n)}catch(_){}}
 self.addEventListener('notificationclick',e=>{
   e.notification.close();
   const url=new URL((e.notification.data&&e.notification.data.url)||'./',self.registration.scope).href;
