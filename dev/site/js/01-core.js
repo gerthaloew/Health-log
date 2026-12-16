@@ -22,10 +22,13 @@ const ph=a=>{const p=TYPES.flatMap(t=>a.filter(x=>x.t===t&&x.img));return p.leng
 const wt=x=>x.y&&x.y.length?x.y:[...new Set([...(x.g||[]).filter(p=>p==='필라테스'),...(x.b||[]).map(p=>p==='유산소'||p==='필라테스'?p:'웨이트')])];
 function ddCard(){const t=baseDay(),a=[...S.dday].sort((x,y)=>{const p=u=>u.d<t?1:0;return p(x)-p(y)||(x.d<y.d?-1:1)});if(!a.length)return'';return`<section class="card"><h3>디데이</h3>${a.slice(0,3).map(x=>{const n=diff(t,x.d);return`<div class="row"><span class="n">${esc(x.n)}<small>${md(x.d)}</small></span><b class="cy2">${n===0?'D-Day':n>0?'D-'+n:'D+'+(-n)}</b></div>`}).join('')}</section>`}
 const effLbl=e=>e>=9?'매우 어려움':e>=7?'어려움':e>=4?'보통':'가벼움',
-wMin=x=>x.du||Math.round((x.cardio||[]).reduce((t,c)=>t+(+c.t||0),0)/60),
+/* 운동 시간: 웨이트 등 본 운동 시간(초)과 유산소 시간(초)을 더해서 분으로 */
+wSec=x=>x.ds!=null?x.ds:(x.du||0)*60,cSec=x=>(x.cardio||[]).reduce((t,c)=>t+(+c.t||0),0),
+wMin=x=>{const c=cSec(x),o=wt(x).some(k=>k!=='유산소');return Math.round((o||!c?wSec(x)+c:c)/60)}, /* 유산소만 있는 기록(애플워치 등)은 운동 시간과 유산소 시간이 같은 시간이라 더하지 않아요 */
 mTxt=m=>m>=60?Math.floor(m/60)+'시간'+(m%60?' '+m%60+'분':''):m+'분';
 const wHM=v=>{const d=new Date(v);return isNaN(d)?'':new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(d)};
-function wExtra(){const iv=i=>Math.round(nv(i))||null,e=iv('ef'),t=$('#f_tm');return{duration_min:iv('du'),avg_hr:iv('hr'),effort:e&&e>=1&&e<=10?e:null,distance_km:nv('di')||null,...(t?{start_at:t.value?t.dataset.d+'T'+t.value+':00+09:00':null}:{})}}
+function duSec(){const v=i=>+(($('#f_'+i)||{}).value||0);return v('dh')*3600+v('dm')*60+v('ds')}
+function wExtra(){const iv=i=>Math.round(nv(i))||null,e=iv('ef'),t=$('#f_tm'),ds=duSec();return{duration_min:ds?Math.round(ds/60):null,duration_sec:ds||null,avg_hr:iv('hr'),effort:e&&e>=1&&e<=10?e:null,distance_km:nv('di')||null,...(t?{start_at:t.value?t.dataset.d+'T'+t.value+':00+09:00':null}:{})}}
 function wStats(x){const t=[];if(wMin(x))t.push(['운동 시간',mTxt(wMin(x))]);if(x.hr)t.push(['평균 심박',x.hr+' bpm']);if(x.ef)t.push(['운동 강도',effLbl(x.ef)+' ('+x.ef+')']);if(x.di){t.push(['거리',x.di+' km']);const m=wMin(x);if(m)t.push(['평균 페이스',Math.floor(m/x.di)+"'"+pad(Math.round((m/x.di%1)*60))+'"/km'])}return t.length?`<div class="row" style="margin-top:10px;flex-wrap:wrap;gap:6px 14px">${t.map(([k,v])=>`<span class="mut">${k} <b style="color:var(--ink)">${v}</b></span>`).join('')}</div>`:''}
 function todayWk(x){const bp=(x.b||[]).filter(p=>p!=='유산소'&&p!=='필라테스').join('·'),cn=(x.cardio||[]).map(c=>c.n).filter(Boolean).join('·'),t=(x.g||[]).includes('PT')?[wName(x)]:wt(x).map(k=>k==='웨이트'?'웨이트'+(bp?` (${esc(bp)})`:''):k==='유산소'?'유산소'+(cn?` (${esc(cn)})`:''):esc(k)),m=wMin(x);return`<div><i style="background:${wcol((wt(x)[0])||(x.g||[])[0])}"></i><b>${t.join(' · ')}</b><span>${m?mTxt(m):(x.k||0)+' kcal'}</span></div>`}
 function todayWkCard(w,burn){const bg=S.goal.bg||300,C=2*Math.PI*44,pct=Math.min(burn/bg,1),mn=w.reduce((t,x)=>t+wMin(x),0),hrs=w.filter(x=>x.hr).map(x=>x.hr),efs=w.filter(x=>x.ef).map(x=>x.ef),
