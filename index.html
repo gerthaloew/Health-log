@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta name="build" content="1194be0b34"><meta charset="utf-8">
+<html lang="ko"><head><meta name="build" content="bed8708091"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>오늘 기록</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -369,7 +369,7 @@ body:has(#auth) .sh{z-index:60}
 <script type="text/app">
 /* 운영자 설정 — 아래 한 줄만 바꾸면 하단 안내, 개인정보처리방침, 이용약관의 문의 주소가 모두 바뀌어요 */
 const SUPPORT_EMAIL='gerthaloew@gmail.com';
-const APP_VER='1.7.1'; // 버전 규칙: 큰 기능이 늘면 가운데 숫자(1.2.0), 고치기만 하면 끝 숫자(1.1.1). 바꿀 때 CHANGELOG.md도 같이 적어요
+const APP_VER='1.7.2'; // 버전 규칙: 큰 기능이 늘면 가운데 숫자(1.2.0), 고치기만 하면 끝 숫자(1.1.1). 바꿀 때 CHANGELOG.md도 같이 적어요
 /* 알림(웹 푸시) 공개 키 — 공개돼도 되는 값이에요 */
 const PUSH_PUBLIC_KEY='BCt_7likF-ePk24B-e8nXKeFZQk5sZP21psMMjqeCCP4ZgPV0yz_prTkEM7gm0XyQPPmbooJlhzQwPVg3puxgWY';
 </script>
@@ -1835,6 +1835,9 @@ else if(a==='pushtest'){
  const r=await sb.functions.invoke('push-cron',{body:{test:true}});if(r.error)throw r.error;
  const d=r.data||{};toast(d.sent?'테스트 알림을 보냈어요. 잠시 후 도착해요':'보낼 곳이 없어요. 알림을 다시 켜 주세요')}
 }catch(err){toast('처리하지 못했어요: '+(err.message||''))}finally{busy=false}});
+/* 앱을 열거나 다시 보면 아이콘 숫자 지우기 (서비스 워커가 알림마다 올린 숫자) */
+async function badgeClear(){try{if(navigator.clearAppBadge)await navigator.clearAppBadge();if(window.caches)await (await caches.open('badge-v1')).delete('n')}catch(_){}}
+badgeClear();document.addEventListener('visibilitychange',()=>{if(!document.hidden)badgeClear()});
 </script>
 <script type="text/app">
 /* --- 화면 색상 테마 (이 기기에만 저장): 화이트핑크(기본) / 핑크 / 모노 --- */
