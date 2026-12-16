@@ -47,15 +47,14 @@ await loadWx();await loadLessons();await loadRoutine();await loadNotes();await l
 async function start(u){me={id:u.id};const r=await sb.from('profiles').select('*').eq('id',u.id).maybeSingle();me.p=r.data||{};if(['trainer','admin'].includes(me.p.role))return void await adminUI();document.body.classList.add('in');if(me.p.is_demo){try{await sb.rpc('reset_demo')}catch(_){}document.body.classList.add('ro');showDemoBar()}await loadAll();const a=$('#auth');if(a)a.remove();await checkLink()}
 sb.auth.onAuthStateChange((ev,s)=>{if(ev==='PASSWORD_RECOVERY'){recov=true;setTimeout(resetUI,0);return}setTimeout(()=>{if(recov)return;if(s&&s.user){if(!me||me.id!==s.user.id)start(s.user)}else{me=null;S.meals=[];S.workouts=[];S.body=[];S.cycle=[];S.dday=[];authUI()}},0)});
 
-function _acctBase(){const p=(me&&me.p)||{};$('#sp').innerHTML=`<h2>설정</h2><div class="row"><span>이름</span><b>${esc(p.display_name||'')}</b></div>\
-<div class="row"><span>유형</span><b>${p.role==='trainer'?'트레이너':'회원'}</b></div><div class="row"><span>앱 버전</span>\
+function _acctBase(){const p=(me&&me.p)||{},stf=isStaff();$('#sp').innerHTML=`<h2>설정</h2><div class="row"><span>이름</span><b>${esc(p.display_name||'')}</b></div>\
+<div class="row"><span>유형</span><b>${p.role==='admin'?'관리자':p.role==='trainer'?'트레이너':'회원'}</b></div><div class="row"><span>앱 버전</span>\
 <b>v${APP_VER}${(document.querySelector('meta[name=build]')||{}).content?' · '+document.querySelector('meta[name=build]').content.slice(0,6):''}</b>\
 </div>\
-<label style="margin-top:12px">성별</label>${chips('ag',['여성','남성'],[p.gender==='male'?'남성':'여성'])}${p.role==='member'?`<div class="row" style="margin-top:12px">\
+${stf?'<div id="npat"></div>':`<label style="margin-top:12px">성별</label>${chips('ag',['여성','남성'],[p.gender==='male'?'남성':'여성'])}`}${p.role==='member'?`<div class="row" style="margin-top:12px">\
 <span>개인정보 제공 동의</span><b>${p.staff_consent?'동의함':'동의 필요'}</b></div>\
 <p class="mut" style="margin:4px 0 0;font-size:12px">${p.staff_consent?'가입과 트레이너 연결 시 담당 트레이너의 열람·입력·수정에 동의한 상태예요.':'담당 트레이너를 연결하면 열람·입력·수정에 동의하게 \
-돼요.'}</p>`:''}<button class="cp" data-a="saveg">설정 저장</button>${['trainer','admin'].includes(p.role)?'<button class="save" data-a="toadmin" \
-style="margin-top:12px;background:var(--pt);color:var(--pine)">회원 관리 화면으로</button>':''}<button class="save" data-a="logout" \
+돼요.'}</p>`:''}${stf?'':'<button class="cp" data-a="saveg">설정 저장</button>'}<button class="save" data-a="logout" \
 style="margin-top:12px">로그아웃</button><button class="save" data-a="shut" style="background:none;color:var(--mut);margin-top:0">닫기</button>`;$('#sh').hidden=false}
 
 /* 저장(서버)로 바꾼 함수들: 위의 같은 이름 함수를 덮어써요 */
@@ -103,7 +102,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
 if(isRO()&&!(tab()==='schedule'&&me.p.role==='trainer'&&['pick','save','ledit','ulesson','dlesson'].includes(a)&&(!d.k||d.k==='lesson'))&&['fab','goal','edit','upd','qa','del','del2','ddel','pick','save','rmimg','wedit','bedit','cedit','uwork','ubody','dbody','ucyc','dcyc','ledit','ulesson','dlesson','rtedit','rtstart','rtsave','rtoff','wlog'].includes(a)){e.stopImmediatePropagation();if(a==='edit'){const x=S.meals.find(y=>String(y.id)===d.i);if(x)detail('meal',x.t);return}return toast(roMsg())}
 if(!['del','del2','qa','ddel','acct','logout','login','signup','clear','back','cday','cprev','cnext','cprev2','cnext2','vm',
 'vback','saveg','rmmain','rmex','mvex','rmset','addset','addcd','rmcd','wdet','wedit','uwork','bedit','ubody','dbody','cedit',
-'ucyc','dcyc','forgot','setpw','myrec','toadmin','ledit','ulesson','dlesson','sday','cprevS','cnextS'].includes(a))return;
+'ucyc','dcyc','forgot','setpw','ledit','ulesson','dlesson','sday','cprevS','cnextS'].includes(a))return;
 e.stopImmediatePropagation();let own=false;if(['del','del2','qa','ddel','saveg','uwork','ubody','dbody','ucyc','dcyc','setpw',
 'ulesson','dlesson'].includes(a)){if(busy)return;busy=own=true}
 try{
@@ -124,8 +123,6 @@ if(a==='cprevS'||a==='cnextS'){cmS=shiftM(cmS||sday.slice(0,7),a==='cnextS'?1:-1
 if(a==='ledit'){const l=(S.lessons||[]).find(y=>String(y.id)===d.i);return void(l&&lessonForm(l))}
 if(a==='ulesson')return void await ulesson(d.i);
 if(a==='dlesson')return void await dlesson(d.i);
-if(a==='myrec'){const au=$('#auth');if(au)au.remove();document.body.classList.add('in');return void await loadAll()}
-if(a==='toadmin'){closeS();return void await adminUI()}
 if(a==='wedit'){const x=S.workouts.find(y=>String(y.id)===d.i);return void(x&&wForm(x))}
 if(a==='uwork')return void await uwork(d.i);
 if(a==='bedit')return bodyEdit(d.i);
@@ -165,4 +162,5 @@ document.addEventListener('change',e=>{if(e.target.id==='vsel'){const o=e.target
 
 
 /* 설정(계정) 화면: 기본 + 개인정보·탈퇴 + 애플 건강 연동 + 알림 + 하단 안내 (순서대로) */
-function acctSheet(){_acctBase();acctPriv();acctHealth();acctPush();acctTheme();acctMtime();acctPw();acctFoot()}
+/* 관리자·트레이너는 회원 관리 화면의 '설정'에서 열고, 회원 기록용 항목(동의·애플 건강·식사 시간 표시)은 빼요 */
+function acctSheet(){const st=isStaff();_acctBase();if(!st){acctPriv();acctHealth()}acctPush();acctTheme();if(!st)acctMtime();acctPw();acctFoot()}

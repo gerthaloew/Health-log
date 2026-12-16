@@ -5,7 +5,7 @@ let NP=null;const NPDEF={meal:true,meal_b:true,meal_l:true,lesson:true,note:true
 async function pushReg(){const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;return reg}
 async function pushSub(){if(!PUSH_OK())return null;try{const reg=await navigator.serviceWorker.getRegistration();return reg?await reg.pushManager.getSubscription():null}catch(_){return null}}
 function acctPush(){
-if(!me||!me.p||viewAs)return;const sp=$('#sp'),el=sp&&sp.querySelector('[data-a="saveg"]');if(!el)return;
+if(!me||!me.p||viewAs)return;const sp=$('#sp'),el=sp&&sp.querySelector('[data-a="saveg"],#npat');if(!el)return;
 const staff=['trainer','admin'].includes(me.p.role);
 const mealCk=(k,t,hk,hs)=>`<div class="npk"><label style="flex:1;display:flex;align-items:center;gap:8px"><input type="checkbox" data-np="${k}"> ${t}</label><select data-np="${hk}" class="sel" style="width:auto">${hs.map(h=>`<option value="${h}">${h}시</option>`).join('')}</select></div>`;
 const ck=(k,t)=>`<label class="npk"><input type="checkbox" data-np="${k}"> ${t}</label>`;
