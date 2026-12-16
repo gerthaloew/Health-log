@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 
-// 알림 서버: 10분마다 실행되어 (1) 아침·점심·저녁 식사 기록 알림 (2) 수업 하루 전 알림 (3) 트레이너 메모 알림 (4) 새 문의 알림(트레이너/관리자)을 보내요.
+// 알림 서버: 10분마다 실행되어 (1) 아침·점심·저녁 식사 기록 알림 (2) 수업 하루 전 알림 (3) 트레이너 메모 알림 (4) 새 문의 알림(트레이너/관리자) (5) 오류 알림(관리자: 매일 9시 전날 요약, 1시간에 5건 넘으면 바로)을 보내요.
 // 앱의 설정 화면에서 "테스트 알림"을 누르면 로그인한 본인에게만 테스트 알림을 보내요.
 const VAPID_PUBLIC = "BCt_7likF-ePk24B-e8nXKeFZQk5sZP21psMMjqeCCP4ZgPV0yz_prTkEM7gm0XyQPPmbooJlhzQwPVg3puxgWY";
 const SUBJECT = "https://gerthaloew.github.io/Health-log/";
@@ -56,7 +56,7 @@ Deno.serve(async (req: Request) => {
   const today = kst.toISOString().slice(0, 10);
   const hour = kst.getUTCHours();
   const tomorrow = new Date(now + 33 * 3600 * 1000).toISOString().slice(0, 10);
-  const stat: any = { meal: 0, lesson: 0, note: 0, inquiry: 0 };
+  const stat: any = { meal: 0, lesson: 0, note: 0, inquiry: 0, error: 0 };
 
   const { data: subRows } = await sb.from("push_subscriptions").select("user_id");
   const subUsers = [...new Set((subRows || []).map((r: any) => r.user_id))];
@@ -114,6 +114,24 @@ Deno.serve(async (req: Request) => {
     for (const q of qs || []) for (const u of staff) {
       if (!on(u, "inquiry")) continue;
       if (await once(u, "inquiry", q.id)) stat.inquiry += await send(u, { title: "새 문의", body: "새 " + (q.kind || "문의") + "가 접수됐어요", url: "./" });
+    }
+  }
+  // 5) 오류 알림 (관리자, v1.7.0): 1시간에 5건 넘으면 바로(하루 한 번), 매일 9시대에 전날 오류 요약(오류가 있던 날만)
+  const admins = staff.filter((u) => prof[u].role === "admin" && on(u, "error"));
+  if (admins.length) {
+    const { count: hourN } = await sb.from("app_errors").select("id", { count: "exact", head: true }).gte("created_at", new Date(now - 3600000).toISOString());
+    if ((hourN || 0) > 5) {
+      for (const u of admins) if (await once(u, "error_burst", today)) stat.error += await send(u, { title: "오류가 몰리고 있어요", body: "최근 1시간 동안 오류가 " + hourN + "건 났어요. 새 버전 확인이 필요해요.", url: "./" });
+    }
+    if (hour === 9) {
+      const start = Date.parse(today + "T00:00:00+09:00") - 86400000, yday = new Date(start + 9 * 3600 * 1000).toISOString().slice(0, 10);
+      const { data: ye } = await sb.from("app_errors").select("kind,message").gte("created_at", new Date(start).toISOString()).lt("created_at", new Date(start + 86400000).toISOString()).limit(1000);
+      if (ye && ye.length) {
+        const { data: old } = await sb.from("app_errors").select("kind,message").gte("created_at", new Date(start - 30 * 86400000).toISOString()).lt("created_at", new Date(start).toISOString()).limit(2000);
+        const seen = new Set((old || []).map((e: any) => e.kind + "|" + e.message));
+        const fresh = new Set(ye.map((e: any) => e.kind + "|" + e.message).filter((k: string) => !seen.has(k))).size;
+        for (const u of admins) if (await once(u, "error_daily", yday)) stat.error += await send(u, { title: "오류 요약", body: "어제 오류 " + ye.length + "건" + (fresh ? "(새 종류 " + fresh + "개)" : "") + "이 있었어요. 눌러서 확인해 주세요.", url: "./" });
+      }
     }
   }
   return J({ ok: true, stat, hour });
