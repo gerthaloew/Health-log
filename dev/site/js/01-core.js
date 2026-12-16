@@ -14,7 +14,7 @@ const sum=(a,f)=>a.reduce((s,x)=>s+(+x[f]||0),0),dm=k=>S.meals.filter(m=>m.d===k
 const tab=()=>{const h=location.hash.slice(1);return['today','meals','workouts','body','schedule'].includes(h)?h:'today'};
 const guess=()=>{const h=+new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',hourCycle:'h23'}).format(new Date());return h<10?'아침':h<15?'점심':h<20?'저녁':'간식'};
 function head(t,nav=true){const d=new Date(day+'T12:00:00'),b=baseDay(),lab=day===b?'오늘, ':day===addDays(b,-1)?'어제, ':'';
-return`<header class="top"><h1><span>${t}</span>${t==='오늘'&&!viewAs?'<span><button class="gear" data-a="goal">목표</button> <button class="gear" data-a="acct">설정</button></span>':''}</h1>${nav?`<div class="dn"><button data-a="prev" aria-label="전날">‹</button><span>${lab}${md(day)} (${'일월화수목금토'[d.getDay()]})</span><button data-a="next" aria-label="다음날" ${day>=b?'disabled':''}>›</button></div>`:''}</header>`}
+return`<header class="top"><h1><span>${t}</span>${t==='오늘'&&!viewAs?'<span>'+nbBtn('gear')+' <button class="gear" data-a="goal">목표</button> <button class="gear" data-a="acct">설정</button></span>':''}</h1>${nav?`<div class="dn"><button data-a="prev" aria-label="전날">‹</button><span>${lab}${md(day)} (${'일월화수목금토'[d.getDay()]})</span><button data-a="next" aria-label="다음날" ${day>=b?'disabled':''}>›</button></div>`:''}</header>`}
 const bar=(l,v,g,c)=>`<div class="mb"><div class="ml"><span>${l}</span><b>${Math.round(v)}<i> / ${g}g</i></b></div><div class="bt"><div class="bf ${c}" style="width:${Math.min(v/g*100,100)}%"></div></div></div>`;
 const lastW=()=>[...S.body].filter(b=>b.w&&b.d<=day).sort((a,b)=>a.d<b.d?1:-1)[0];
 /* 오늘 탭 사진 줄: 식사 목록과 같은 순서(아침 -> 점심 -> 저녁 -> 간식, 같은 끼니는 올린 순서), 사진마다 끼니 이름표 */

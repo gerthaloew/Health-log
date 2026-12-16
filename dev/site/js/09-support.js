@@ -22,7 +22,7 @@ SAVEA.add('inqsave');
 function acctFoot(){const sp=$('#sp');if(sp)sp.insertAdjacentHTML('beforeend',footHTML())};
 /* 관리자·트레이너 문의함 */
 let INQN=0;
-function renderDash(){_renderDashBase();const s=document.querySelector('.dtop span');if(s&&me.p.role==='admin'){const o=s.querySelector('[data-a=bkup]');if(o)o.remove();s.insertAdjacentHTML('afterbegin',bkBtn());const oe=s.querySelector('[data-a=errbox]');if(oe)oe.remove();s.insertAdjacentHTML('afterbegin',errBtn());errLoad()}if(s&&!s.querySelector('[data-a=inqbox]'))s.insertAdjacentHTML('afterbegin',`<button class="cp" data-a="inqbox">문의함${INQN?' ('+INQN+')':''}</button>`);inqCount()};
+function renderDash(){_renderDashBase();const s=document.querySelector('.dtop span');if(s&&me.p.role==='admin'){const o=s.querySelector('[data-a=bkup]');if(o)o.remove();s.insertAdjacentHTML('afterbegin',bkBtn());const oe=s.querySelector('[data-a=errbox]');if(oe)oe.remove();s.insertAdjacentHTML('afterbegin',errBtn());errLoad()}if(s&&!s.querySelector('[data-a=inqbox]'))s.insertAdjacentHTML('afterbegin',`<button class="cp" data-a="inqbox">문의함${INQN?' ('+INQN+')':''}</button>`);if(s&&!s.querySelector('[data-a=nbox]'))s.insertAdjacentHTML('afterbegin',nbBtn('cp'));inqCount();nbCount()};
 async function inqCount(){try{const r=await sb.from('inquiries').select('id',{count:'exact',head:true}).eq('status','new');if(r.error||typeof r.count!=='number')return;if(r.count!==INQN){INQN=r.count;const b=document.querySelector('[data-a=inqbox]');if(b)b.textContent='문의함'+(INQN?' ('+INQN+')':'')}}catch(_){}}
 async function inqBox(){
 $('#sp').innerHTML='<h2>문의함</h2><p class="mut">불러오는 중...</p>';$('#sh').hidden=false;

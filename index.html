@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta name="build" content="bed8708091"><meta charset="utf-8">
+<html lang="ko"><head><meta name="build" content="465c87efaf"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>오늘 기록</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -353,6 +353,12 @@ body:has(#auth) .sh{z-index:60}
 .erw{border-top:1px solid var(--line);padding:10px 0}.erw:first-of-type{border-top:0}
 .erw b{display:block;font-size:14px;overflow-wrap:anywhere}.erw b i{font-style:normal;color:var(--fat);font-size:12px}
 .erw span{font-size:12.5px;color:var(--mut)}.erw em{font-style:normal;background:var(--pt);color:var(--pine);border-radius:99px;padding:0 8px;margin-left:4px}
+
+/* 앱 안 알림함 (v1.8.0) */
+.nbon{background:var(--pine)!important;color:#fff!important}
+.nbi{display:flex;gap:10px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:11px 0;color:inherit;font:inherit;cursor:pointer}.nbi:first-of-type{border-top:0}
+.nbi i{flex:none;width:9px;height:9px;border-radius:9px;background:var(--pine);margin-top:7px}.nbi.rd i{background:transparent}
+.nbi>span{display:flex;flex-direction:column;min-width:0}.nbi b{font-size:15px}.nbi.rd b{font-weight:400;color:var(--mut)}.nbi>span>span{font-size:14px;overflow-wrap:anywhere}.nbi small{color:var(--mut);font-size:12px}
 </style>
 </head><body>
 <div id="auth" class="au"><div class="ap"><h1>건강 기록</h1><p class="mut">불러오는 중...</p></div></div>
@@ -369,7 +375,7 @@ body:has(#auth) .sh{z-index:60}
 <script type="text/app">
 /* 운영자 설정 — 아래 한 줄만 바꾸면 하단 안내, 개인정보처리방침, 이용약관의 문의 주소가 모두 바뀌어요 */
 const SUPPORT_EMAIL='gerthaloew@gmail.com';
-const APP_VER='1.7.2'; // 버전 규칙: 큰 기능이 늘면 가운데 숫자(1.2.0), 고치기만 하면 끝 숫자(1.1.1). 바꿀 때 CHANGELOG.md도 같이 적어요
+const APP_VER='1.8.0'; // 버전 규칙: 큰 기능이 늘면 가운데 숫자(1.2.0), 고치기만 하면 끝 숫자(1.1.1). 바꿀 때 CHANGELOG.md도 같이 적어요
 /* 알림(웹 푸시) 공개 키 — 공개돼도 되는 값이에요 */
 const PUSH_PUBLIC_KEY='BCt_7likF-ePk24B-e8nXKeFZQk5sZP21psMMjqeCCP4ZgPV0yz_prTkEM7gm0XyQPPmbooJlhzQwPVg3puxgWY';
 </script>
@@ -390,7 +396,7 @@ const sum=(a,f)=>a.reduce((s,x)=>s+(+x[f]||0),0),dm=k=>S.meals.filter(m=>m.d===k
 const tab=()=>{const h=location.hash.slice(1);return['today','meals','workouts','body','schedule'].includes(h)?h:'today'};
 const guess=()=>{const h=+new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',hourCycle:'h23'}).format(new Date());return h<10?'아침':h<15?'점심':h<20?'저녁':'간식'};
 function head(t,nav=true){const d=new Date(day+'T12:00:00'),b=baseDay(),lab=day===b?'오늘, ':day===addDays(b,-1)?'어제, ':'';
-return`<header class="top"><h1><span>${t}</span>${t==='오늘'&&!viewAs?'<span><button class="gear" data-a="goal">목표</button> <button class="gear" data-a="acct">설정</button></span>':''}</h1>${nav?`<div class="dn"><button data-a="prev" aria-label="전날">‹</button><span>${lab}${md(day)} (${'일월화수목금토'[d.getDay()]})</span><button data-a="next" aria-label="다음날" ${day>=b?'disabled':''}>›</button></div>`:''}</header>`}
+return`<header class="top"><h1><span>${t}</span>${t==='오늘'&&!viewAs?'<span>'+nbBtn('gear')+' <button class="gear" data-a="goal">목표</button> <button class="gear" data-a="acct">설정</button></span>':''}</h1>${nav?`<div class="dn"><button data-a="prev" aria-label="전날">‹</button><span>${lab}${md(day)} (${'일월화수목금토'[d.getDay()]})</span><button data-a="next" aria-label="다음날" ${day>=b?'disabled':''}>›</button></div>`:''}</header>`}
 const bar=(l,v,g,c)=>`<div class="mb"><div class="ml"><span>${l}</span><b>${Math.round(v)}<i> / ${g}g</i></b></div><div class="bt"><div class="bf ${c}" style="width:${Math.min(v/g*100,100)}%"></div></div></div>`;
 const lastW=()=>[...S.body].filter(b=>b.w&&b.d<=day).sort((a,b)=>a.d<b.d?1:-1)[0];
 /* 오늘 탭 사진 줄: 식사 목록과 같은 순서(아침 -> 점심 -> 저녁 -> 간식, 같은 끼니는 올린 순서), 사진마다 끼니 이름표 */
@@ -581,7 +587,7 @@ S.uf=[];if(!viewAs){try{const r=await sb.from('user_foods').select('name,kcal,ca
 const ps=S.meals.filter(x=>x.path).map(x=>x.path);
 if(ps.length)await signPhotos(ps)
 /* 전체 불러오기: 기본 데이터 + 날씨 + 수업 + 트레이너 메모 + 수면 */
-await loadWx();await loadLessons();await loadRoutine();await loadNotes();await loadSleep();render()}
+await loadWx();await loadLessons();await loadRoutine();await loadNotes();await loadSleep();render();nbCount()}
 
 async function start(u){me={id:u.id};const r=await sb.from('profiles').select('*').eq('id',u.id).maybeSingle();me.p=r.data||{};if(['trainer','admin'].includes(me.p.role))return void await adminUI();document.body.classList.add('in');if(me.p.is_demo){try{await sb.rpc('reset_demo')}catch(_){}document.body.classList.add('ro');showDemoBar()}await loadAll();const a=$('#auth');if(a)a.remove();await checkLink()}
 sb.auth.onAuthStateChange((ev,s)=>{if(ev==='PASSWORD_RECOVERY'){recov=true;setTimeout(resetUI,0);return}setTimeout(()=>{if(recov)return;if(s&&s.user){if(!me||me.id!==s.user.id)start(s.user)}else{me=null;S.meals=[];S.workouts=[];S.body=[];S.cycle=[];S.dday=[];authUI()}},0)});
@@ -1754,7 +1760,7 @@ SAVEA.add('inqsave');
 function acctFoot(){const sp=$('#sp');if(sp)sp.insertAdjacentHTML('beforeend',footHTML())};
 /* 관리자·트레이너 문의함 */
 let INQN=0;
-function renderDash(){_renderDashBase();const s=document.querySelector('.dtop span');if(s&&me.p.role==='admin'){const o=s.querySelector('[data-a=bkup]');if(o)o.remove();s.insertAdjacentHTML('afterbegin',bkBtn());const oe=s.querySelector('[data-a=errbox]');if(oe)oe.remove();s.insertAdjacentHTML('afterbegin',errBtn());errLoad()}if(s&&!s.querySelector('[data-a=inqbox]'))s.insertAdjacentHTML('afterbegin',`<button class="cp" data-a="inqbox">문의함${INQN?' ('+INQN+')':''}</button>`);inqCount()};
+function renderDash(){_renderDashBase();const s=document.querySelector('.dtop span');if(s&&me.p.role==='admin'){const o=s.querySelector('[data-a=bkup]');if(o)o.remove();s.insertAdjacentHTML('afterbegin',bkBtn());const oe=s.querySelector('[data-a=errbox]');if(oe)oe.remove();s.insertAdjacentHTML('afterbegin',errBtn());errLoad()}if(s&&!s.querySelector('[data-a=inqbox]'))s.insertAdjacentHTML('afterbegin',`<button class="cp" data-a="inqbox">문의함${INQN?' ('+INQN+')':''}</button>`);if(s&&!s.querySelector('[data-a=nbox]'))s.insertAdjacentHTML('afterbegin',nbBtn('cp'));inqCount();nbCount()};
 async function inqCount(){try{const r=await sb.from('inquiries').select('id',{count:'exact',head:true}).eq('status','new');if(r.error||typeof r.count!=='number')return;if(r.count!==INQN){INQN=r.count;const b=document.querySelector('[data-a=inqbox]');if(b)b.textContent='문의함'+(INQN?' ('+INQN+')':'')}}catch(_){}}
 async function inqBox(){
 $('#sp').innerHTML='<h2>문의함</h2><p class="mut">불러오는 중...</p>';$('#sh').hidden=false;
@@ -1835,9 +1841,6 @@ else if(a==='pushtest'){
  const r=await sb.functions.invoke('push-cron',{body:{test:true}});if(r.error)throw r.error;
  const d=r.data||{};toast(d.sent?'테스트 알림을 보냈어요. 잠시 후 도착해요':'보낼 곳이 없어요. 알림을 다시 켜 주세요')}
 }catch(err){toast('처리하지 못했어요: '+(err.message||''))}finally{busy=false}});
-/* 앱을 열거나 다시 보면 아이콘 숫자 지우기 (서비스 워커가 알림마다 올린 숫자) */
-async function badgeClear(){try{if(navigator.clearAppBadge)await navigator.clearAppBadge();if(window.caches)await (await caches.open('badge-v1')).delete('n')}catch(_){}}
-badgeClear();document.addEventListener('visibilitychange',()=>{if(!document.hidden)badgeClear()});
 </script>
 <script type="text/app">
 /* --- 화면 색상 테마 (이 기기에만 저장): 화이트핑크(기본) / 핑크 / 모노 --- */
@@ -2644,6 +2647,29 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});
 window.addEventListener('pagehide',flush);
 let t=0;const w=setInterval(()=>{if(ok()){clearInterval(w);log('open');log('tab:'+tab())}else if(++t>60)clearInterval(w)},1000)})();
+</script>
+<script type="text/app">
+/* ===== 앱 안 알림함 (v1.8.0): 서버가 보낸 알림을 읽을 때까지 남겨 두고, 안 읽은 수를 버튼과 앱 아이콘 숫자로 보여 줘요 ===== */
+let NBX=[],NBN=0;
+const nbOk=()=>!!(me&&me.id&&!viewAs&&!(me.p&&me.p.is_demo));
+function nbBtn(c){return nbOk()?`<button type="button" class="${c}${NBN?' nbon':''}" data-a="nbox">알림${NBN?' '+NBN:''}</button>`:''}
+function nbPaint(){document.querySelectorAll('[data-a=nbox]').forEach(b=>{b.textContent='알림'+(NBN?' '+NBN:'');b.classList.toggle('nbon',NBN>0)});
+try{if(NBN&&navigator.setAppBadge)navigator.setAppBadge(NBN);else if(!NBN&&navigator.clearAppBadge)navigator.clearAppBadge()}catch(_){}}
+async function nbCount(){if(!nbOk())return;try{const r=await sb.from('notifications').select('id',{count:'exact',head:true}).eq('user_id',me.id).is('read_at',null);if(!r.error&&typeof r.count==='number'){NBN=r.count;nbPaint()}}catch(_){}}
+function nbWhen(iso){const q=sp(iso);return(q.d===baseDay()?'오늘':md(q.d))+' '+pad(q.h)+':'+pad(q.m)}
+function nbDraw(){NBN=NBX.filter(x=>!x.read_at).length;nbPaint();
+$('#sp').innerHTML=`<h2>알림</h2>${NBX.map(x=>`<button type="button" class="nbi${x.read_at?' rd':''}" data-a="nbgo" data-i="${x.id}"><i></i><span><b>${esc(x.title)}</b>\
+<span>${esc(x.body)}</span><small>${nbWhen(x.created_at)}${x.read_at?' · 읽음':''}</small></span></button>`).join('')||'<p class="empty">받은 알림이 없어요.</p>'}\
+${NBN?'<button type="button" class="cp" data-a="nball" style="margin-top:10px">모두 읽음</button>':''}<button class="save" data-a="shut" style="background:none;color:var(--mut);margin-top:12px">닫기</button>`}
+async function nbSheet(){$('#sp').innerHTML='<h2>알림</h2><p class="mut">불러오는 중...</p>';$('#sh').hidden=false;
+try{const r=await sb.from('notifications').select('id,title,body,url,created_at,read_at').eq('user_id',me.id).order('created_at',{ascending:false}).limit(100);if(r.error)throw r.error;NBX=r.data||[];nbDraw()}
+catch(e){$('#sp').innerHTML='<h2>알림</h2><p class="mut">불러오지 못했어요: '+esc(e.message||'')+'</p><button class="save" data-a="shut">닫기</button>'}}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a=nbox],[data-a=nbgo],[data-a=nball]');if(!b||!nbOk())return;const a=b.dataset.a;
+try{if(a==='nbox')return void await nbSheet();const at=new Date().toISOString();
+if(a==='nball'){const r=await sb.from('notifications').update({read_at:at}).eq('user_id',me.id).is('read_at',null);if(r.error)throw r.error;NBX.forEach(x=>{if(!x.read_at)x.read_at=at});return nbDraw()}
+const x=NBX.find(y=>String(y.id)===b.dataset.i);if(!x)return;if(!x.read_at){const r=await sb.from('notifications').update({read_at:at}).eq('id',x.id);if(r.error)throw r.error;x.read_at=at;NBN=NBX.filter(y=>!y.read_at).length;nbPaint()}
+const h=(x.url||'').split('#')[1];closeS();if(h&&!isStaff()&&location.hash!=='#'+h)location.hash='#'+h}catch(err){toast('처리하지 못했어요: '+(err.message||''))}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)nbCount()});
 </script>
 <script type="text/app">
 /* 모든 파일이 불러와진 뒤 첫 화면을 그려요 */

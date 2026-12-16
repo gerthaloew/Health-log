@@ -42,7 +42,7 @@ S.uf=[];if(!viewAs){try{const r=await sb.from('user_foods').select('name,kcal,ca
 const ps=S.meals.filter(x=>x.path).map(x=>x.path);
 if(ps.length)await signPhotos(ps)
 /* 전체 불러오기: 기본 데이터 + 날씨 + 수업 + 트레이너 메모 + 수면 */
-await loadWx();await loadLessons();await loadRoutine();await loadNotes();await loadSleep();render()}
+await loadWx();await loadLessons();await loadRoutine();await loadNotes();await loadSleep();render();nbCount()}
 
 async function start(u){me={id:u.id};const r=await sb.from('profiles').select('*').eq('id',u.id).maybeSingle();me.p=r.data||{};if(['trainer','admin'].includes(me.p.role))return void await adminUI();document.body.classList.add('in');if(me.p.is_demo){try{await sb.rpc('reset_demo')}catch(_){}document.body.classList.add('ro');showDemoBar()}await loadAll();const a=$('#auth');if(a)a.remove();await checkLink()}
 sb.auth.onAuthStateChange((ev,s)=>{if(ev==='PASSWORD_RECOVERY'){recov=true;setTimeout(resetUI,0);return}setTimeout(()=>{if(recov)return;if(s&&s.user){if(!me||me.id!==s.user.id)start(s.user)}else{me=null;S.meals=[];S.workouts=[];S.body=[];S.cycle=[];S.dday=[];authUI()}},0)});

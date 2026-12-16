@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 
-// 알림 서버: 10분마다 실행되어 (1) 아침·점심·저녁 식사 기록 알림 (2) 수업 하루 전 알림 (3) 트레이너 메모 알림 (4) 새 문의 알림(트레이너/관리자) (5) 오류 알림(관리자: 매일 9시 전날 요약, 1시간에 5건 넘으면 바로)을 보내요.
+// 알림 서버: 10분마다 실행되어 (1) 아침·점심·저녁 식사 기록 알림 (2) 수업 하루 전 알림 (3) 트레이너 메모 알림 (4) 새 문의 알림(트레이너/관리자) (5) 오류 알림(관리자: 매일 9시 전날 요약, 1시간에 5건 넘으면 바로)을 보내요. 보낸 알림은 앱 안 알림함(notifications)에도 남겨요.
 // 앱의 설정 화면에서 "테스트 알림"을 누르면 로그인한 본인에게만 테스트 알림을 보내요.
 const VAPID_PUBLIC = "BCt_7likF-ePk24B-e8nXKeFZQk5sZP21psMMjqeCCP4ZgPV0yz_prTkEM7gm0XyQPPmbooJlhzQwPVg3puxgWY";
 const SUBJECT = "https://gerthaloew.github.io/Health-log/";
@@ -25,8 +25,14 @@ Deno.serve(async (req: Request) => {
   try { body = await req.json(); } catch (_) {}
 
   const subsOf = async (uid: string) => (await sb.from("push_subscriptions").select("id,endpoint,p256dh,auth").eq("user_id", uid)).data || [];
-  const send = async (uid: string, payload: any) => {
+  const send = async (uid: string, payload: any, inbox = true) => {
     let ok = 0;
+    // 앱 안 알림함에 남기고, 안 읽은 개수를 아이콘 숫자(badge)로 같이 보내요
+    if (inbox) {
+      await sb.from("notifications").insert({ user_id: uid, kind: payload.kind || "", title: payload.title || "", body: payload.body || "", url: payload.url || "./" });
+      const { count } = await sb.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", uid).is("read_at", null);
+      if (typeof count === "number") payload = { ...payload, badge: count };
+    }
     for (const s of await subsOf(uid)) {
       try {
         await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(payload), { TTL: 6 * 3600 });
@@ -44,7 +50,7 @@ Deno.serve(async (req: Request) => {
     const jwt = auth.replace(/^Bearer\s+/i, "");
     const { data: u } = await sb.auth.getUser(jwt);
     if (!u || !u.user) return J({ ok: false, error: "로그인이 필요해요" }, 401);
-    const n = await send(u.user.id, { title: "테스트 알림", body: "알림이 잘 도착했어요 \u{1F44D}", url: "./" });
+    const n = await send(u.user.id, { title: "테스트 알림", body: "알림이 잘 도착했어요 \u{1F44D}", url: "./" }, false);
     return J({ ok: true, sent: n, subs: (await subsOf(u.user.id)).length });
   }
 

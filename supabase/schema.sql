@@ -96,6 +96,24 @@ create table public.push_log (
   constraint push_log_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE
 );
 
+create table public.notifications (
+  id bigserial not null,
+  user_id uuid not null,
+  kind text default ''::text not null,
+  title text default ''::text not null,
+  body text default ''::text not null,
+  url text default './'::text not null,
+  created_at timestamp with time zone default now() not null,
+  read_at timestamp with time zone,
+  constraint notifications_pkey PRIMARY KEY (id),
+  constraint notifications_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE
+);
+create index notifications_user_created_idx on public.notifications using btree (user_id, created_at desc);
+alter table public.notifications enable row level security;
+create policy notif_own_select on public.notifications for select to authenticated using (user_id = (select auth.uid()));
+create policy notif_own_update on public.notifications for update to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+create policy notif_own_delete on public.notifications for delete to authenticated using (user_id = (select auth.uid()));
+
 create table public.health_tokens (
   user_id uuid not null,
   token text not null,
@@ -962,4 +980,5 @@ $cron$);
 select cron.schedule('purge-old-logs', '30 18 * * *', $cron$
   delete from public.app_errors where created_at < now() - interval '1 year';
   delete from public.app_events where created_at < now() - interval '1 year';
+  delete from public.notifications where (read_at is not null and read_at < now() - interval '30 days') or created_at < now() - interval '90 days';
 $cron$);
