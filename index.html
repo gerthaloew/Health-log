@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta name="build" content="2c4c0c967a"><meta charset="utf-8">
+<html lang="ko"><head><meta name="build" content="6d6278bc13"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>오늘 기록</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -344,6 +344,12 @@ body:has(#auth) .sh{z-index:60}
 @keyframes wsb{50%{opacity:.2}}
 .sr{transition:background .6s}.sr.hl{background:var(--pt);border-radius:10px}
 @media(prefers-reduced-motion:reduce){.wst.ing i{animation:none}.sr{transition:none}}
+.cbx{border:1px solid var(--line);border-radius:14px;margin-top:12px;overflow:hidden;text-align:left}
+.cbx .ck{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-top:1px solid var(--line);color:var(--ink);font-size:14px;margin:0}
+.cbx .ck:first-child{border-top:0}.cbx .ck.all{background:var(--pt);font-weight:700}
+.cbx .ck input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--pine)}
+.cbx .ck b{color:var(--pine)}.cbx .cm{margin-left:auto;flex:none;color:var(--mut);font-size:13px;text-decoration:underline;background:none;padding:0 0 0 6px}
+.cbx .cmore{padding:0 12px 10px 40px;font-size:12.5px;color:var(--mut);line-height:1.6}
 </style>
 </head><body>
 <div id="auth" class="au"><div class="ap"><h1>건강 기록</h1><p class="mut">불러오는 중...</p></div></div>
@@ -360,7 +366,7 @@ body:has(#auth) .sh{z-index:60}
 <script type="text/app">
 /* 운영자 설정 — 아래 한 줄만 바꾸면 하단 안내, 개인정보처리방침, 이용약관의 문의 주소가 모두 바뀌어요 */
 const SUPPORT_EMAIL='gerthaloew@gmail.com';
-const APP_VER='1.6.0'; // 버전 규칙: 큰 기능이 늘면 가운데 숫자(1.2.0), 고치기만 하면 끝 숫자(1.1.1). 바꿀 때 CHANGELOG.md도 같이 적어요
+const APP_VER='1.6.1'; // 버전 규칙: 큰 기능이 늘면 가운데 숫자(1.2.0), 고치기만 하면 끝 숫자(1.1.1). 바꿀 때 CHANGELOG.md도 같이 적어요
 /* 알림(웹 푸시) 공개 키 — 공개돼도 되는 값이에요 */
 const PUSH_PUBLIC_KEY='BCt_7likF-ePk24B-e8nXKeFZQk5sZP21psMMjqeCCP4ZgPV0yz_prTkEM7gm0XyQPPmbooJlhzQwPVg3puxgWY';
 </script>
@@ -554,8 +560,7 @@ a.innerHTML=`<div class="ap"><h1>건강 기록</h1><p class="mut">${msg||'로그
 <label>이메일<input id="a_e" type="email" autocomplete="email"></label>\
 <label>비밀번호 (6자 이상)<input id="a_p" type="password" autocomplete="current-password"></label><div id="a_x" hidden>\
 <label>이름<input id="a_n" autocomplete="name"></label>\
-<label>성별</label>${chips('ag',['여성','남성'],['여성'])}<label style="display:flex;gap:8px;align-items:flex-start;color:var(--ink);margin-top:8px">\
-<input id="a_c" type="checkbox" style="width:auto;margin-top:4px">가입과 트레이너 연결을 위해, 담당 트레이너와 관리자가 내 모든 개인정보(식사, 운동, 체중·인바디, 수면, 생리주기, 수업 일정 포함)를 보고 필요하면 대신 입력·수정할 수 있음에 동의합니다.</label>\
+<label>성별</label>${chips('ag',['여성','남성'],['여성'])}${consentHTML()}\
 </div><p id="a_err" style="color:var(--fat);font-size:13px;margin:0 0 10px;word-break:break-all"></p><button class="save" data-a="login">로그인</button>\
 <button class="save" data-a="signup" style="background:none;color:var(--pine);margin-top:0">가입하기</button>\
 <button class="cp" data-a="forgot" style="display:block;margin:14px auto 0">비밀번호를 잊으셨나요?</button>${footHTML()}</div>`;if(done)a.innerHTML=`<div class="ap">\
@@ -675,7 +680,7 @@ if(a==='logout'){closeS();return void await sb.auth.signOut()}
 if(a==='login'||a==='signup'){const email=$('#a_e').value.trim(),password=$('#a_p').value;if(!email||!password)return toast('이메일과 비밀번호를 입력해 주세요');
 if(a==='login'){if(window.__li)return;window.__li=1;try{const r=await sb.auth.signInWithPassword({email,password});if(r.error)throw r.error}finally{window.__li=0}return}
 if($('#a_x').hidden){$('#a_x').hidden=false;return toast('이름과 성별을 확인하고 가입하기를 한 번 더 눌러 주세요')}
-if(!$('#a_c').checked)return toast('동의에 체크해 주세요');const r=await sb.auth.signUp({email,password,options:{data:{staff_consent:true,staff_edit_ok:true,display_name:$('#a_n').value.trim()||'회원',gender:gv('ag')[0]==='남성'?'male':'female'}}});if(r.error)throw r.error;
+if(!consentOk())return toast('필수 항목에 모두 동의해 주세요');const r=await sb.auth.signUp({email,password,options:{data:{staff_consent:true,staff_edit_ok:true,consent_ver:POLICY_VER,consent_at:new Date().toISOString(),display_name:$('#a_n').value.trim()||'회원',gender:gv('ag')[0]==='남성'?'male':'female'}}});if(r.error)throw r.error;
 if(!r.data.session)authUI('가입 확인 메일을 보냈어요. 메일의 링크를 누른 뒤 로그인해 주세요.',true);return}
 if(a==='del'||a==='del2'){const tb=a==='del2'?'meals':d.k,tn={meals:'meal_logs',workouts:'workout_logs'}[tb],x=S[tb].find(y=>String(y.id)===d.i),r=await sb.from(tn).delete().eq('id',d.i);if(r.error)throw r.error;
 if(x&&x.path)await sb.storage.from('meal-photos').remove([x.path]);if(x&&x.media&&x.media.length)await sb.storage.from('workout-media').remove(x.media.map(m=>m.path));S[tb]=S[tb].filter(y=>String(y.id)!==d.i);if(a==='del2')closeS();render();return toast('삭제했어요')}
@@ -1254,14 +1259,42 @@ cx="${X(a[a.length-1]).toFixed(1)}" cy="${Y(a[a.length-1].w).toFixed(1)}"/>`}</s
 <div class="axis"><span>${md(a[0].d)}</span><span>${md(a[a.length-1].d)}</span></div>`}
 
 /* ===== 개인정보 처리방침, 회원 탈퇴 ===== */
-const OP_CONTACT=SUPPORT_EMAIL+' (앱 안의 문의·버그 신고로도 접수할 수 있어요)';
-const privBody=()=>`<div class="mut" style="font-size:12px;line-height:1.65;margin-top:6px"><b>1. 수집 항목</b>\
-<br>이메일, 이름, 성별, 그리고 직접 입력한 건강 기록(식사, 식사 사진, 운동, 체중, 체성분, 생리주기, 수업 일정). 건강 정보는 민감정보에 해당해요. 앱에서 오류가 나면 오류 내용, 앱 버전, 기기와 브라우저 종류가 함께 기록돼요(건강 기록 내용은 \
-포함되지 않아요). 또 앱을 열거나 화면을 옮기고 저장 버튼을 누른 횟수 같은 사용 기록(이벤트 이름, 앱 버전, 화면 이름)이 남아요(기록한 내용은 포함되지 않아요).\
-<br><b>2. 이용 목적</b><br>기록 서비스 제공, 담당 트레이너와 관리자의 회원 관리, 오류 확인과 앱 개선.<br><b>3. 제3자 열람과 대리 입력</b>\
-<br>동의한 경우에만 담당 트레이너와 관리자가 내 모든 기록(생리주기 포함)을 보고, 필요하면 회원을 대신해 입력·수정할 수 있어요. 동의는 가입할 때 받으며, 철회하려면 회원 탈퇴를 하거나 문의로 요청해 주세요.<br><b>4. 보관과 삭제</b>\
-<br>회원 탈퇴 시 모든 기록과 사진을 즉시 삭제해요.<br><b>5. 처리 위탁</b><br>데이터 저장은 Supabase, 앱 배포는 GitHub Pages를 사용하며 서버가 국외에 있을 수 있어요.<br><b>6. 이용자 권리</b>\
-<br>열람, 수정, 삭제, 동의 철회(회원 탈퇴)를 요구할 수 있어요.<br><b>7. 문의</b><br>${esc(OP_CONTACT)}</div>`;
+const OP_CONTACT=SUPPORT_EMAIL+' (앱 안의 문의·버그 신고로도 접수할 수 있습니다)';
+const POLICY_VER='2026-12-23'; /* 처리방침·약관 판. 바꾸면 가입 시 동의한 판으로 계정에 남아요 */
+const privBody=()=>`<div class="mut pol" style="font-size:12.5px;line-height:1.7;margin-top:6px"><p>시행일: 2026년 12월 23일</p>\
+<b>1. 처리 목적</b><br>운영자는 기록 서비스 제공, PT 수업과 회원 관리(담당 트레이너·관리자), 알림 발송, 오류 확인과 앱 개선을 위해 개인정보를 처리합니다.\
+<br><b>2. 처리 항목</b><br>· 필수: 이메일, 비밀번호(암호화하여 저장), 이름, 성별\
+<br>· 건강정보(민감정보): 식사와 식사 사진, 운동 기록과 운동 사진·영상, 체중·체성분, 수면, 생리주기, 수업 일정과 회원권\
+<br>· 자동 생성 정보: 오류 기록(오류 내용, 앱 버전, 기기·브라우저 종류), 사용 기록(화면 이름, 버튼 이름, 앱 버전). 기록 내용은 포함되지 않습니다.\
+<br>· 알림을 켠 경우: 알림을 받을 기기 주소\
+<br><b>3. 보유 기간과 파기</b><br>· 회원 탈퇴 시 모든 기록과 사진·영상을 즉시 삭제합니다.\
+<br>· 매일 생성되는 자동 백업 파일에는 탈퇴 후에도 최대 28일간 남아 있으며, 보관 기간이 지나면 자동으로 삭제됩니다. 백업은 관리자만 열람할 수 있으며 복구가 필요한 경우에만 사용합니다.\
+<br>· 오류 기록과 사용 기록은 1년이 지나면 자동으로 삭제합니다.<br>· 파기 시 DB의 기록과 저장소의 파일을 삭제하여 복구할 수 없도록 합니다.\
+<br><b>4. 제3자 제공 (담당 트레이너·관리자)</b><br>· 제공받는 자: 같은 센터의 트레이너와 관리자<br>· 목적: PT 수업 진행, 운동·식단 지도, 회원 관리\
+<br>· 항목: 2번의 건강정보 전체(생리주기 포함)와 이름·성별<br>· 범위: 열람 및 필요 시 대리 입력·수정<br>· 보유 기간: 회원 탈퇴 또는 동의 철회 시까지\
+<br>이용자는 동의를 거부할 권리가 있습니다. 다만 이 앱은 센터 PT 회원용 서비스이므로, 동의하지 않으면 가입할 수 없습니다. 동의 철회는 문의를 통해 요청하거나 회원 탈퇴로 할 수 있습니다.\
+<br><b>5. 처리 위탁</b><br>· Supabase Inc.(미국): 로그인, 기록·사진 저장, 자동 백업, 알림 발송. 데이터는 서울 리전(대한민국)에 저장됩니다.\
+<br>· GitHub Inc.(미국): 앱 화면 파일 배포. 개인정보는 저장하지 않습니다.<br>· Apple, Google: 알림을 켠 경우 알림 전달. 알림 문구만 전달됩니다.\
+<br><b>6. 이용자의 권리와 행사 방법</b><br>이용자는 언제든지 개인정보의 열람, 정정, 삭제, 처리 정지, 동의 철회를 요구할 수 있습니다. 앱의 설정 화면에서 직접 수정하거나 탈퇴할 수 있으며, \
+그 밖의 요청은 문의·버그 신고 또는 아래 이메일로 보내 주시기 바랍니다. 요청은 10일 이내에 처리합니다.\
+<br><b>7. 안전성 확보 조치</b><br>모든 통신은 암호화(HTTPS)합니다. 비밀번호는 암호화하여 저장하며 운영자도 확인할 수 없습니다. \
+행 단위 접근 제어를 적용하여 본인과 동의한 트레이너·관리자만 기록에 접근할 수 있습니다. 사진·영상·백업 파일은 비공개 저장소에 보관합니다.\
+<br><b>8. 자동 수집 장치의 설치·운영</b><br>로그인 유지와 화면 설정을 위해 브라우저 저장소를 사용합니다. 광고나 추적을 위한 쿠키는 사용하지 않습니다.\
+<br><b>9. 만 14세 미만 아동</b><br>만 14세 미만은 가입할 수 없습니다.\
+<br><b>10. 개인정보 보호책임자</b><br>운영자 · ${esc(OP_CONTACT)}\
+<br><b>11. 권익 침해 구제 방법</b><br>개인정보침해신고센터 국번 없이 118 (privacy.kisa.or.kr), 개인정보분쟁조정위원회 1833-6972 (www.kopico.go.kr), 대검찰청 국번 없이 1301, 경찰청 국번 없이 182\
+<br><b>12. 처리방침의 변경</b><br>이 처리방침이 변경되는 경우 시행 7일 전부터 앱 안에서 알려 드립니다.</div>`;
+/* 가입 동의: 전체 동의 + 필수 5개. 모두 체크해야 가입돼요 */
+const CONSENTS=[['age','만 14세 이상이에요',''],['tos','이용약관 동의','<p>서비스 이용 조건이에요. 아래 "이용약관"에서 전문을 볼 수 있어요.</p>'],
+['pi','개인정보 수집·이용 동의','항목: 이메일, 비밀번호, 이름, 성별, 오류·사용 기록<br>목적: 로그인, 기록 서비스, 오류 확인<br>기간: 탈퇴 때까지 (백업에는 최대 28일)<br>동의하지 않으면 가입할 수 없어요.'],
+['hl','건강정보(민감정보) 처리 동의','항목: 식사·사진, 운동·사진·영상, 체중·체성분, 수면, 생리주기, 수업 일정<br>목적: 기록하고 그래프·추천으로 보여 주기<br>기간: 탈퇴 때까지 (백업에는 최대 28일)<br>동의하지 않으면 가입할 수 없어요.'],
+['st','트레이너·관리자 열람·수정 동의','받는 사람: 같은 센터 트레이너와 관리자<br>목적: PT 수업, 운동·식단 지도, 회원 관리<br>항목: 위 건강정보 전체(생리주기 포함)<br>범위: 보기, 필요하면 대신 입력·수정<br>기간: 탈퇴 또는 철회 때까지<br>센터 PT 회원용 앱이라 동의하지 않으면 가입할 수 없어요.']];
+const consentHTML=()=>`<div class="cbx"><label class="ck all"><input type="checkbox" id="c_all">전체 동의</label>${CONSENTS.map(c=>`<label class="ck"><input type="checkbox" data-ck="${c[0]}">\
+<span><b>[필수]</b> ${c[1]}</span>${c[2]?`<button type="button" class="cm" data-cm="${c[0]}">보기</button>`:''}</label>${c[2]?`<div class="cmore" id="cm_${c[0]}" hidden>${c[2]}</div>`:''}`).join('')}</div>`;
+const consentOk=()=>{const a=[...document.querySelectorAll('#auth [data-ck]')];return a.length===CONSENTS.length&&a.every(x=>x.checked)};
+document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('#auth .cbx'))return;const a=[...document.querySelectorAll('#auth [data-ck]')];
+if(t.id==='c_all')a.forEach(x=>x.checked=t.checked);const all=$('#c_all');if(all)all.checked=a.every(x=>x.checked)});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#auth [data-cm]');if(!b)return;e.preventDefault();const m=$('#cm_'+b.dataset.cm);if(!m)return;m.hidden=!m.hidden;b.textContent=m.hidden?'보기':'접기'});
 const privHTML=()=>`<details style="margin:10px 0"><summary class="cp">개인정보 처리방침 보기</summary>${privBody()}</details>`;
 function acctPriv(){const p=(me&&me.p)||{},el=$('#sp').querySelector('[data-a="logout"]');if(el)el.insertAdjacentHTML('beforebegin',privHTML()+(p.role==='member'?'<button class="save" data-a="delask" style="margin-top:12px;background:none;color:var(--mut)">회원 탈퇴</button>':''))};
 function authUI(m,d){_authBase(m,d);const x=$('#a_x');if(x)x.insertAdjacentHTML('beforeend',privHTML())};
@@ -1698,15 +1731,17 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return
 <script type="text/app">
 /* ===== 하단 안내(이용약관·개인정보처리방침), 문의·버그 신고, 관리자 문의함 ===== */
 function footHTML(){return`<div class="foot"><div class="fl"><button type="button" data-a="ft_terms">이용약관</button><i>|</i><button type="button" data-a="ft_priv">개인정보처리방침</button><i>|</i><button type="button" data-a="ft_inq">문의·버그 신고</button></div><p>개인이 운영하는 서비스예요 · 문의 ${esc(SUPPORT_EMAIL)}</p></div>`}
-const TOS_HTML=()=>`<div class="mut tos" style="font-size:13px;line-height:1.65"><b>1. 목적</b>이 약관은 개인이 운영하는 건강 기록 서비스(이하 "서비스")의 이용 조건을 정해요.\
-<b>2. 서비스 내용</b>식사, 운동, 체중·체성분, 수면, 생리주기, 수업 일정을 기록하고, 담당 트레이너와 관리자가 회원 관리를 위해 이를 열람·입력·수정할 수 있어요. 서비스는 현재 무료로 제공돼요.\
-<b>3. 계정</b>가입할 때 입력한 정보는 정확해야 하고, 계정과 비밀번호는 본인이 관리해야 해요. 다른 사람에게 계정을 빌려주면 안 돼요.\
-<b>4. 이용자가 지켜야 할 점</b>다른 사람의 정보를 허락 없이 입력하거나, 서비스를 방해하는 행위(비정상적인 접속, 자동 입력 등)를 하면 이용이 제한될 수 있어요.\
-<b>5. 의료 정보가 아니에요</b>서비스의 기록, 계산된 열량, 그래프는 참고용이에요. 의학적 진단이나 치료를 대신하지 않아요. 건강에 이상이 있으면 의료진과 상담해 주세요.\
-<b>6. 서비스 변경과 중단</b>운영자는 서비스의 일부 또는 전부를 변경하거나 중단할 수 있어요. 중요한 변경은 앱 안에서 미리 알릴게요.\
-<b>7. 책임의 제한</b>개인이 운영하는 서비스라서, 천재지변이나 외부 서비스(Supabase, GitHub 등) 장애로 생긴 기록 손실이나 접속 장애에 대한 책임이 제한될 수 있어요. 중요한 기록은 따로 보관해 주세요.\
-<b>8. 탈퇴</b>설정 화면에서 언제든 회원 탈퇴를 할 수 있고, 탈퇴하면 모든 기록과 사진이 삭제돼요.<b>9. 문의</b>${esc(SUPPORT_EMAIL)} 또는 앱 안의 문의·버그 신고를 이용해 주세요.\
-<p style="margin-top:10px">시행일: 2026년 11월 16일</p></div>`;
+const TOS_HTML=()=>`<div class="mut tos" style="font-size:13px;line-height:1.65"><b>1. 목적</b>이 약관은 개인이 운영하는 건강 기록 서비스(이하 "서비스")의 이용 조건을 정합니다.\
+<b>2. 서비스 내용</b>서비스는 식사, 운동, 체중·체성분, 수면, 생리주기, 수업 일정을 기록하는 기능을 제공하며, 담당 트레이너와 관리자는 회원 관리를 위해 회원이 동의한 범위에서 이를 열람·입력·수정할 수 있습니다. 서비스는 현재 무료로 제공됩니다.\
+<b>3. 계정</b>가입 시 입력한 정보는 정확해야 하며, 계정과 비밀번호는 본인이 관리해야 합니다. 다른 사람에게 계정을 빌려주어서는 안 됩니다. 만 14세 미만은 가입할 수 없습니다.\
+<b>4. 이용자의 의무</b>다른 사람의 정보를 허락 없이 입력하거나, 서비스를 방해하는 행위(비정상적인 접속, 자동 입력 등)를 하는 경우 이용이 제한될 수 있습니다.\
+<b>5. 의료 정보가 아님</b>서비스의 기록, 계산된 열량, 그래프는 참고용이며 의학적 진단이나 치료를 대신하지 않습니다. 건강에 이상이 있는 경우 의료진과 상담하시기 바랍니다.\
+<b>6. 서비스와 약관의 변경</b>운영자는 서비스의 일부 또는 전부를 변경하거나 중단할 수 있으며, 중요한 변경은 앱 안에서 미리 알립니다. 약관이 변경되는 경우 시행 7일 전(이용자에게 불리한 변경은 30일 전)부터 앱 안에서 알립니다.\
+<b>7. 책임의 제한</b>서비스는 개인이 운영하므로, 천재지변이나 외부 서비스(Supabase, GitHub 등)의 장애로 생긴 기록 손실이나 접속 장애에 대한 책임이 제한될 수 있습니다. 중요한 기록은 따로 보관하시기 바랍니다.\
+<b>8. 탈퇴</b>이용자는 설정 화면에서 언제든지 회원 탈퇴를 할 수 있으며, 탈퇴하면 모든 기록과 사진이 삭제됩니다. 다만 자동 백업 파일에는 최대 28일간 남아 있다가 삭제됩니다.\
+<b>9. 분쟁 해결</b>서비스 이용과 관련한 분쟁은 대한민국 법을 따르며, 민사소송법에 따른 관할 법원에서 다룹니다.\
+<b>10. 문의</b>${esc(SUPPORT_EMAIL)} 또는 앱 안의 문의·버그 신고를 이용해 주시기 바랍니다.\
+<p style="margin-top:10px">시행일: 2026년 12월 23일</p></div>`;
 function pageSheet(title,body){$('#sp').innerHTML=`<h2>${title}</h2>${body}<button class="save" data-a="shut" style="background:none;color:var(--mut);margin-top:12px">닫기</button>`;$('#sh').hidden=false}
 function inqSheet(){
 if(!me||!me.id){return pageSheet('문의·버그 신고',`<p>로그인하면 앱 안에서 바로 보낼 수 있어요. 로그인 전이라면 아래 이메일로 보내 주세요.</p><p><b>${esc(SUPPORT_EMAIL)}</b></p>`)}

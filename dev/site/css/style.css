@@ -332,3 +332,9 @@ body:has(#auth) .sh{z-index:60}
 @keyframes wsb{50%{opacity:.2}}
 .sr{transition:background .6s}.sr.hl{background:var(--pt);border-radius:10px}
 @media(prefers-reduced-motion:reduce){.wst.ing i{animation:none}.sr{transition:none}}
+.cbx{border:1px solid var(--line);border-radius:14px;margin-top:12px;overflow:hidden;text-align:left}
+.cbx .ck{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-top:1px solid var(--line);color:var(--ink);font-size:14px;margin:0}
+.cbx .ck:first-child{border-top:0}.cbx .ck.all{background:var(--pt);font-weight:700}
+.cbx .ck input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--pine)}
+.cbx .ck b{color:var(--pine)}.cbx .cm{margin-left:auto;flex:none;color:var(--mut);font-size:13px;text-decoration:underline;background:none;padding:0 0 0 6px}
+.cbx .cmore{padding:0 12px 10px 40px;font-size:12.5px;color:var(--mut);line-height:1.6}

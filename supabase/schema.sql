@@ -955,3 +955,10 @@ select cron.schedule('daily-backup', '0 18 * * *', $cron$
     timeout_milliseconds := 120000
   );
 $cron$);
+
+-- ---------- 오래된 오류·사용 기록 지우기 (v1.6.1, 2026-12-16) ----------
+-- 개인정보처리방침 3번: 오류 기록과 사용 기록은 1년이 지나면 자동으로 지워요. 매일 03:30(서울).
+select cron.schedule('purge-old-logs', '30 18 * * *', $cron$
+  delete from public.app_errors where created_at < now() - interval '1 year';
+  delete from public.app_events where created_at < now() - interval '1 year';
+$cron$);
