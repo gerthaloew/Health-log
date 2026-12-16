@@ -6,6 +6,7 @@
 | --- | --- |
 | `schema.sql` | 표, 색인, 함수, 트리거, 접근 정책(RLS), 파일 저장소 정책, 정기 실행. 2026-12-12 실제 DB에서 읽어 온 스냅샷 |
 | `functions/push-cron/index.ts` | 알림 서버 함수 (10분마다 식사·수업·메모·문의 알림) |
+| `functions/backup-cron/index.ts` | 자동 백업 서버 함수 (매일 03:00, 비공개 저장소 backups에 7일치 + 주간 4주치) |
 | `functions/health-sync/index.ts` | 애플 건강 단축어에서 체중·수면·운동을 받아 저장하는 서버 함수 |
 
 ## 규칙
@@ -18,3 +19,4 @@
 ## 변경 기록
 
 - 2026-12-12: 처음 작성. 운동 이름 변경 백업 표(`bak_exercise_rename_20261202`) 삭제, `app_errors(user_id)` 색인 추가를 반영했어요.
+- 2026-12-16: 자동 백업 추가 (저장소 `backups`, 표 `backup_runs`, 정기 실행 `daily-backup`, 서버 함수 `backup-cron`).

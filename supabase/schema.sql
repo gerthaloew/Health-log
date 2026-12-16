@@ -921,3 +921,37 @@ select cron.schedule('push-cron', '*/10 * * * *', $cron$
     body := '{}'::jsonb
   );
 $cron$);
+
+-- ---------- 자동 백업 (v1.6.0, 2026-12-16) ----------
+-- 매일 03:00(서울) 서버 함수 backup-cron이 기록 표 전체를 JSON 하나로 만들어 비공개 저장소 backups에 넣어요.
+-- daily/날짜.json 7일치, weekly/날짜.json(월요일) 4주치를 남기고 지워요. 결과는 backup_runs에 남고 관리자만 봐요.
+-- 사진·영상 파일, 로그인 계정, health_tokens·push_subscriptions·push_log는 넣지 않아요.
+insert into storage.buckets (id, name, public, file_size_limit) values ('backups','backups',false,52428800)
+  on conflict (id) do nothing;
+create policy backups_admin_read on storage.objects for select to authenticated
+  using (bucket_id = 'backups' and exists (select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'admin'));
+
+create table public.backup_runs (
+  id bigint generated always as identity primary key,
+  ran_at timestamptz not null default now(),
+  ok boolean not null,
+  file text,
+  rows integer,
+  bytes integer,
+  error text
+);
+alter table public.backup_runs enable row level security;
+create policy backup_runs_admin_read on public.backup_runs for select to authenticated
+  using (exists (select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'admin'));
+revoke all on public.backup_runs from anon, authenticated;
+grant select on public.backup_runs to authenticated;
+create index backup_runs_ran_at_idx on public.backup_runs (ran_at desc);
+
+select cron.schedule('daily-backup', '0 18 * * *', $cron$
+  select net.http_post(
+    url := 'https://oxdnxbfwbicpueaunxgi.supabase.co/functions/v1/backup-cron',
+    headers := jsonb_build_object('Content-Type','application/json','x-cron-secret',(select decrypted_secret from vault.decrypted_secrets where name='cron_secret')),
+    body := '{}'::jsonb,
+    timeout_milliseconds := 120000
+  );
+$cron$);

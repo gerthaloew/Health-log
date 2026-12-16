@@ -31,10 +31,16 @@ if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.s
 else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('이미지를 저장했어요')}}
 catch(x){toast('저장하지 못했어요: '+(x.message||''))}finally{busy=false}});
 
-/* --- 관리자 전용: 전체 백업 내려받기 (무료 플랜은 자동 백업이 없어서 직접 받아 둬요) --- */
+/* --- 관리자 전용: 전체 백업 내려받기 (자동 백업과 별개로, 기기에 한 부 더 받아 둘 때) --- */
 const BK_TABLES=['profiles','goals','ddays','meal_logs','workout_logs','workout_sets','workout_cardio','body_logs','sleep_logs','cycle_logs','user_exercises','lessons','pt_packages','pt_payments','trainer_links','trainer_notes','trainer_holidays','notif_prefs','inquiries','user_routines','workout_media','user_foods'];
 function bkLast(){try{return localStorage.getItem('bk_last')||''}catch(e){return''}}
-function bkBtn(){const l=bkLast(),n=l?diff(l,baseDay()):null,old=n==null||n>=2;return`<button class="cp" data-a="bkup" style="${old?'background:var(--pt);color:var(--pine);font-weight:700':''}">${old?(n==null?'백업 받기':'백업 받기 ('+n+'일 지남)'):'백업 ('+md(l)+')'}</button>`}
+/* 자동 백업(매일 03:00, 서버가 비공개 저장소에 7일치 보관)의 최근 결과. undefined=아직 안 읽음, null=기록 없음 */
+let BKA;
+async function bkAuto(){if(BKA!==undefined)return;BKA=null;try{const r=await sb.from('backup_runs').select('ran_at,ok,rows').order('ran_at',{ascending:false}).limit(1);BKA=Array.isArray(r.data)&&r.data[0]||null}catch(e){}if(BKA)renderDash()}
+function bkBtn(){if(BKA===undefined)bkAuto();const l=bkLast(),n=l?diff(l,baseDay()):null;
+if(BKA){const ok=BKA.ok&&Date.now()-new Date(BKA.ran_at).getTime()<36*3600e3,d=new Date(new Date(BKA.ran_at).getTime()+9*3600e3).toISOString().slice(0,10);
+return`<button class="cp" data-a="bkup" title="${ok?'자동 백업 '+md(d)+' · 기록 '+BKA.rows+'건. 누르면 지금 상태를 파일로 받아요':'자동 백업이 하루 넘게 안 됐어요. 누르면 지금 상태를 파일로 받아요'}" style="${ok?'':'background:var(--pt);color:var(--pine);font-weight:700'}">${ok?'백업 · 자동 ✓ '+md(d):'자동 백업 안 됨 · 받기'}</button>`}
+const old=n==null||n>=2;return`<button class="cp" data-a="bkup" style="${old?'background:var(--pt);color:var(--pine);font-weight:700':''}">${old?(n==null?'백업 받기':'백업 받기 ('+n+'일 지남)'):'백업 ('+md(l)+')'}</button>`}
 async function bkFetch(t){for(const o of ['id','created_at','']){const r=await qAll(()=>{const q=sb.from(t).select('*');return o?q.order(o):q});if(!r.error)return r}return qAll(()=>sb.from(t).select('*'))}
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-a=bkup]'))return;if(!me||!me.p||me.p.role!=='admin')return;if(busy)return;busy=true;toast('백업을 만드는 중이에요. 잠시만요...');
 try{const out={app:'건강 기록',exportedAt:new Date().toISOString(),note:'식사 사진 파일은 포함되지 않고 photo_path 로만 남아요',tables:{},counts:{},errors:{}};
