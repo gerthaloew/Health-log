@@ -4,7 +4,7 @@ function normCat(a){return(a||[]).map(v=>v==='Personal Training'?'PT':v).filter(
 function normParts(a){return(a||[]).flatMap(v=>v==='어깨 가슴'?['어깨','가슴']:[v]).filter(v=>v!=='유산소'&&v!=='필라테스')}
 function wk(){const o=gv('wy').filter(v=>v!=='유산소');return o.length||!gv('wy').includes('유산소')?nv('k'):0}
 function kTot(){const e=$('#ktot');if(!e)return;const w0=$('#cdwrap'),c=(w0&&w0.hidden?[]:wd.cd).reduce((t,x)=>t+(+x.k||0),0),ys=gv('wy'),o=ys.filter(v=>v!=='유산소'),hc=ys.includes('유산소'),w=wk(),l=$('#kl');if(l)l.hidden=hc&&!o.length;
-const ps=[];if(o.length||!hc)ps.push((o.join('·')||'운동')+' '+w);if(hc)ps.push('유산소 '+c);e.innerHTML='총 소모 칼로리 <b>'+(w+c)+'</b> kcal <span class="mut">('+ps.join(' + ')+')</span>'}
+const ps=[];if(o.length||!hc)ps.push((o.join('·')||'운동')+' '+w);if(hc)ps.push('유산소 '+c);e.innerHTML='총 소모 칼로리 <b>'+(w+c)+'</b> kcal <span class="mut">('+ps.join(' + ')+')</span>';dTot()}
 function drawCd(){const w0=$('#cdwrap');if(w0&&!w0.hidden&&!wd.cd.length)wd.cd.push({n:'',i:'',t:'',k:''});const opt=(n,v)=>Array.from({length:n},(_,i)=>`<option value="${i}"${i===v?' selected':''}>${String(i).padStart(2,'0')}</option>`).join('');
 const dl='<datalist id="cdl">'+CARDIO.concat((S.myex||[]).filter(x=>x.part==='유산소').map(x=>x.name)).map(n=>`<option value="${esc(n)}">`).join('')+'</datalist>';
 $('#cd').innerHTML=dl+wd.cd.map((c,i)=>{const t=+c.t||0,h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return`<div class="cdr">\
@@ -26,8 +26,8 @@ $('#sp').innerHTML=
   `<label>컨디션</label>${chips('wc',['상','중','하'],x&&x.c?[x.c]:[])}`+
   `<label id="kl">칼로리 (kcal)<input id="f_k" inputmode="decimal" value="${x&&x.k?Math.max(0,x.k-(x.cardio||[]).reduce((t,c)=>t+(+c.k||0),0))||'':''}"></label><div class="calc" id="ktot" style="margin:0 0 12px"></div>`+
   `<label>운동 시각 <small class="mut">수업 시각이나 기록한 시각이 자동으로 들어가요. 정렬과 이미지에 써요</small><input id="f_tm" type="time" data-d="${x?x.d:day}" value="${x?wHM(x.st||x.ts):al.length?pad(al[0].h)+':'+pad(al[0].m):wHM(Date.now())}"></label>`+
-  `<div class="g3">`+
-  `<label>운동 시간 (분)<input id="f_du" inputmode="numeric" value="${x&&x.du?x.du:''}"></label>`+
+  `${duSel(x?wSec(x):0,ys)}<div class="calc" id="dtot" style="margin:0 0 12px" hidden></div>`+
+  `<div class="g2">`+
   `<label>평균 심박<input id="f_hr" inputmode="numeric" value="${x&&x.hr?x.hr:''}"></label>`+
   `<label>강도 (1~10)<input id="f_ef" inputmode="numeric" value="${x&&x.ef?x.ef:''}"></label></div>`+
   `<label>거리 (km, 달리기·걷기 등)<input id="f_di" inputmode="decimal" value="${x&&x.di?x.di:''}"></label>`+
@@ -35,17 +35,25 @@ $('#sp').innerHTML=
   `<label style="margin-top:14px">특이사항<textarea id="f_nt" rows="3" placeholder="메모할 내용이 있으면 적어요">`+
   `${x?esc(x.notes||''):''}</textarea></label>`+
   `</details>`+
-  `${x?`<button class="save" data-a="uwork" data-i="${x.id}">저장</button>`:'<button class="save" data-a="save" data-k="workout2">저장</button>'}`;if(!x)wRestore();if(!x)wPreApply();refreshEx();drawMain();drawSets();drawCd();kTot();drawQex();wSum();$('#sh').hidden=false}
+  `${x?`<button class="save" data-a="uwork" data-i="${x.id}">저장</button>`:'<button class="save" data-a="save" data-k="workout2">저장</button>'}`;if(!x)wRestore();if(!x)wPreApply();refreshEx();drawMain();drawSets();drawCd();kTot();dTot();drawQex();wSum();$('#sh').hidden=false}
 /* 쓰던 운동 기록 임시저장: 새 기록을 쓰다 창을 닫아도 이 기기에 남겨 두고, 다시 열면 불러와요. 저장하면 지워져요 */
-const wdKey=()=>'wdraft:'+OID()+':'+day,wdIds=['k','tm','du','hr','ef','di','nt'];
+const wdKey=()=>'wdraft:'+OID()+':'+day,wdIds=['k','tm','dh','dm','ds','hr','ef','di','nt'];
 function wDraftSave(){try{if($('#sh').hidden||!$('.save[data-k=workout2]'))return;const d={t:Date.now(),wd:{main:wd.main,ex:wd.ex,cd:wd.cd},g:{},f:{}};['wy','wg','wb','wc'].forEach(g=>d.g[g]=gv(g));wdIds.forEach(i=>{const e=$('#f_'+i);if(e)d.f[i]=e.value});
 if(!wd.ex.length&&!(d.f.nt||'').trim()&&!wd.cd.some(c=>c.n||c.t||c.k))return localStorage.removeItem(wdKey());localStorage.setItem(wdKey(),JSON.stringify(d))}catch(_){}}
 function wDraftClear(){try{localStorage.removeItem(wdKey())}catch(_){}}
 function wRestore(){try{const d=JSON.parse(localStorage.getItem(wdKey())||'null');if(!d||Date.now()-d.t>3*864e5)return;wd.main=d.wd.main||[];wd.ex=d.wd.ex||[];wd.cd=d.wd.cd||[];
 Object.keys(d.g).forEach(g=>document.querySelectorAll('[data-g="'+g+'"] .chip').forEach(b=>b.classList.toggle('on',d.g[g].includes(b.dataset.v))));
-Object.keys(d.f).forEach(i=>{const e=$('#f_'+i);if(e)e.value=d.f[i]});const ys=d.g.wy||[];$('#wpart').hidden=!ys.includes('웨이트');$('#cdwrap').hidden=!ys.includes('유산소');toast('쓰던 기록을 불러왔어요')}catch(_){}}
+Object.keys(d.f).forEach(i=>{const e=$('#f_'+i);if(e)e.value=d.f[i]});const ys=d.g.wy||[];$('#wpart').hidden=!ys.includes('웨이트');$('#cdwrap').hidden=!ys.includes('유산소');duLbl();toast('쓰던 기록을 불러왔어요')}catch(_){}}
 (()=>{let t;const q=()=>{clearTimeout(t);t=setTimeout(wDraftSave,500)};document.addEventListener('input',e=>{if(e.target.closest('#sp'))q()});document.addEventListener('click',e=>{if(e.target.closest('#sp'))q()})})();
-document.addEventListener('click',e=>{if(e.target.closest('[data-g="wy"] .chip')){const wp=$('#wpart');if(wp)wp.hidden=!gv('wy').includes('웨이트');const w=$('#cdwrap');if(w){w.hidden=!gv('wy').includes('유산소');if(!w.hidden)drawCd();kTot()}}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-g="wy"] .chip')){const wp=$('#wpart');if(wp)wp.hidden=!gv('wy').includes('웨이트');const w=$('#cdwrap');if(w){w.hidden=!gv('wy').includes('유산소');if(!w.hidden)drawCd();kTot()}duLbl();dTot()}});
+/* 운동 시간 입력(시간·분·초)과 총 운동 시간 */
+const duName=ys=>ys.includes('웨이트')||!ys.length?'웨이트 시간':'운동 시간';
+function duSel(s,ys){const o=(n,v)=>Array.from({length:n},(_,i)=>`<option value="${i}"${i===v?' selected':''}>${pad(i)}</option>`).join('');
+return`<div class="sl" style="margin-bottom:10px"><span id="dul" class="mut" style="font-size:13px">${duName(ys)}</span><div class="tsel"><select id="f_dh" aria-label="시간">${o(10,Math.floor(s/3600))}</select>시간<select id="f_dm" aria-label="분">${o(60,Math.floor(s%3600/60))}</select>분<select id="f_ds" aria-label="초">${o(60,s%60)}</select>초</div></div>`}
+function duLbl(){const l=$('#dul');if(l)l.textContent=duName(gv('wy'))}
+function dTot(){const e=$('#dtot');if(!e)return;const w=duSec(),w0=$('#cdwrap'),c=(w0&&w0.hidden?[]:wd.cd).reduce((t,x)=>t+(+x.t||0),0);e.hidden=!(w&&c);if(e.hidden)return;
+e.innerHTML='총 운동 시간 <b>'+mTxt(Math.round((w+c)/60))+'</b> <span class="mut">('+esc(duName(gv('wy')).replace(' 시간',''))+' '+hms(w)+' + 유산소 '+hms(c)+')</span>'}
+document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('.tsel'))setTimeout(dTot)});
 
 /* 수업 일정 */
 function sp(iso){const f=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(iso)).reduce((o,p)=>(o[p.type]=p.value,o),{});return{d:f.year+'-'+f.month+'-'+f.day,h:+f.hour,m:+f.minute}}
