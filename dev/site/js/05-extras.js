@@ -50,6 +50,9 @@ if(a==='brange'){bRange=d.v;render()}
 if(a==='delask')$('#sp').innerHTML=`<h2>회원 탈퇴</h2><p>탈퇴하면 식사, 운동, 체중, 생리주기 기록과 사진, 수업 일정이 모두 삭제되고 되돌릴 수 없어요. 트레이너 연결도 해제돼요.</p><label>확인을 위해 <b>탈퇴</b>를 입력해 주세요<input id="f_dq" autocomplete="off"></label><button class="save" data-a="dodel" style="background:var(--fat)">탈퇴하기</button><button class="save" data-a="shut" style="background:none;color:var(--mut);margin-top:0">취소</button>`;
 if(a==='dodel'){if(fv('dq')!=='탈퇴')return toast('"탈퇴"를 입력해 주세요');if(busy)return;busy=true;
 try{const L=await sb.storage.from('meal-photos').list(me.id,{limit:1000}),ps=(L.data||[]).map(f=>me.id+'/'+f.name);if(ps.length)await sb.storage.from('meal-photos').remove(ps);
+/* 운동 사진·영상도 같이 지워요 (경로는 workout_media 표에 있어요) */
+const M=await sb.from('workout_media').select('path').eq('user_id',me.id),wp=(M.data||[]).map(x=>x.path).filter(Boolean);
+for(let i=0;i<wp.length;i+=100)await sb.storage.from('workout-media').remove(wp.slice(i,i+100));
 const r=await sb.rpc('delete_my_account');if(r.error)throw r.error;closeS();toast('탈퇴가 완료됐어요');await sb.auth.signOut({scope:'local'})}catch(err){toast('탈퇴하지 못했어요: '+(err.message||''))}finally{busy=false}}});
 
 /* ===== 운동 입력 순서 보존: 세트/유산소 저장 시 입력 순서대로 시간 도장(created_at)을 찍어요 ===== */
