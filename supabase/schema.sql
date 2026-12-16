@@ -124,11 +124,13 @@ create table public.workout_logs (
   source text,
   ext_id text,
   start_at timestamp with time zone,
+  duration_sec integer,
   rev integer default 0 not null,
   updated_at timestamp with time zone,
   updated_by uuid,
   constraint workout_logs_pkey PRIMARY KEY (id),
   constraint workout_logs_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE,
+  constraint workout_logs_duration_sec_chk CHECK (((duration_sec IS NULL) OR ((duration_sec >= 0) AND (duration_sec <= 86400)))),
   constraint workout_logs_extra_chk CHECK ((((effort IS NULL) OR ((effort >= 1) AND (effort <= 10))) AND ((duration_min IS NULL) OR ((duration_min >= 0) AND (duration_min <= 1440))) AND ((avg_hr IS NULL) OR ((avg_hr >= 20) AND (avg_hr <= 260))) AND ((distance_km IS NULL) OR (distance_km >= (0)::numeric))))
 );
 

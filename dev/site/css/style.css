@@ -56,7 +56,7 @@ main{max-width:480px;margin:0 auto;padding:8px 16px 130px}
 label[hidden]{display:none}label{display:block;font-size:13px;color:var(--mut);margin-bottom:10px}
 input{width:100%;margin-top:4px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:16px}
 input:focus-visible,button:focus-visible{outline:2px solid var(--pine);outline-offset:2px}
-.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .save{width:100%;padding:14px;border-radius:14px;background:var(--pine);color:var(--onp);font-weight:700;margin-top:6px}
 .cp{color:var(--pine);font-weight:700;font-size:13px}
 .toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:99px;z-index:30;font-size:14px}
@@ -138,7 +138,7 @@ body:has(.au.top) .sh{z-index:60}
 /* 모바일: 날짜·시간 입력이 화면 밖으로 넘치지 않게 */
 input[type=date],input[type=time],input[type=month]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;min-height:44px;text-align:left}
 input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left;min-width:0}
-#sp label,#sp .g3>*{min-width:0;max-width:100%}
+#sp label,#sp .g3>*,#sp .g2>*{min-width:0;max-width:100%}
 #sp{overflow-x:hidden}
 #wsb .chips+.chips{margin-top:8px!important}
 
