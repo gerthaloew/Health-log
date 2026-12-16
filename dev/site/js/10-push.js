@@ -52,6 +52,3 @@ else if(a==='pushtest'){
  const r=await sb.functions.invoke('push-cron',{body:{test:true}});if(r.error)throw r.error;
  const d=r.data||{};toast(d.sent?'테스트 알림을 보냈어요. 잠시 후 도착해요':'보낼 곳이 없어요. 알림을 다시 켜 주세요')}
 }catch(err){toast('처리하지 못했어요: '+(err.message||''))}finally{busy=false}});
-/* 앱을 열거나 다시 보면 아이콘 숫자 지우기 (서비스 워커가 알림마다 올린 숫자) */
-async function badgeClear(){try{if(navigator.clearAppBadge)await navigator.clearAppBadge();if(window.caches)await (await caches.open('badge-v1')).delete('n')}catch(_){}}
-badgeClear();document.addEventListener('visibilitychange',()=>{if(!document.hidden)badgeClear()});
