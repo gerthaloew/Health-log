@@ -16,8 +16,8 @@ $('#cd').innerHTML=dl+wd.cd.map((c,i)=>{const t=+c.t||0,h=Math.floor(t/3600),m=M
 function wForm(x){x=x||null;wd=x?{id:x.id,d:x.d,main:x.n?x.n.split(', '):[],ex:wGroup(x),cd:(x.cardio||[]).map(c=>({n:c.n,i:c.i||'',t:c.t==null?'':c.t,k:c.k==null?'':c.k}))}:{main:[],ex:[],cd:[]};
 const cardio=x&&((x.y||[]).includes('유산소')||(x.cardio||[]).length),al=x?[]:autoLs(),ys=x?wt(x):[...new Set(al.map(l=>LK[l.kind]).filter(Boolean))];
 $('#sp').innerHTML=
-  `<h2>`+
-  `${x?'운동 수정':'운동 기록'}</h2>`+
+  `<h2 class="wsh" data-ws>`+
+  `<span>${x&&!(WS&&WS.applying&&WS.isNew)?'운동 수정':'운동 기록'}</span><span class="wst" id="wsst" hidden></span></h2>`+
   `<label>종류 <small class="mut">수업 일정이 있으면 자동으로 골라요</small></label>${chips('wy',['웨이트','요가','필라테스','유산소','기타'],ys,1)}${!x&&al.length?`<div class="hint">${al.map(l=>l.h+':'+pad(l.m)+' '+l.kind+' 수업').join(', ')}이 있어서 종류를 골랐어요</div>`:''}`+
   `<div id="wpart" ${ys.includes('웨이트')?'':'hidden'}>`+
   `<label>부위 <small class="mut">고르면 자주 하는 종목이 나와요</small></label>${chips('wb',['하체','어깨','가슴','등','팔','복근'],x?x.b||[]:[],1)}<div id="exq" class="chips" style="margin:2px 0 8px"></div><div id="sets"></div><button type="button" class="save xadd" data-a="xopen">+ 운동 추가</button></div>`+
@@ -35,10 +35,10 @@ $('#sp').innerHTML=
   `<label style="margin-top:14px">특이사항<textarea id="f_nt" rows="3" placeholder="메모할 내용이 있으면 적어요">`+
   `${x?esc(x.notes||''):''}</textarea></label>`+
   `</details>`+
-  `${x?`<button class="save" data-a="uwork" data-i="${x.id}">저장</button>`:'<button class="save" data-a="save" data-k="workout2">저장</button>'}`;if(!x)wRestore();if(!x)wPreApply();refreshEx();drawMain();drawSets();drawCd();kTot();drawQex();wSum();$('#sh').hidden=false}
+  `${x?`<button class="save" data-a="uwork" data-i="${x.id}" data-cl="1">완료</button>`:'<button class="save" data-a="save" data-k="workout2" data-cl="1">완료</button>'}`;if(!x)wRestore();if(!x)wPreApply();refreshEx();drawMain();drawSets();drawCd();kTot();drawQex();wSum();$('#sh').hidden=false;if(!(WS&&WS.applying))wsOpen(x)}
 /* 쓰던 운동 기록 임시저장: 새 기록을 쓰다 창을 닫아도 이 기기에 남겨 두고, 다시 열면 불러와요. 저장하면 지워져요 */
 const wdKey=()=>'wdraft:'+OID()+':'+day,wdIds=['k','tm','du','hr','ef','di','nt'];
-function wDraftSave(){try{if($('#sh').hidden||!$('.save[data-k=workout2]'))return;const d={t:Date.now(),wd:{main:wd.main,ex:wd.ex,cd:wd.cd},g:{},f:{}};['wy','wg','wb','wc'].forEach(g=>d.g[g]=gv(g));wdIds.forEach(i=>{const e=$('#f_'+i);if(e)d.f[i]=e.value});
+function wDraftSave(){try{if($('#sh').hidden||!$('.save[data-k=workout2]')||(WS&&WS.id))return;const d={t:Date.now(),wd:{main:wd.main,ex:wd.ex,cd:wd.cd},g:{},f:{}};['wy','wg','wb','wc'].forEach(g=>d.g[g]=gv(g));wdIds.forEach(i=>{const e=$('#f_'+i);if(e)d.f[i]=e.value});
 if(!wd.ex.length&&!(d.f.nt||'').trim()&&!wd.cd.some(c=>c.n||c.t||c.k))return localStorage.removeItem(wdKey());localStorage.setItem(wdKey(),JSON.stringify(d))}catch(_){}}
 function wDraftClear(){try{localStorage.removeItem(wdKey())}catch(_){}}
 function wRestore(){try{const d=JSON.parse(localStorage.getItem(wdKey())||'null');if(!d||Date.now()-d.t>3*864e5)return;wd.main=d.wd.main||[];wd.ex=d.wd.ex||[];wd.cd=d.wd.cd||[];

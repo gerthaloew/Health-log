@@ -15,7 +15,7 @@ const em=m=>/Invalid login/i.test(m)?'이메일 또는 비밀번호가 맞지 �
 해요':/not confirmed/i.test(m)?'이메일 확인이 필요해요. Supabase에서 Confirm email을 꺼 주세요 ('+m+')':/rate limit/i.test(m)?'요청이 너무 많아요. 잠시 후 다시 시도해 주세요 \
 ('+m+')':/signups.*disabled/i.test(m)?'Supabase에서 이메일 가입이 꺼져 있어요 ('+m+')':/Failed to fetch|NetworkError|Load failed/i.test(m)?'서버에 연결하지 못했어요. 올린 주소(github.io)로 열었는지 확인해 주세요 ('+m+')':m;
 const mapMeal=r=>({id:r.id,d:r.log_date,t:r.meal_type,n:r.name,k:+r.calories,c:+r.carb_g,p:+r.protein_g,f:+r.fat_g,path:r.photo_path,amt:r.amount||'',it:Array.isArray(r.items)?r.items:null,ts:Date.parse(r.created_at)});
-const mapWork=r=>({id:r.id,d:r.log_date,y:r.kinds,g:normCat(r.categories),b:normParts(r.parts),n:r.main_exercise||'',k:r.calories,c:r.condition||'',notes:r.notes||'',du:num(r.duration_min),hr:num(r.avg_hr),ef:num(r.effort),di:num(r.distance_km),src:r.source||'',ext:r.ext_id||'',st:r.start_at||'',ts:Date.parse(r.created_at)||0});
+const mapWork=r=>({id:r.id,d:r.log_date,y:r.kinds,g:normCat(r.categories),b:normParts(r.parts),n:r.main_exercise||'',k:r.calories,c:r.condition||'',notes:r.notes||'',du:num(r.duration_min),hr:num(r.avg_hr),ef:num(r.effort),di:num(r.distance_km),src:r.source||'',ext:r.ext_id||'',st:r.start_at||'',ts:Date.parse(r.created_at)||0,rev:r.rev||0});
 const mapBody=r=>({id:r.id,d:r.log_date,w:num(r.weight),m:num(r.muscle_mass),f:num(r.body_fat_mass)});
 const shrinkBlob=f=>new Promise((ok,no)=>{const r=new FileReader();r.onerror=no;r.onload=()=>{const i=new Image();i.onerror=no;i.onload=()=>{const s=Math.min(1,960/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):no(new Error('image')),'image/jpeg',.75)};i.src=r.result};r.readAsDataURL(f)});
 
@@ -71,13 +71,7 @@ else if(k==='lesson'){if(!fv('ld')||!fv('lt'))return toast('날짜와 시간을 
 trainer_id:viewAs?me.id:null,start_at:fv('ld')+'T'+fv('lt')+':00+09:00',kind,session_no:parseInt(fv('ln'))||null,memo:fv('lm')||null,
 status:'scheduled'},r=await sb.from('lessons').insert(o).select().single();if(r.error)throw r.error;S.lessons=(S.lessons||[]).concat([mapLesson(r.data)]);
 sday=fv('ld');cmS=sday.slice(0,7);to='schedule'}
-else if(k==='workout2'){const wo=gv('wy').includes('웨이트'),ex=wd.ex.map(e=>({n:e.n,cue:(e.cue||'').trim(),sets:e.sets.filter(s=>String(s.w).trim()||String(s.r).trim())})).filter(e=>wo&&e.sets.length),cd=(($('#cdwrap')&&$('#cdwrap').hidden)?[]:wd.cd).map(c=>({...c,n:String(c.n||'').trim()||((+c.t||+c.k||String(c.i||'').trim())?'유산소':'')})).filter(c=>c.n);
-if(!ex.length&&!cd.length&&!gv('wy').length)return toast('운동 종류나 종목을 선택해 주세요');
-const id=crypto.randomUUID(),kc=wk()+cd.reduce((t,c)=>t+(+c.k||0),0),r=await sb.from('workout_logs').insert({id,user_id:OID(),log_date:day,kinds:gv('wy'),categories:gv('wg'),parts:wo?gv('wb'):[],main_exercise:wo?wd.main.join(', '):'',calories:kc,condition:gv('wc')[0]||null,notes:$('#f_nt').value.trim()||null,...wExtra()}).select().single();if(r.error)throw r.error;
-const nw=mapWork(r.data);nw.sets=[];nw.cardio=[];const rows=setRows(id,ex);
-if(rows.length){const q=await sb.from('workout_sets').insert(rows);if(q.error)throw q.error;nw.sets=rows.map(x=>({n:x.exercise,no:x.set_no,w:x.weight_kg,r:x.reps,dn:x.drop_no||0,c:x.note||''}))}
-if(cd.length){const q=await sb.from('workout_cardio').insert(cd.map(c=>({workout_id:id,user_id:OID(),name:c.n.trim(),intensity:c.i.trim()||null,duration_min:c.t?+(c.t/60).toFixed(2):null,duration_sec:c.t||null,calories:parseInt(c.k)||null})));if(q.error)throw q.error;nw.cardio=cd.map(c=>({n:c.n.trim(),i:c.i.trim(),t:c.t||null,k:parseInt(c.k)||null}))}
-S.workouts.push(nw);prCheck(nw);wDraftClear();to='workouts'}
+else if(k==='workout2')return void await wsDone();
 else if(k==='workout'){if(!fv('n')&&!gv('wb').length&&!gv('wy').length)return toast('운동 종류를 선택해 주세요');
 const r=await sb.from('workout_logs').insert({user_id:OID(),log_date:day,kinds:gv('wy'),categories:gv('wg'),parts:gv('wb'),main_exercise:fv('n'),calories:nv('k'),condition:gv('wc')[0]||null}).select().single();if(r.error)throw r.error;S.workouts.push(mapWork(r.data));to='workouts'}
 else if(k==='body'){if(!nv('w'))return toast('체중을 입력해 주세요');
