@@ -323,3 +323,12 @@ body:has(#auth) .sh{z-index:60}
 .pay .row{padding:0;border:0}
 .pay>small{font-size:12px}
 .cp.on{background:var(--pine);color:var(--onp);padding:4px 10px}
+/* 운동일지 자동 저장 상태 표시, 다른 기기에서 고친 세트 강조 (v1.5.0) */
+.wsh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wst{font-size:12px;font-weight:400;padding:4px 10px;border-radius:99px;background:var(--bg);color:var(--mut);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.wst[hidden]{display:none}
+.wst i{width:7px;height:7px;border-radius:50%;background:var(--prot);display:inline-block}
+.wst.ing i{background:var(--mut);animation:wsb 1s infinite}.wst.off i{background:var(--carb)}
+@keyframes wsb{50%{opacity:.2}}
+.sr{transition:background .6s}.sr.hl{background:var(--pt);border-radius:10px}
+@media(prefers-reduced-motion:reduce){.wst.ing i{animation:none}.sr{transition:none}}

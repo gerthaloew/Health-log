@@ -125,6 +125,9 @@ create table public.workout_logs (
   ext_id text,
   start_at timestamp with time zone,
   duration_sec integer,
+  rev integer default 0 not null,
+  updated_at timestamp with time zone,
+  updated_by uuid,
   constraint workout_logs_pkey PRIMARY KEY (id),
   constraint workout_logs_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE,
   constraint workout_logs_duration_sec_chk CHECK (((duration_sec IS NULL) OR ((duration_sec >= 0) AND (duration_sec <= 86400)))),
@@ -685,9 +688,57 @@ end $function$;
 -- service_role 전용: check_ot_limit, handle_new_user, push_secrets, reset_demo_impl
 -- (anon과 public에서는 모든 함수의 실행 권한을 뺐어요)
 
+-- 운동일지 자동 저장 (v1.5.0, 2026-12-16): 판 번호(rev) 올리기 트리거 함수와 한 번에 저장 함수
+create or replace function public.workout_logs_bump() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  new.rev := old.rev + 1;
+  new.updated_at := now();
+  new.updated_by := auth.uid();
+  return new;
+end $$;
+-- 일지 한 개(기록·세트·유산소)를 한 번에 저장해요. 다른 기기가 먼저 바꿨으면(rev 다름) 저장하지 않고 알려 줘요.
+-- 권한은 부르는 사람 기준(security invoker)이라 기존 RLS 규칙이 그대로 적용돼요.
+create or replace function public.save_workout(p_id uuid, p_user uuid, p_date date, p_rev integer,
+  p_log jsonb, p_sets jsonb, p_cardio jsonb) returns jsonb
+language plpgsql security invoker set search_path = public as $$
+declare cur public.workout_logs; r public.workout_logs; nrev integer;
+begin
+  select * into cur from public.workout_logs where id = p_id for update;
+  if not found then
+    if coalesce(p_rev, 0) <> 0 then return jsonb_build_object('ok', false, 'gone', true); end if;
+    insert into public.workout_logs(id, user_id, log_date) values (p_id, p_user, p_date) returning * into cur;
+  elsif cur.rev <> coalesce(p_rev, 0) then
+    return jsonb_build_object('ok', false, 'rev', cur.rev);
+  end if;
+  r := jsonb_populate_record(cur, coalesce(p_log, '{}'::jsonb));
+  update public.workout_logs set kinds = coalesce(r.kinds, '{}'), categories = coalesce(r.categories, '{}'),
+    parts = coalesce(r.parts, '{}'), main_exercise = r.main_exercise, calories = coalesce(r.calories, 0),
+    condition = r.condition, notes = r.notes, duration_min = r.duration_min, duration_sec = r.duration_sec,
+    avg_hr = r.avg_hr, effort = r.effort, distance_km = r.distance_km, start_at = r.start_at
+  where id = p_id returning rev into nrev;
+  delete from public.workout_sets where workout_id = p_id;
+  insert into public.workout_sets(workout_id, user_id, exercise, set_no, drop_no, weight_kg, reps, note, created_at)
+  select p_id, cur.user_id, e.j->>'exercise', coalesce((e.j->>'set_no')::int, 1), coalesce((e.j->>'drop_no')::int, 0),
+    (e.j->>'weight_kg')::numeric, (e.j->>'reps')::int, e.j->>'note', now() + e.o * interval '1 millisecond'
+  from jsonb_array_elements(coalesce(p_sets, '[]'::jsonb)) with ordinality as e(j, o);
+  delete from public.workout_cardio where workout_id = p_id;
+  insert into public.workout_cardio(workout_id, user_id, name, intensity, duration_min, duration_sec, calories, created_at)
+  select p_id, cur.user_id, e.j->>'name', e.j->>'intensity', (e.j->>'duration_min')::numeric, (e.j->>'duration_sec')::int,
+    (e.j->>'calories')::int, now() + e.o * interval '1 millisecond'
+  from jsonb_array_elements(coalesce(p_cardio, '[]'::jsonb)) with ordinality as e(j, o);
+  return jsonb_build_object('ok', true, 'rev', nrev);
+end $$;
+-- save_workout은 authenticated만 실행, workout_logs_bump는 트리거 전용
+
 -- ---------- 트리거 ----------
 CREATE TRIGGER lessons_ot_limit BEFORE INSERT OR UPDATE ON public.lessons FOR EACH ROW EXECUTE FUNCTION public.check_ot_limit();
+CREATE TRIGGER workout_logs_bump BEFORE UPDATE ON public.workout_logs FOR EACH ROW EXECUTE FUNCTION public.workout_logs_bump();
 CREATE TRIGGER on_auth_user_created AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
+
+-- ---------- 실시간 반영 (Realtime) ----------
+-- 다른 기기에서 운동 기록을 바꾸면 바로 알려 줘요. 받는 쪽에도 RLS가 그대로 적용돼요.
+alter publication supabase_realtime add table public.workout_logs;
 
 -- ---------- 접근 정책 (RLS) ----------
 

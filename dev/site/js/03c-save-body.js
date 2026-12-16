@@ -7,17 +7,8 @@ async function doSave(k){if(busy)return;busy=true;const b=document.querySelector
 async function upd(id){if(busy)return;busy=true;const b=document.querySelector('.save[data-a="upd"]');if(b){b.disabled=true;b.textContent='저장 중...'}try{await _upd(id)}finally{busy=false;if(b&&b.isConnected){b.disabled=false;b.textContent='저장'}}};
 
 function wGroup(x){const g=[],ix={};(x.sets||[]).forEach(s=>{if(ix[s.n]==null){ix[s.n]=g.length;g.push({n:s.n,sets:[]})}if(s.c)g[ix[s.n]].cue=s.c;const L=g[ix[s.n]].sets,v={w:s.w==null?'':s.w,r:s.r==null?'':s.r};if(s.dn>0&&L.length)(L[L.length-1].d=L[L.length-1].d||[]).push(v);else{if(s.dn<0)v.t=s.dn===-1?'w':'f';L.push(v)}});return g}
-async function uwork(id){const x=S.workouts.find(y=>String(y.id)===String(id));if(!x)return;
-const wo=gv('wy').includes('웨이트'),ex=wd.ex.map(e=>({n:e.n,cue:(e.cue||'').trim(),sets:e.sets.filter(s=>String(s.w).trim()||String(s.r).trim())})).filter(e=>wo&&e.sets.length),cd=(($('#cdwrap')&&$('#cdwrap').hidden)?[]:wd.cd).map(c=>({...c,n:String(c.n||'').trim()||((+c.t||+c.k||String(c.i||'').trim())?'유산소':'')})).filter(c=>c.n),kc=wk()+cd.reduce((t,c)=>t+(+c.k||0),0),
-o={kinds:gv('wy'),categories:gv('wg'),parts:wo?gv('wb'):[],main_exercise:wo?wd.main.join(', '):'',calories:kc,condition:gv('wc')[0]||null,notes:$('#f_nt').value.trim()||null,...wExtra()};
-let r=await sb.from('workout_logs').update(o).eq('id',x.id);if(r.error)throw r.error;
-r=await sb.from('workout_sets').delete().eq('workout_id',x.id);if(r.error)throw r.error;
-r=await sb.from('workout_cardio').delete().eq('workout_id',x.id);if(r.error)throw r.error;
-const rows=setRows(x.id,ex);
-if(rows.length){r=await sb.from('workout_sets').insert(rows);if(r.error)throw r.error}
-if(cd.length){r=await sb.from('workout_cardio').insert(cd.map(c=>({workout_id:x.id,user_id:OID(),name:c.n.trim(),intensity:String(c.i).trim()||null,duration_min:c.t?+(c.t/60).toFixed(2):null,duration_sec:c.t||null,calories:parseInt(c.k)||null})));if(r.error)throw r.error}
-Object.assign(x,{y:o.kinds,g:o.categories,b:o.parts,n:o.main_exercise,k:kc,c:o.condition||'',notes:o.notes||'',du:o.duration_min,ds:o.duration_sec,hr:o.avg_hr,ef:o.effort,di:o.distance_km,st:o.start_at||'',sets:rows.map(q=>({n:q.exercise,no:q.set_no,w:q.weight_kg,r:q.reps,dn:q.drop_no||0,c:q.note||''})),cardio:cd.map(c=>({n:c.n.trim(),i:String(c.i).trim(),t:c.t||null,k:parseInt(c.k)||null}))});
-closeS();render();toast('저장했어요')}
+/* 운동 수정의 '완료': 자동 저장(03f-wsync.js)이 남은 저장을 마치고 닫아요 */
+async function uwork(){await wsDone()}
 
 /* 체중·인바디 / 수면 기록: 카드에는 최근 2개만, '더보기'는 기간을 골라 보는 팝업 */
 const bodyRow=b=>`<div class="row tap" role="button" tabindex="0" data-a="bview" data-i="${b.id}"><span class="n">${md(b.d)}<small>${[b.m?'골격근 '+b.m+' kg':'',b.f?'체지방 '+b.f+' kg':''].filter(Boolean).join(', ')}</small></span><b>${b.w?b.w+' kg':'-'}</b></div>`;

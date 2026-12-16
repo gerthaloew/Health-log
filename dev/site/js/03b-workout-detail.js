@@ -55,8 +55,8 @@ function wSearchBox(){return`<section class="card" id="wsb"><input id="wq" type=
 function wUpdate(){wq=($('#wq')||{value:''}).value.trim();const p=wParse(),on=!!(p.q.length||p.P.length||p.C.length),m=$('#main'),r=$('#wres');if(m)m.classList.toggle('wsearching',on);if(r)r.innerHTML=wResHTML()}
 async function loadWx(){const uid=viewAs?viewAs.id:me.id,q=t=>fetchAll(t,uid);
 try{const[a,b,c,mx]=await Promise.all([q('workout_sets'),q('workout_cardio'),q('user_exercises'),q('workout_media')]);S.myex=(!c.error&&c.data)||[];const st={},cd={};
-(a.data||[]).forEach(r=>{(st[r.workout_id]=st[r.workout_id]||[]).push({n:r.exercise,no:r.set_no,w:r.weight_kg,r:r.reps,dn:r.drop_no||0,c:r.note||'',ts:Date.parse(r.created_at)||0})});
-(b.data||[]).forEach(r=>{(cd[r.workout_id]=cd[r.workout_id]||[]).push({n:r.name,i:r.intensity,t:r.duration_sec!=null?r.duration_sec:(r.duration_min!=null?Math.round(r.duration_min*60):null),k:r.calories,ts:Date.parse(r.created_at)||0})});
+(a.data||[]).forEach(r=>{(st[r.workout_id]=st[r.workout_id]||[]).push(mSet(r))});
+(b.data||[]).forEach(r=>{(cd[r.workout_id]=cd[r.workout_id]||[]).push(mCd(r))});
 const md2={};(mx.data||[]).forEach(r=>{(md2[r.workout_id]=md2[r.workout_id]||[]).push({id:r.id,ex:r.exercise||'',kind:r.kind,path:r.path,ts:Date.parse(r.created_at)||0})});
 S.workouts.forEach(x=>{x.media=(md2[x.id]||[]).sort((p,q)=>p.ts-q.ts);x.sets=(st[x.id]||[]).sort((p,q)=>(p.ts-q.ts)||p.no-q.no||(p.dn||0)-(q.dn||0));x.cardio=(cd[x.id]||[]).sort((p,q)=>p.ts-q.ts)})}catch(e){}}
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset||{};
