@@ -549,7 +549,7 @@ begin
 end $function$;
 
 -- 회원 탈퇴: 나머지 표는 auth.users 삭제 시 ON DELETE CASCADE로 같이 지워져요.
--- (주의: 저장소의 식사 사진·운동 사진 파일은 지워지지 않아요)
+-- (사진 파일은 앱이 이 함수를 부르기 전에 식사 사진·운동 사진·영상 폴더에서 먼저 지워요, v1.4.1)
 CREATE OR REPLACE FUNCTION public.delete_my_account() RETURNS void
  LANGUAGE plpgsql SECURITY DEFINER SET search_path TO ''
 AS $function$
