@@ -64,6 +64,7 @@ create table public.notif_prefs (
   meal_l boolean default true not null,
   meal_hour_b integer default 9 not null,
   meal_hour_l integer default 13 not null,
+  error boolean default true not null, -- 관리자 오류 알림 (v1.7.0)
   constraint notif_prefs_pkey PRIMARY KEY (user_id),
   constraint notif_prefs_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE,
   constraint notif_prefs_meal_hour_b_check CHECK (((meal_hour_b >= 0) AND (meal_hour_b <= 23))),

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta name="build" content="51f83b9ded"><meta charset="utf-8">
+<html lang="ko"><head><meta name="build" content="1c51f11429"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>오늘 기록</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -350,6 +350,9 @@ body:has(#auth) .sh{z-index:60}
 .cbx .ck input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--pine)}
 .cbx .ck b{color:var(--pine)}.cbx .cm{margin-left:auto;flex:none;color:var(--mut);font-size:13px;text-decoration:underline;background:none;padding:0 0 0 6px}
 .cbx .cmore{padding:0 12px 10px 40px;font-size:12.5px;color:var(--mut);line-height:1.6}
+.erw{border-top:1px solid var(--line);padding:10px 0}.erw:first-of-type{border-top:0}
+.erw b{display:block;font-size:14px;overflow-wrap:anywhere}.erw b i{font-style:normal;color:var(--fat);font-size:12px}
+.erw span{font-size:12.5px;color:var(--mut)}.erw em{font-style:normal;background:var(--pt);color:var(--pine);border-radius:99px;padding:0 8px;margin-left:4px}
 </style>
 </head><body>
 <div id="auth" class="au"><div class="ap"><h1>건강 기록</h1><p class="mut">불러오는 중...</p></div></div>
@@ -366,7 +369,7 @@ body:has(#auth) .sh{z-index:60}
 <script type="text/app">
 /* 운영자 설정 — 아래 한 줄만 바꾸면 하단 안내, 개인정보처리방침, 이용약관의 문의 주소가 모두 바뀌어요 */
 const SUPPORT_EMAIL='gerthaloew@gmail.com';
-const APP_VER='1.6.1'; // 버전 규칙: 큰 기능이 늘면 가운데 숫자(1.2.0), 고치기만 하면 끝 숫자(1.1.1). 바꿀 때 CHANGELOG.md도 같이 적어요
+const APP_VER='1.7.0'; // 버전 규칙: 큰 기능이 늘면 가운데 숫자(1.2.0), 고치기만 하면 끝 숫자(1.1.1). 바꿀 때 CHANGELOG.md도 같이 적어요
 /* 알림(웹 푸시) 공개 키 — 공개돼도 되는 값이에요 */
 const PUSH_PUBLIC_KEY='BCt_7likF-ePk24B-e8nXKeFZQk5sZP21psMMjqeCCP4ZgPV0yz_prTkEM7gm0XyQPPmbooJlhzQwPVg3puxgWY';
 </script>
@@ -1753,7 +1756,7 @@ SAVEA.add('inqsave');
 function acctFoot(){const sp=$('#sp');if(sp)sp.insertAdjacentHTML('beforeend',footHTML())};
 /* 관리자·트레이너 문의함 */
 let INQN=0;
-function renderDash(){_renderDashBase();const s=document.querySelector('.dtop span');if(s&&me.p.role==='admin'){const o=s.querySelector('[data-a=bkup]');if(o)o.remove();s.insertAdjacentHTML('afterbegin',bkBtn())}if(s&&!s.querySelector('[data-a=inqbox]'))s.insertAdjacentHTML('afterbegin',`<button class="cp" data-a="inqbox">문의함${INQN?' ('+INQN+')':''}</button>`);inqCount()};
+function renderDash(){_renderDashBase();const s=document.querySelector('.dtop span');if(s&&me.p.role==='admin'){const o=s.querySelector('[data-a=bkup]');if(o)o.remove();s.insertAdjacentHTML('afterbegin',bkBtn());const oe=s.querySelector('[data-a=errbox]');if(oe)oe.remove();s.insertAdjacentHTML('afterbegin',errBtn());errLoad()}if(s&&!s.querySelector('[data-a=inqbox]'))s.insertAdjacentHTML('afterbegin',`<button class="cp" data-a="inqbox">문의함${INQN?' ('+INQN+')':''}</button>`);inqCount()};
 async function inqCount(){try{const r=await sb.from('inquiries').select('id',{count:'exact',head:true}).eq('status','new');if(r.error||typeof r.count!=='number')return;if(r.count!==INQN){INQN=r.count;const b=document.querySelector('[data-a=inqbox]');if(b)b.textContent='문의함'+(INQN?' ('+INQN+')':'')}}catch(_){}}
 async function inqBox(){
 $('#sp').innerHTML='<h2>문의함</h2><p class="mut">불러오는 중...</p>';$('#sh').hidden=false;
@@ -1783,7 +1786,7 @@ else if(a==='inqdel'){if(!confirm('이 문의를 삭제할까요?'))return;const
 /* ===== 알림 (홈 화면에 추가한 앱에서 푸시 알림 받기) ===== */
 const PUSH_OK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=(s+p).replace(/-/g,'+').replace(/_/g,'/'),r=atob(b);return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
-let NP=null;const NPDEF={meal:true,meal_b:true,meal_l:true,lesson:true,note:true,inquiry:true,meal_hour:20,meal_hour_b:9,meal_hour_l:13};
+let NP=null;const NPDEF={meal:true,meal_b:true,meal_l:true,lesson:true,note:true,inquiry:true,error:true,meal_hour:20,meal_hour_b:9,meal_hour_l:13};
 async function pushReg(){const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;return reg}
 async function pushSub(){if(!PUSH_OK())return null;try{const reg=await navigator.serviceWorker.getRegistration();return reg?await reg.pushManager.getSubscription():null}catch(_){return null}}
 function acctPush(){
@@ -1792,7 +1795,7 @@ const staff=['trainer','admin'].includes(me.p.role);
 const mealCk=(k,t,hk,hs)=>`<div class="npk"><label style="flex:1;display:flex;align-items:center;gap:8px"><input type="checkbox" data-np="${k}"> ${t}</label><select data-np="${hk}" class="sel" style="width:auto">${hs.map(h=>`<option value="${h}">${h}시</option>`).join('')}</select></div>`;
 const ck=(k,t)=>`<label class="npk"><input type="checkbox" data-np="${k}"> ${t}</label>`;
 el.insertAdjacentHTML('afterend',`<div id="npbox" class="npbox"><div class="row"><span>알림</span><b id="npst">확인 중...</b></div>\
-<div id="npopt" hidden>${staff?ck('inquiry','새 문의 알림'):mealCk('meal_b','아침 식사 기록 알림','meal_hour_b',[7,8,9,10])+mealCk('meal_l','점심 식사 기록 \
+<div id="npopt" hidden>${staff?ck('inquiry','새 문의 알림')+(me.p.role==='admin'?ck('error','오류 알림 (아침 9시 요약, 몰릴 때 바로)'):''):mealCk('meal_b','아침 식사 기록 알림','meal_hour_b',[7,8,9,10])+mealCk('meal_l','점심 식사 기록 \
 알림','meal_hour_l',[11,12,13,14])+mealCk('meal','저녁 식사 기록 알림','meal_hour',[18,19,20,21,22])+ck('lesson','수업 하루 전 알림 (오후 6시)')+ck('note','트레이너 메모 \
 알림')}<button type="button" class="cp" data-a="pushtest" style="margin-top:8px">테스트 알림 보내기</button>\
 </div><button class="save" data-a="pushon" id="npbtn" style="margin-top:8px;background:var(--pt);color:var(--pine)" hidden>알림 켜기</button>\
@@ -2607,6 +2610,25 @@ msg=String(msg||'').slice(0,500);if(!msg||SKIP.test(msg)||n>=5||seen.has(kind+ms
 sb.from('app_errors').insert({version:APP_VER,kind,message:msg,stack:String(stack||'').slice(0,2000),page:(location.hash||'#')+' '+(tab?tab():''),device:navigator.userAgent.slice(0,200)}).then(()=>{},()=>{})}catch(_){}}
 window.addEventListener('error',e=>send('error',e.message,e.error&&e.error.stack));
 window.addEventListener('unhandledrejection',e=>{const r=e.reason;send('promise',r&&r.message?r.message:r,r&&r.stack)})})();
+
+/* ===== 관리자: 최근 오류 보기 (v1.7.0) =====
+   회원 관리 화면의 "오류 N" 버튼: 마지막으로 "모두 확인함"을 누른 뒤 생긴 오류 수. 누르면 최근 30일 오류를 같은 것끼리 묶어 보여요. */
+let ERRS=null;
+const errSeen=()=>{try{return localStorage.getItem('err_seen')||''}catch(e){return''}};
+async function errLoad(){if(ERRS)return;ERRS=[];try{const r=await sb.from('app_errors').select('created_at,version,kind,message,page,device')
+.gte('created_at',new Date(Date.now()-30*864e5).toISOString()).order('created_at',{ascending:false}).limit(500);if(Array.isArray(r.data))ERRS=r.data}catch(e){}errPaint()}
+const errNew=()=>{const s=errSeen();return(ERRS||[]).filter(e=>e.created_at>s).length};
+function errBtn(){const n=errNew();return`<button class="cp" data-a="errbox" style="${n?'background:var(--pine);color:var(--onp)':'opacity:.6'}">오류 ${n}</button>`}
+function errPaint(){const b=document.querySelector('[data-a=errbox]');if(b)b.outerHTML=errBtn()}
+const errDev=u=>{u=u||'';const os=/iPad/.test(u)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?'Android':/Mac/.test(u)?'Mac':/Windows/.test(u)?'Windows':'기기';
+return os+' · '+(/CriOS|Chrome/.test(u)?'Chrome':/Firefox|FxiOS/.test(u)?'Firefox':/Safari/.test(u)?'Safari':'브라우저')};
+const errWhen=t=>{const d=new Date(Date.parse(t)+9*36e5).toISOString();return md(d.slice(0,10))+' '+d.slice(11,16)};
+function errSheet(){const s=errSeen(),g={};(ERRS||[]).forEach(e=>{const k=(e.kind||'')+'|'+(e.message||'');const x=g[k]||(g[k]={e,n:0,nw:false});x.n++;if(e.created_at>s)x.nw=true});
+const rows=Object.values(g);pageSheet('최근 오류 (30일)',rows.length?rows.map(x=>`<div class="erw"><b>${x.nw?'<i>새</i> ':''}${esc(x.e.message||x.e.kind||'')}</b>\
+<span>${errWhen(x.e.created_at)} · v${esc(x.e.version||'')} · ${esc((x.e.page||'').trim()||'-')} · ${errDev(x.e.device)} <em>${x.n}번</em></span></div>`).join('')+
+`<button class="save" data-a="errseen" style="margin-top:12px">모두 확인함</button>`:'<p class="mut">최근 30일 동안 오류가 없어요.</p>')}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-a=errbox],[data-a=errseen]');if(!b||!me||!me.p||me.p.role!=='admin')return;
+if(b.dataset.a==='errbox')return errSheet();try{localStorage.setItem('err_seen',(ERRS&&ERRS[0]&&ERRS[0].created_at)||new Date().toISOString())}catch(x){}$('#sh').hidden=true;errPaint();toast('오류를 모두 확인했어요')});
 </script>
 <script type="text/app">
 /* ===== 사용 기록: 어떤 화면을 얼마나 쓰는지 세어서 앱을 고치는 데 써요 =====
