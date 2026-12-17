@@ -347,3 +347,6 @@ body:has(#auth) .sh{z-index:60}
 .nbi{display:flex;gap:10px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:11px 0;color:inherit;font:inherit;cursor:pointer}.nbi:first-of-type{border-top:0}
 .nbi i{flex:none;width:9px;height:9px;border-radius:9px;background:var(--pine);margin-top:7px}.nbi.rd i{background:transparent}
 .nbi>span{display:flex;flex-direction:column;min-width:0}.nbi b{font-size:15px}.nbi.rd b{font-weight:400;color:var(--mut)}.nbi>span>span{font-size:14px;overflow-wrap:anywhere}.nbi small{color:var(--mut);font-size:12px}
+/* 아이폰·아이패드 맨 위(시계·배터리 줄) 뒤에 앱 바탕색 띠: 스크롤한 내용이 그 밑으로 비쳐 흐릿하게 보이지 않게 (v1.8.1) */
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:19;pointer-events:none}
+body:has(.au)::before{z-index:41}
