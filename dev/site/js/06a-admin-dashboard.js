@@ -19,16 +19,16 @@ all=(pr.data||[]).sort((x,y)=>x.display_name<y.display_name?-1:1),ps=all.filter(
 const gq=await sb.from('goals').select('user_id,carb_g,protein_g,fat_g'),gm={};(Array.isArray(gq.data)?gq.data:[]).forEach(g=>gm[g.user_id]=Math.round(g.carb_g*4+g.protein_g*4+g.fat_g*9));
 const[m,w,b,l,cy]=await Promise.all([
 qAll(()=>sb.from('meal_logs').select('user_id,log_date,meal_type,calories').gte('log_date',from).order('log_date').order('id')),
-qAll(()=>sb.from('workout_logs').select('user_id,log_date').gte('log_date',from).order('log_date').order('id')),
+qAll(()=>sb.from('workout_logs').select('user_id,log_date,categories').gte('log_date',from).order('log_date').order('id')),
 qAll(()=>sb.from('body_logs').select('user_id,log_date').gte('log_date',from).order('log_date').order('id')),
 qAll(()=>sb.from('lessons').select('*').gte('start_at',today+'T00:00:00+09:00').lte('start_at',addDays(today,14)+'T23:59:59+09:00').order('start_at').order('id')),
 qAll(()=>sb.from('cycle_logs').select('user_id,start_date,end_date').order('start_date'))]);CYB=cycBadges(cy.data||[],ps,today);
 const mm={};ps.forEach(p=>{mm[p.id]={p,kc:0,goal:gm[p.id]||1735,ty:new Set(),wk:0,last:'',next:null}});
 (m.data||[]).forEach(r=>{const o=mm[r.user_id];if(!o)return;if(r.log_date===today){o.ty.add(r.meal_type);o.kc+=+r.calories||0}if(r.log_date>o.last)o.last=r.log_date});
-(w.data||[]).forEach(r=>{const o=mm[r.user_id];if(!o)return;if(r.log_date===today)o.wk++;if(r.log_date>o.last)o.last=r.log_date});
+(w.data||[]).forEach(r=>{const o=mm[r.user_id];if(!o)return;if(r.log_date===today){o.wk++;if(normCat(r.categories).includes('PT'))o.pt=true}if(r.log_date>o.last)o.last=r.log_date});
 (b.data||[]).forEach(r=>{const o=mm[r.user_id];if(!o)return;if(r.log_date>o.last)o.last=r.log_date});
 const lessons=[],now=Date.now();
-(l.data||[]).forEach(r=>{const o=mm[r.member_id];if(!o||r.status==='cancelled'||(r.kind!=='PT'&&r.kind!=='OT'))return;const q=sp(r.start_at),x={d:q.d,h:q.h,m:q.m,kind:r.kind,no:r.session_no,name:o.p.display_name,id:o.p.id,t:Date.parse(r.start_at)};if(q.d===today)lessons.push(x);if(!o.next&&x.t>=now-36e5)o.next=x});
+(l.data||[]).forEach(r=>{const o=mm[r.member_id];if(!o||r.status==='cancelled'||(r.kind!=='PT'&&r.kind!=='OT'))return;const q=sp(r.start_at),x={d:q.d,h:q.h,m:q.m,kind:r.kind,no:r.session_no,name:o.p.display_name,id:o.p.id,ed:!!o.p.staff_consent,pt:!!o.pt,t:Date.parse(r.start_at)};if(q.d===today)lessons.push(x);if(!o.next&&x.t>=now-36e5)o.next=x});
 const wkS={};[m,w,b].forEach(x=>(x.data||[]).forEach(r=>{if(mm[r.user_id])(wkS[r.log_date]=wkS[r.log_date]||new Set()).add(r.user_id)}));
 DASH={today,hr:seoulHour(),week:[-6,-5,-4,-3,-2,-1,0].map(i=>{const d=addDays(today,i);return{d,n:(wkS[d]||new Set()).size}}),lessons,rows:Object.values(mm).map(o=>{const days=o.last?diff(o.last,today):null;return{...o,days,noMeal:!o.ty.size,stale:days==null||days>=3}})}}
 function dRow(r){const p=r.p,over=r.kc>r.goal*1.2,att=r.stale||over||(r.noMeal&&DASH.hr>=12),
@@ -50,7 +50,8 @@ const st=`<div class="dst"><div class="card"><span class="k">담당 회원</span
 <span class="k">오늘 수업</span><div class="v">${D.lessons.length}<small> 건</small></div>\
 <div class="k">${nl?'다음 수업 '+pad(nl.h)+':'+pad(nl.m)+' '+esc(nl.name):D.lessons.length?'오늘 수업이 모두 끝났어요':'오늘은 수업이 없어요'}</div></div></div>`;
 const ch=`<div class="card"><h3>주간 회원 기록 트렌드<small>최근 7일 · 기록한 회원 수</small></h3><div class="dch">${(D.week||[]).map((w,i)=>`<div class="${i===6?'cur':''}"><b>${w.n}</b><i style="height:${Math.max(4,Math.round(w.n/mx*110))}px"></i>${DW[new Date(w.d+'T12:00:00').getDay()]}</div>`).join('')}</div></div>`;
-const ls=`<div class="card dsc"><h3>오늘의 수업 일정</h3>${D.lessons.length?D.lessons.map(l=>`<button type="button" class="dl" data-a="vm" data-i="${l.id}" data-n="${esc(l.name)}"><b>${pad(l.h)}:${pad(l.m)}</b> ${esc(l.name)}${cyb(l.id)} · ${l.kind}${l.no?' '+l.no+'회차':''}</button>`).join(''):'<p class="empty">오늘 수업이 없어요.</p>'}<button type="button" class="save" data-a="dview" data-v="cal" style="margin-top:10px">수업 캘린더 열기</button></div>`;
+const ls=`<div class="card dsc"><h3>오늘의 수업 일정</h3>${D.lessons.length?D.lessons.map(l=>`<div class="dlr"><button type="button" class="dl" data-a="vm" data-i="${l.id}" data-n="${esc(l.name)}"><b>${pad(l.h)}:${pad(l.m)}</b> ${esc(l.name)}${cyb(l.id)} · ${l.kind}${l.no?' '+l.no+'회차':''}</button>\
+${l.ed?`<button type="button" class="dlw${l.pt?' on':''}" data-a="vlog" data-i="${l.id}">${l.pt?'일지 보기':'일지 쓰기'}</button>`:'<span class="dlro">열람만</span>'}</div>`).join(''):'<p class="empty">오늘 수업이 없어요.</p>'}<button type="button" class="save" data-a="dview" data-v="cal" style="margin-top:10px">수업 캘린더 열기</button></div>`;
 const F=[['all','전체'],['meal','오늘 식사 없음'],['work','오늘 운동 없음'],['stale','3일 이상 기록 없음']],
 fn={all:()=>true,meal:r=>r.noMeal,work:r=>!r.wk,stale:r=>r.stale}[dFilter]||(()=>true),
 sc=r=>(r.stale?2:0)+(r.kc>r.goal*1.2?1:0)+(r.noMeal&&D.hr>=12?1:0),

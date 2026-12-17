@@ -44,6 +44,8 @@ if(ps.length)await signPhotos(ps)
 /* 전체 불러오기: 기본 데이터 + 날씨 + 수업 + 트레이너 메모 + 수면 */
 await loadWx();await loadLessons();await loadRoutine();await loadNotes();await loadSleep();render();nbCount()}
 
+/* 직원이 회원 기록 화면으로 들어가기 */
+async function openMember(id){viewAs=mkView(id);const au=$('#auth');if(au)au.remove();document.body.classList.add('in');setRo();showVB();dayBy={};day=baseDay();cm=lastDM=day.slice(0,7);if(location.hash!=='#today')location.hash='#today';await loadAll()}
 async function start(u){me={id:u.id};const r=await sb.from('profiles').select('*').eq('id',u.id).maybeSingle();me.p=r.data||{};if(['trainer','admin'].includes(me.p.role))return void await adminUI();document.body.classList.add('in');if(me.p.is_demo){try{await sb.rpc('reset_demo')}catch(_){}document.body.classList.add('ro');showDemoBar()}await loadAll();const a=$('#auth');if(a)a.remove();await checkLink()}
 sb.auth.onAuthStateChange((ev,s)=>{if(ev==='PASSWORD_RECOVERY'){recov=true;setTimeout(resetUI,0);return}setTimeout(()=>{if(recov)return;if(s&&s.user){if(!me||me.id!==s.user.id)start(s.user)}else{me=null;S.meals=[];S.workouts=[];S.body=[];S.cycle=[];S.dday=[];authUI()}},0)});
 
@@ -102,13 +104,15 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
 if(isRO()&&!(tab()==='schedule'&&me.p.role==='trainer'&&['pick','save','ledit','ulesson','dlesson'].includes(a)&&(!d.k||d.k==='lesson'))&&['fab','goal','edit','upd','qa','del','del2','ddel','pick','save','rmimg','wedit','bedit','cedit','uwork','ubody','dbody','ucyc','dcyc','ledit','ulesson','dlesson','rtedit','rtstart','rtsave','rtoff','wlog'].includes(a)){e.stopImmediatePropagation();if(a==='edit'){const x=S.meals.find(y=>String(y.id)===d.i);if(x)detail('meal',x.t);return}return toast(roMsg())}
 if(!['del','del2','qa','ddel','acct','logout','login','signup','clear','back','cday','cprev','cnext','cprev2','cnext2','vm',
 'vback','saveg','rmmain','rmex','mvex','rmset','addset','addcd','rmcd','wdet','wedit','uwork','bedit','ubody','dbody','cedit',
-'ucyc','dcyc','forgot','setpw','ledit','ulesson','dlesson','sday','cprevS','cnextS'].includes(a))return;
+'ucyc','dcyc','forgot','setpw','ledit','ulesson','dlesson','sday','cprevS','cnextS','vlog'].includes(a))return;
 e.stopImmediatePropagation();let own=false;if(['del','del2','qa','ddel','saveg','uwork','ubody','dbody','ucyc','dcyc','setpw',
 'ulesson','dlesson'].includes(a)){if(busy)return;busy=own=true}
 try{
 if(a==='acct')return acctSheet();
 if(a==='back')return authUI();
-if(a==='vm'){viewAs=mkView(d.i);const au=$('#auth');if(au)au.remove();document.body.classList.add('in');setRo();showVB();dayBy={};day=baseDay();cm=lastDM=day.slice(0,7);if(location.hash!=='#today')location.hash='#today';return void await loadAll()}
+if(a==='vm')return void await openMember(d.i);
+/* 대시보드 오늘 수업 → 그 회원 PT 일지 바로 쓰기(오늘 PT 일지가 있으면 그 일지 열기) */
+if(a==='vlog'){await openMember(d.i);if(isRO())return toast(roMsg());const x=dw(day).find(w=>(w.g||[]).includes('PT'));return void(x?wForm(x):rtStart(true))}
 if(a==='vback'){const v=$('#vb');if(v)v.remove();S.meals=[];S.workouts=[];S.body=[];S.cycle=[];S.dday=[];return void await adminUI()}
 if(a==='rmmain'){wd.main=wd.main.filter(n=>n!==d.n);return drawMain()}
 if(a==='rmex'){wd.ex.splice(+d.i,1);return drawSets()}

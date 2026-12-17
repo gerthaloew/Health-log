@@ -251,6 +251,9 @@ body:has(#auth) .sh{z-index:60}
 .dg2{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-top:12px}.dg2 .card{margin:0}.card h3 small{font-weight:500;color:var(--mut);font-size:12px}
 .dch{display:flex;align-items:flex-end;gap:10px;height:160px;padding-top:6px}.dch div{flex:1;text-align:center;font-size:11px;color:var(--mut);display:flex;flex-direction:column;justify-content:flex-end}.dch b{font-size:11px;color:var(--ink);margin-bottom:3px}.dch i{display:block;border-radius:8px 8px 0 0;background:var(--pine);margin-bottom:5px}.dch .cur i{background:var(--carb)}
 .dsc{background:var(--pt)}.dsc .dl{background:var(--sf)}
+.dlr{display:flex;align-items:center;gap:6px;background:var(--sf);border-radius:12px;margin-bottom:6px;padding-right:6px}.dlr .dl{flex:1;margin:0;background:none}
+.dlw{flex:none;border:1.5px solid var(--pine);border-radius:10px;padding:8px 12px;min-height:40px;background:var(--pine);color:var(--onp);font-weight:600;font-size:13px;white-space:nowrap}
+.dlw.on{background:none;color:var(--pine)}.dlro{flex:none;font-size:12px;color:var(--mut);padding:0 6px}
 .card .chips{margin:10px 0 8px}
 .dtb{display:block}.dth{display:none}
 .dr{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;width:100%;text-align:left;padding:12px 0;border-top:1px dashed var(--line);background:none;font-size:13px}
