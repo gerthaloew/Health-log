@@ -13,6 +13,11 @@ with sync_playwright() as p:
     pg.evaluate("adminUI()");pg.wait_for_timeout(700)
     rows=pg.evaluate("[...document.querySelectorAll('.dlr')].map(r=>r.innerText.replace(/\\n/g,' '))");print('수업 줄:',rows)
     bad=[]
+    # 아이패드 가로(1194px)에서 수업 줄이 한 줄, 세 자리 회차까지 여유
+    pg.set_viewport_size({'width':1194,'height':834});pg.evaluate("__rows.lessons[0].session_no=100;adminUI()");pg.wait_for_timeout(600)
+    fit=pg.evaluate("[...document.querySelectorAll('.dlr .dl')].map(e=>{const r=document.createRange();r.selectNodeContents(e);return Math.round(e.clientWidth-24-r.getBoundingClientRect().width)})");print('수업 줄 남는 폭(px):',fit)
+    pg.set_viewport_size({'width':390,'height':800});pg.evaluate("__rows.lessons[0].session_no=5;adminUI()");pg.wait_for_timeout(600)
+    if min(fit)<40: bad.append('수업 줄 폭 부족')
     if len(rows)!=2 or '일지 쓰기' not in rows[0] or '열람만' not in rows[1]: bad.append('버튼 표시')
     pg.click('.dlw');pg.wait_for_timeout(900)
     sh=pg.evaluate("!document.querySelector('#sh').hidden");h2=pg.evaluate("document.querySelector('#sp h2')?.innerText");pt=pg.evaluate("[...document.querySelectorAll('[data-g=wg] .chip.on')].map(b=>b.dataset.v).includes('PT')");vb=pg.evaluate("viewAs&&viewAs.id")

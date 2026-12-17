@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta name="build" content="69f01b9113"><meta charset="utf-8">
+<html lang="ko"><head><meta name="build" content="58bba06272"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>오늘 기록</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -260,10 +260,10 @@ body:has(#auth) .sh{z-index:60}
 
 /* ===== 트레이너 화면: 요약 카드 · 주간 그래프 · 오늘 수업 · 회원 표 ===== */
 .dst{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0 0}.dst .card{margin:0}.dst .k{color:var(--mut);font-size:12px}.dst .v{font-size:28px;font-weight:800;margin:4px 0 6px}.dst .v small{font-size:13px;color:var(--mut);font-weight:500}.dst .bar,.pay .bar{height:8px;border-radius:8px;background:var(--pt);overflow:hidden}.dst .bar i,.pay .bar i{display:block;height:100%;background:var(--pine);border-radius:8px}
-.dg2{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-top:12px}.dg2 .card{margin:0}.card h3 small{font-weight:500;color:var(--mut);font-size:12px}
+.dg2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}.dg2 .card{margin:0}.card h3 small{font-weight:500;color:var(--mut);font-size:12px}
 .dch{display:flex;align-items:flex-end;gap:10px;height:160px;padding-top:6px}.dch div{flex:1;text-align:center;font-size:11px;color:var(--mut);display:flex;flex-direction:column;justify-content:flex-end}.dch b{font-size:11px;color:var(--ink);margin-bottom:3px}.dch i{display:block;border-radius:8px 8px 0 0;background:var(--pine);margin-bottom:5px}.dch .cur i{background:var(--carb)}
 .dsc{background:var(--pt)}.dsc .dl{background:var(--sf)}
-.dlr{display:flex;align-items:center;gap:6px;background:var(--sf);border-radius:12px;margin-bottom:6px;padding-right:6px}.dlr .dl{flex:1;margin:0;background:none}
+.dlr{display:flex;align-items:center;gap:6px;background:var(--sf);border-radius:12px;margin-bottom:6px;padding-right:6px}.dlr .dl{flex:1;margin:0;background:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dlw{flex:none;border:1.5px solid var(--pine);border-radius:10px;padding:8px 12px;min-height:40px;background:var(--pine);color:var(--onp);font-weight:600;font-size:13px;white-space:nowrap}
 .dlw.on{background:none;color:var(--pine)}.dlro{flex:none;font-size:12px;color:var(--mut);padding:0 6px}
 .card .chips{margin:10px 0 8px}
@@ -275,7 +275,7 @@ body:has(#auth) .sh{z-index:60}
 .av{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--pt);color:var(--ink);font-size:12px;font-weight:700;font-style:normal;flex:none}
 .stg{font-style:normal;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--pt);color:var(--ink)}.stg.no{background:color-mix(in srgb,var(--fat) 22%,var(--sf));color:var(--ink)}.stg.wn{background:color-mix(in srgb,var(--carb) 40%,var(--sf))}.stg.ok{background:color-mix(in srgb,var(--prot) 35%,var(--sf))}
 .dr.att{background:color-mix(in srgb,var(--fat) 8%,transparent)}
-@media (max-width:700px){.dst{grid-template-columns:1fr}.dg2{grid-template-columns:1fr}}
+@media (max-width:700px){.dst{grid-template-columns:1fr}}@media (max-width:860px){.dg2{grid-template-columns:1fr}}
 @media (min-width:900px){.dth,.dr{display:grid;grid-template-columns:1.5fr 1fr 1.1fr .8fr .9fr 1.3fr 1.4fr;gap:8px;align-items:center}.dth{padding:6px 0;color:var(--mut);font-size:12px}.dr{padding:11px 0}.dr .dn{grid-column:auto}.dr>span[data-l]::before{display:none}}
 @media (min-width:1000px){.au.top{align-items:flex-start}.ap.wide:has(>.dtabs){max-width:1260px;display:grid;grid-template-columns:190px 1fr;column-gap:22px;align-items:start}.ap.wide:has(>.dtabs)>.dtop{grid-column:1/-1}.ap.wide:has(>.dtabs)>.dtabs{grid-column:1;flex-direction:column;margin:14px 0 0;position:sticky;top:16px}.ap.wide:has(>.dtabs)>.dtabs button{flex:none;text-align:left;border-radius:12px;padding:11px 14px}.ap.wide:has(>.dtabs)>:not(.dtop):not(.dtabs){grid-column:2}}
 .dr{color:var(--ink);align-items:start}.dr .dn{align-items:center;align-self:center}.dr .dn small{flex-basis:100%}
@@ -384,7 +384,7 @@ body:has(.au)::before{z-index:41}
 <script type="text/app">
 /* 운영자 설정 — 아래 한 줄만 바꾸면 하단 안내, 개인정보처리방침, 이용약관의 문의 주소가 모두 바뀌어요 */
 const SUPPORT_EMAIL='gerthaloew@gmail.com';
-const APP_VER='1.9.0'; // 버전 규칙: 큰 기능이 늘면 가운데 숫자(1.2.0), 고치기만 하면 끝 숫자(1.1.1). 바꿀 때 CHANGELOG.md도 같이 적어요
+const APP_VER='1.9.1'; // 버전 규칙: 큰 기능이 늘면 가운데 숫자(1.2.0), 고치기만 하면 끝 숫자(1.1.1). 바꿀 때 CHANGELOG.md도 같이 적어요
 /* 알림(웹 푸시) 공개 키 — 공개돼도 되는 값이에요 */
 const PUSH_PUBLIC_KEY='BCt_7likF-ePk24B-e8nXKeFZQk5sZP21psMMjqeCCP4ZgPV0yz_prTkEM7gm0XyQPPmbooJlhzQwPVg3puxgWY';
 </script>
@@ -438,7 +438,9 @@ return head('오늘')+lessonCard()+ddCard()+(day===baseDay()?cycTip(day):'')+`<s
 <section class="card"><h3>식사 <a href="#meals">전체 보기</a></h3>${ph(m)}${rows||'<p class="empty">아직 기록이 없어요. 아래 + 버튼으로 추가해 보세요.</p>'}</section>
 ${todayWkCard(w,burn)}<button class="save" data-a="tshare" style="margin:4px 0 14px;background:var(--pt);color:var(--pine)">오늘 기록 이미지로 저장</button>`}
 function vWork(){const a=dw(day);
-return head('운동')+rtCard()+wSearchBox()+calCard('workouts')+`<section class="card"><h3>기록<span>${sum(a,'k')} kcal</span>\
+/* 넓은 화면(2단)에서는 검색칸을 맨 위에: 2단 중간에 가로로 걸친 칸이 있으면 아이패드 사파리가 달력 조각을 겹쳐 그려요 */
+const wide=matchMedia('(min-width:700px)').matches;
+return head('운동')+(wide?wSearchBox()+rtCard():rtCard()+wSearchBox())+calCard('workouts')+`<section class="card"><h3>기록<span>${sum(a,'k')} kcal</span>\
 </h3>${a.map(x=>`<div class="row"><span class="n tap" data-a="wdet" data-i="${x.id}">${esc(wName(x))}<small>${wt(x).map(g=>`<span \
 class="tag">${esc(g)}</span>`).join('')}${(x.g||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}${(x.b||[]).map(g=>`<span \
 class="tag">${esc(g)}</span>`).join('')}${x.c?`<span class="tag">컨디션 ${esc(x.c)}</span>`:''}</small>\
@@ -2588,7 +2590,8 @@ ${st.doneToday?`<p class="mut" style="margin:6px 0 0;font-size:13px">다음 차�
 class="mut" style="margin:6px 0 0;font-size:12px">✦ 3주 넘게 안 한 운동을 섞었어요</p>':'')+(ro?'':'<button type="button" class="save" data-a="rtstart" \
 style="margin-top:12px">이 구성으로 기록 시작</button>')+'</details>':(ro?'':'<button type="button" class="save" data-a="rtstart" style="margin-top:12px">기록 시작</button>')}`}</section>`}
 /* 기록 창을 부위·종목이 채워진 채로 열기 */
-function rtStart(pt){const st=rtState();if(!st){window.wPre={parts:[],ex:[],pt:!!pt};return wForm()}const i=st.cur,d=st.days[i],pk=rtPick(st,i);window.wPre={parts:[...new Set(d.t.map(rtPart))],ex:pk.mix.map(x=>({n:x.n,sets:Array.from({length:Math.max(1,Math.min(x.k,6))},()=>({w:'',r:''}))})),pt:!!pt};wForm()}
+/* PT 일지(pt)는 운동을 트레이너가 고르니 부위만 채우고 운동은 비워요 */
+function rtStart(pt){const st=rtState();if(!st){window.wPre={parts:[],ex:[],pt:!!pt};return wForm()}const i=st.cur,d=st.days[i],pk=rtPick(st,i);window.wPre={parts:[...new Set(d.t.map(rtPart))],ex:pt?[]:pk.mix.map(x=>({n:x.n,sets:Array.from({length:Math.max(1,Math.min(x.k,6))},()=>({w:'',r:''}))})),pt:!!pt};wForm()}
 function wPreApply(){const p=window.wPre;window.wPre=null;if(!p)return;const on=(g,v)=>document.querySelectorAll('[data-g="'+g+'"] .chip').forEach(b=>b.classList.toggle('on',v.includes(b.dataset.v)));
 on('wy',['웨이트']);on('wb',p.parts);if(p.pt)on('wg',['PT']);$('#wpart').hidden=false;if(!wd.ex.length)wd.ex=p.ex;if(!wd.main.length)wd.main=wd.ex.map(e=>e.n)}
 /* 분할 설정 시트 */
