@@ -7,7 +7,7 @@ with sync_playwright() as p:
     errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.goto(url);pg.wait_for_timeout(400)
     pg.evaluate("document.querySelectorAll('#auth').forEach(x=>x.remove())")
-    r=pg.evaluate("""()=>{const s=getComputedStyle(document.body,'::before'),bg=getComputedStyle(document.body).backgroundColor;return [s.position,s.zIndex,s.backgroundColor,bg]}""")
+    r=pg.evaluate("""()=>{const s=getComputedStyle(document.body,'::before'),bg=getComputedStyle(document.body).backgroundColor;return [s.position,s.zIndex,(s.backgroundImage.match(/rgb[(][^)]*[)]/)||[''])[0],bg]}""")
     print('띠:',r)
     pad=pg.evaluate("getComputedStyle(document.documentElement).paddingTop");print('위 여백(안전 영역 없음):',pad)
     # 아이폰처럼 안전 영역 62px을 흉내 내서 띠 높이·내용 시작 위치 확인
