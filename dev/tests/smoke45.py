@@ -31,4 +31,5 @@ with sync_playwright() as p:
     pg.evaluate("""()=>{var n=sp(new Date().toISOString());S.lessons=[{id:'L1',d:baseDay(),h:Math.max(0,n.h-1),m:0,kind:'PT',no:3,memo:'',status:'scheduled'}];S.workouts=S.workouts.filter(w=>w.d!==baseDay());document.querySelector('#main').innerHTML=lessonCard()}""")
     print('수업 후 일지 버튼:',pg.evaluate("!!document.querySelector('[data-a=wlog]')"))
     pg.evaluate("document.querySelector('[data-a=wlog]').click()")
-    print('일지 쓰기 → 구분:',pg.evaluate("JSON.stringify(gv('wg'))"),'부위:',pg.evaluate("JSON.stringify(gv('wb'))"),'| 오류:',errs)
+    ex=pg.evaluate("wd.ex.length");bad=[] if ex==0 and pg.evaluate("gv('wb').length")>0 else ['PT 일지: 부위만 채우고 운동은 비워야 해요 (운동 %d개)'%ex]
+    print('일지 쓰기 → 구분:',pg.evaluate("JSON.stringify(gv('wg'))"),'부위:',pg.evaluate("JSON.stringify(gv('wb'))"),'운동 수:',ex,'| 오류:',errs+bad)

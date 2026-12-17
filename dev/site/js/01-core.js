@@ -47,7 +47,9 @@ return head('오늘')+lessonCard()+ddCard()+(day===baseDay()?cycTip(day):'')+`<s
 <section class="card"><h3>식사 <a href="#meals">전체 보기</a></h3>${ph(m)}${rows||'<p class="empty">아직 기록이 없어요. 아래 + 버튼으로 추가해 보세요.</p>'}</section>
 ${todayWkCard(w,burn)}<button class="save" data-a="tshare" style="margin:4px 0 14px;background:var(--pt);color:var(--pine)">오늘 기록 이미지로 저장</button>`}
 function vWork(){const a=dw(day);
-return head('운동')+rtCard()+wSearchBox()+calCard('workouts')+`<section class="card"><h3>기록<span>${sum(a,'k')} kcal</span>\
+/* 넓은 화면(2단)에서는 검색칸을 맨 위에: 2단 중간에 가로로 걸친 칸이 있으면 아이패드 사파리가 달력 조각을 겹쳐 그려요 */
+const wide=matchMedia('(min-width:700px)').matches;
+return head('운동')+(wide?wSearchBox()+rtCard():rtCard()+wSearchBox())+calCard('workouts')+`<section class="card"><h3>기록<span>${sum(a,'k')} kcal</span>\
 </h3>${a.map(x=>`<div class="row"><span class="n tap" data-a="wdet" data-i="${x.id}">${esc(wName(x))}<small>${wt(x).map(g=>`<span \
 class="tag">${esc(g)}</span>`).join('')}${(x.g||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}${(x.b||[]).map(g=>`<span \
 class="tag">${esc(g)}</span>`).join('')}${x.c?`<span class="tag">컨디션 ${esc(x.c)}</span>`:''}</small>\

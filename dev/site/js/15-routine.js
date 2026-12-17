@@ -47,7 +47,8 @@ ${st.doneToday?`<p class="mut" style="margin:6px 0 0;font-size:13px">다음 차�
 class="mut" style="margin:6px 0 0;font-size:12px">✦ 3주 넘게 안 한 운동을 섞었어요</p>':'')+(ro?'':'<button type="button" class="save" data-a="rtstart" \
 style="margin-top:12px">이 구성으로 기록 시작</button>')+'</details>':(ro?'':'<button type="button" class="save" data-a="rtstart" style="margin-top:12px">기록 시작</button>')}`}</section>`}
 /* 기록 창을 부위·종목이 채워진 채로 열기 */
-function rtStart(pt){const st=rtState();if(!st){window.wPre={parts:[],ex:[],pt:!!pt};return wForm()}const i=st.cur,d=st.days[i],pk=rtPick(st,i);window.wPre={parts:[...new Set(d.t.map(rtPart))],ex:pk.mix.map(x=>({n:x.n,sets:Array.from({length:Math.max(1,Math.min(x.k,6))},()=>({w:'',r:''}))})),pt:!!pt};wForm()}
+/* PT 일지(pt)는 운동을 트레이너가 고르니 부위만 채우고 운동은 비워요 */
+function rtStart(pt){const st=rtState();if(!st){window.wPre={parts:[],ex:[],pt:!!pt};return wForm()}const i=st.cur,d=st.days[i],pk=rtPick(st,i);window.wPre={parts:[...new Set(d.t.map(rtPart))],ex:pt?[]:pk.mix.map(x=>({n:x.n,sets:Array.from({length:Math.max(1,Math.min(x.k,6))},()=>({w:'',r:''}))})),pt:!!pt};wForm()}
 function wPreApply(){const p=window.wPre;window.wPre=null;if(!p)return;const on=(g,v)=>document.querySelectorAll('[data-g="'+g+'"] .chip').forEach(b=>b.classList.toggle('on',v.includes(b.dataset.v)));
 on('wy',['웨이트']);on('wb',p.parts);if(p.pt)on('wg',['PT']);$('#wpart').hidden=false;if(!wd.ex.length)wd.ex=p.ex;if(!wd.main.length)wd.main=wd.ex.map(e=>e.n)}
 /* 분할 설정 시트 */
