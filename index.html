@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta name="build" content="465c87efaf"><meta charset="utf-8">
+<html lang="ko"><head><meta name="build" content="0e71778950"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>오늘 기록</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -359,6 +359,9 @@ body:has(#auth) .sh{z-index:60}
 .nbi{display:flex;gap:10px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:11px 0;color:inherit;font:inherit;cursor:pointer}.nbi:first-of-type{border-top:0}
 .nbi i{flex:none;width:9px;height:9px;border-radius:9px;background:var(--pine);margin-top:7px}.nbi.rd i{background:transparent}
 .nbi>span{display:flex;flex-direction:column;min-width:0}.nbi b{font-size:15px}.nbi.rd b{font-weight:400;color:var(--mut)}.nbi>span>span{font-size:14px;overflow-wrap:anywhere}.nbi small{color:var(--mut);font-size:12px}
+/* 아이폰·아이패드 맨 위(시계·배터리 줄) 뒤에 앱 바탕색 띠: 스크롤한 내용이 그 밑으로 비쳐 흐릿하게 보이지 않게 (v1.8.1) */
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:19;pointer-events:none}
+body:has(.au)::before{z-index:41}
 </style>
 </head><body>
 <div id="auth" class="au"><div class="ap"><h1>건강 기록</h1><p class="mut">불러오는 중...</p></div></div>
@@ -375,7 +378,7 @@ body:has(#auth) .sh{z-index:60}
 <script type="text/app">
 /* 운영자 설정 — 아래 한 줄만 바꾸면 하단 안내, 개인정보처리방침, 이용약관의 문의 주소가 모두 바뀌어요 */
 const SUPPORT_EMAIL='gerthaloew@gmail.com';
-const APP_VER='1.8.0'; // 버전 규칙: 큰 기능이 늘면 가운데 숫자(1.2.0), 고치기만 하면 끝 숫자(1.1.1). 바꿀 때 CHANGELOG.md도 같이 적어요
+const APP_VER='1.8.1'; // 버전 규칙: 큰 기능이 늘면 가운데 숫자(1.2.0), 고치기만 하면 끝 숫자(1.1.1). 바꿀 때 CHANGELOG.md도 같이 적어요
 /* 알림(웹 푸시) 공개 키 — 공개돼도 되는 값이에요 */
 const PUSH_PUBLIC_KEY='BCt_7likF-ePk24B-e8nXKeFZQk5sZP21psMMjqeCCP4ZgPV0yz_prTkEM7gm0XyQPPmbooJlhzQwPVg3puxgWY';
 </script>
