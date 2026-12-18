@@ -53,8 +53,9 @@ const r=S.workouts.filter(x=>(!P.length||P.some(p=>(x.b||[]).includes(p)))&&(!C.
 return`<h3>검색 결과<span>${r.length}건</span></h3>`+(r.slice(0,100).map(x=>`<div class="row"><span class="n tap" data-a="wdet" data-i="${x.id}">${md(x.d)}, ${esc(wName(x))}<small>${[...(x.b||[]),x.c?'컨디션 '+x.c:''].join(', ')}</small></span><b>${x.k||0} kcal</b></div>`).join('')||'<p class="empty">검색 결과가 없어요.</p>')}
 function wSearchBox(){return`<section class="card" id="wsb"><input id="wq" type="search" placeholder="부위·컨디션·종목 (예: 하체 상 스쿼트)" value="${esc(wq||'')}" autocomplete="off"></section><section class="card" id="wres">${wResHTML()}</section>`}
 function wUpdate(){wq=($('#wq')||{value:''}).value.trim();const p=wParse(),on=!!(p.q.length||p.P.length||p.C.length),m=$('#main'),r=$('#wres');if(m)m.classList.toggle('wsearching',on);if(r)r.innerHTML=wResHTML()}
-async function loadWx(){const uid=viewAs?viewAs.id:me.id,q=t=>fetchAll(t,uid);
-try{const[a,b,c,mx]=await Promise.all([q('workout_sets'),q('workout_cardio'),q('user_exercises'),q('workout_media')]);S.myex=(!c.error&&c.data)||[];const st={},cd={};
+/* 세트·유산소·사진을 받아 운동 기록(S.workouts)에 붙여요. wait: 운동 기록을 받는 중이면 그걸 기다렸다가 붙여요 */
+async function loadWx(wait){const uid=viewAs?viewAs.id:me.id,q=t=>fetchAll(t,uid);
+try{const[a,b,c,mx]=await Promise.all([q('workout_sets'),q('workout_cardio'),q('user_exercises'),q('workout_media')]);await wait;S.myex=(!c.error&&c.data)||[];const st={},cd={};
 (a.data||[]).forEach(r=>{(st[r.workout_id]=st[r.workout_id]||[]).push(mSet(r))});
 (b.data||[]).forEach(r=>{(cd[r.workout_id]=cd[r.workout_id]||[]).push(mCd(r))});
 const md2={};(mx.data||[]).forEach(r=>{(md2[r.workout_id]=md2[r.workout_id]||[]).push({id:r.id,ex:r.exercise||'',kind:r.kind,path:r.path,ts:Date.parse(r.created_at)||0})});
