@@ -30,22 +30,22 @@ a.innerHTML=`<div class="ap"><h1>건강 기록</h1><p class="mut">${msg||'로그
 <button class="cp" data-a="forgot" style="display:block;margin:14px auto 0">비밀번호를 잊으셨나요?</button>${footHTML()}</div>`;if(done)a.innerHTML=`<div class="ap">\
 <h1>메일을 확인해 주세요</h1><p>${msg}</p><button class="save" data-a="back">로그인 화면으로</button></div>`}
 
-async function loadAll(){
-const q=t=>fetchAll(t,viewAs?viewAs.id:me.id);
-const rs=await Promise.all([q('meal_logs'),q('workout_logs'),q('body_logs'),q('cycle_logs'),q('goals'),q('ddays')]);
-const er=rs.find(x=>x.error);if(er)toast('일부 데이터를 불러오지 못했어요: '+er.error.message);rs.forEach(x=>{if(x.error)x.data=[]});
-const[m,w,b,c,g,d]=rs;
-S.meals=m.data.map(mapMeal);S.workouts=w.data.map(mapWork);S.body=b.data.map(mapBody);S.cycle=c.data.map(r=>r.start_date);S.cend={};S.cinfo={};S.cid={};c.data.forEach(r=>{S.cid[r.start_date]=r.id;if(r.end_date)S.cend[r.start_date]=r.end_date;S.cinfo[r.start_date]={flow:r.flow,pain:r.pain,pk:r.painkiller,e:r.end_date}});
+/* 전체 불러오기. ready가 있으면 운동 기록·세트·분할·수업만 먼저 받아서 ready()를 부르고(일지 창 빨리 열기), 나머지는 이어서 받아요 */
+async function loadAll(ready){
+const q=t=>fetchAll(t,viewAs?viewAs.id:me.id);let er=null;const ok=x=>{if(x.error){er=er||x.error;x.data=[]}return x};
+const wP=q('workout_logs').then(w=>{S.workouts=ok(w).data.map(mapWork)}),fast=Promise.all([wP,loadWx(wP),loadRoutine(),loadLessons()]),
+rP=Promise.all([q('meal_logs'),q('body_logs'),q('cycle_logs'),q('goals'),q('ddays')]),later=Promise.all([loadNotes(),loadSleep()]);
+if(ready){await fast;ready()}
+const[m,b,c,g,d]=(await rP).map(ok);if(er)toast('일부 데이터를 불러오지 못했어요: '+er.message);
+S.meals=m.data.map(mapMeal);S.body=b.data.map(mapBody);S.cycle=c.data.map(r=>r.start_date);S.cend={};S.cinfo={};S.cid={};c.data.forEach(r=>{S.cid[r.start_date]=r.id;if(r.end_date)S.cend[r.start_date]=r.end_date;S.cinfo[r.start_date]={flow:r.flow,pain:r.pain,pk:r.painkiller,e:r.end_date}});
 const gr=g.data[0];S.goal=gr?{c:+gr.carb_g,p:+gr.protein_g,f:+gr.fat_g,w:num(gr.target_weight),bg:num(gr.burn_goal)}:{c:220,p:90,f:55};S.goal.k=S.goal.c*4+S.goal.p*4+S.goal.f*9;
 S.dday=d.data.map(r=>({id:r.id,n:r.name,d:r.date}));
 S.uf=[];if(!viewAs){try{const r=await sb.from('user_foods').select('name,kcal,carb_g,protein_g,fat_g').order('updated_at',{ascending:false}).limit(500);if(!r.error)S.uf=(r.data||[]).map(x=>({n:x.name,k:+x.kcal,c:+x.carb_g,p:+x.protein_g,f:+x.fat_g}))}catch(_){}}syncUF();
 const ps=S.meals.filter(x=>x.path).map(x=>x.path);
-if(ps.length)await signPhotos(ps)
-/* 전체 불러오기: 기본 데이터 + 날씨 + 수업 + 트레이너 메모 + 수면 */
-await loadWx();await loadLessons();await loadRoutine();await loadNotes();await loadSleep();render();nbCount()}
+await Promise.all([fast,later,ps.length?signPhotos(ps):0]);render();nbCount()}
 
 /* 직원이 회원 기록 화면으로 들어가기 */
-async function openMember(id){viewAs=mkView(id);const au=$('#auth');if(au)au.remove();document.body.classList.add('in');setRo();showVB();dayBy={};day=baseDay();cm=lastDM=day.slice(0,7);if(location.hash!=='#today')location.hash='#today';await loadAll()}
+async function openMember(id,ready){viewAs=mkView(id);const au=$('#auth');if(au)au.remove();document.body.classList.add('in');setRo();showVB();dayBy={};day=baseDay();cm=lastDM=day.slice(0,7);if(location.hash!=='#today')location.hash='#today';await loadAll(ready)}
 async function start(u){me={id:u.id};const r=await sb.from('profiles').select('*').eq('id',u.id).maybeSingle();me.p=r.data||{};if(['trainer','admin'].includes(me.p.role))return void await adminUI();document.body.classList.add('in');if(me.p.is_demo){try{await sb.rpc('reset_demo')}catch(_){}document.body.classList.add('ro');showDemoBar()}await loadAll();const a=$('#auth');if(a)a.remove();await checkLink()}
 sb.auth.onAuthStateChange((ev,s)=>{if(ev==='PASSWORD_RECOVERY'){recov=true;setTimeout(resetUI,0);return}setTimeout(()=>{if(recov)return;if(s&&s.user){if(!me||me.id!==s.user.id)start(s.user)}else{me=null;S.meals=[];S.workouts=[];S.body=[];S.cycle=[];S.dday=[];authUI()}},0)});
 
@@ -112,7 +112,7 @@ if(a==='acct')return acctSheet();
 if(a==='back')return authUI();
 if(a==='vm')return void await openMember(d.i);
 /* 대시보드 오늘 수업 → 그 회원 PT 일지 바로 쓰기(오늘 PT 일지가 있으면 그 일지 열기) */
-if(a==='vlog'){await openMember(d.i);if(isRO())return toast(roMsg());const x=dw(day).find(w=>(w.g||[]).includes('PT'));return void(x?wForm(x):rtStart(true))}
+if(a==='vlog')return void await openMember(d.i,()=>{if(isRO())return toast(roMsg());const x=dw(day).find(w=>(w.g||[]).includes('PT'));x?wForm(x):rtStart(true)});
 if(a==='vback'){const v=$('#vb');if(v)v.remove();S.meals=[];S.workouts=[];S.body=[];S.cycle=[];S.dday=[];return void await adminUI()}
 if(a==='rmmain'){wd.main=wd.main.filter(n=>n!==d.n);return drawMain()}
 if(a==='rmex'){wd.ex.splice(+d.i,1);return drawSets()}

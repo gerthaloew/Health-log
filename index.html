@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta name="build" content="58bba06272"><meta charset="utf-8">
+<html lang="ko"><head><meta name="build" content="1fcd9a0421"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>오늘 기록</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -384,7 +384,7 @@ body:has(.au)::before{z-index:41}
 <script type="text/app">
 /* 운영자 설정 — 아래 한 줄만 바꾸면 하단 안내, 개인정보처리방침, 이용약관의 문의 주소가 모두 바뀌어요 */
 const SUPPORT_EMAIL='gerthaloew@gmail.com';
-const APP_VER='1.9.1'; // 버전 규칙: 큰 기능이 늘면 가운데 숫자(1.2.0), 고치기만 하면 끝 숫자(1.1.1). 바꿀 때 CHANGELOG.md도 같이 적어요
+const APP_VER='1.9.2'; // 버전 규칙: 큰 기능이 늘면 가운데 숫자(1.2.0), 고치기만 하면 끝 숫자(1.1.1). 바꿀 때 CHANGELOG.md도 같이 적어요
 /* 알림(웹 푸시) 공개 키 — 공개돼도 되는 값이에요 */
 const PUSH_PUBLIC_KEY='BCt_7likF-ePk24B-e8nXKeFZQk5sZP21psMMjqeCCP4ZgPV0yz_prTkEM7gm0XyQPPmbooJlhzQwPVg3puxgWY';
 </script>
@@ -586,22 +586,22 @@ a.innerHTML=`<div class="ap"><h1>건강 기록</h1><p class="mut">${msg||'로그
 <button class="cp" data-a="forgot" style="display:block;margin:14px auto 0">비밀번호를 잊으셨나요?</button>${footHTML()}</div>`;if(done)a.innerHTML=`<div class="ap">\
 <h1>메일을 확인해 주세요</h1><p>${msg}</p><button class="save" data-a="back">로그인 화면으로</button></div>`}
 
-async function loadAll(){
-const q=t=>fetchAll(t,viewAs?viewAs.id:me.id);
-const rs=await Promise.all([q('meal_logs'),q('workout_logs'),q('body_logs'),q('cycle_logs'),q('goals'),q('ddays')]);
-const er=rs.find(x=>x.error);if(er)toast('일부 데이터를 불러오지 못했어요: '+er.error.message);rs.forEach(x=>{if(x.error)x.data=[]});
-const[m,w,b,c,g,d]=rs;
-S.meals=m.data.map(mapMeal);S.workouts=w.data.map(mapWork);S.body=b.data.map(mapBody);S.cycle=c.data.map(r=>r.start_date);S.cend={};S.cinfo={};S.cid={};c.data.forEach(r=>{S.cid[r.start_date]=r.id;if(r.end_date)S.cend[r.start_date]=r.end_date;S.cinfo[r.start_date]={flow:r.flow,pain:r.pain,pk:r.painkiller,e:r.end_date}});
+/* 전체 불러오기. ready가 있으면 운동 기록·세트·분할·수업만 먼저 받아서 ready()를 부르고(일지 창 빨리 열기), 나머지는 이어서 받아요 */
+async function loadAll(ready){
+const q=t=>fetchAll(t,viewAs?viewAs.id:me.id);let er=null;const ok=x=>{if(x.error){er=er||x.error;x.data=[]}return x};
+const wP=q('workout_logs').then(w=>{S.workouts=ok(w).data.map(mapWork)}),fast=Promise.all([wP,loadWx(wP),loadRoutine(),loadLessons()]),
+rP=Promise.all([q('meal_logs'),q('body_logs'),q('cycle_logs'),q('goals'),q('ddays')]),later=Promise.all([loadNotes(),loadSleep()]);
+if(ready){await fast;ready()}
+const[m,b,c,g,d]=(await rP).map(ok);if(er)toast('일부 데이터를 불러오지 못했어요: '+er.message);
+S.meals=m.data.map(mapMeal);S.body=b.data.map(mapBody);S.cycle=c.data.map(r=>r.start_date);S.cend={};S.cinfo={};S.cid={};c.data.forEach(r=>{S.cid[r.start_date]=r.id;if(r.end_date)S.cend[r.start_date]=r.end_date;S.cinfo[r.start_date]={flow:r.flow,pain:r.pain,pk:r.painkiller,e:r.end_date}});
 const gr=g.data[0];S.goal=gr?{c:+gr.carb_g,p:+gr.protein_g,f:+gr.fat_g,w:num(gr.target_weight),bg:num(gr.burn_goal)}:{c:220,p:90,f:55};S.goal.k=S.goal.c*4+S.goal.p*4+S.goal.f*9;
 S.dday=d.data.map(r=>({id:r.id,n:r.name,d:r.date}));
 S.uf=[];if(!viewAs){try{const r=await sb.from('user_foods').select('name,kcal,carb_g,protein_g,fat_g').order('updated_at',{ascending:false}).limit(500);if(!r.error)S.uf=(r.data||[]).map(x=>({n:x.name,k:+x.kcal,c:+x.carb_g,p:+x.protein_g,f:+x.fat_g}))}catch(_){}}syncUF();
 const ps=S.meals.filter(x=>x.path).map(x=>x.path);
-if(ps.length)await signPhotos(ps)
-/* 전체 불러오기: 기본 데이터 + 날씨 + 수업 + 트레이너 메모 + 수면 */
-await loadWx();await loadLessons();await loadRoutine();await loadNotes();await loadSleep();render();nbCount()}
+await Promise.all([fast,later,ps.length?signPhotos(ps):0]);render();nbCount()}
 
 /* 직원이 회원 기록 화면으로 들어가기 */
-async function openMember(id){viewAs=mkView(id);const au=$('#auth');if(au)au.remove();document.body.classList.add('in');setRo();showVB();dayBy={};day=baseDay();cm=lastDM=day.slice(0,7);if(location.hash!=='#today')location.hash='#today';await loadAll()}
+async function openMember(id,ready){viewAs=mkView(id);const au=$('#auth');if(au)au.remove();document.body.classList.add('in');setRo();showVB();dayBy={};day=baseDay();cm=lastDM=day.slice(0,7);if(location.hash!=='#today')location.hash='#today';await loadAll(ready)}
 async function start(u){me={id:u.id};const r=await sb.from('profiles').select('*').eq('id',u.id).maybeSingle();me.p=r.data||{};if(['trainer','admin'].includes(me.p.role))return void await adminUI();document.body.classList.add('in');if(me.p.is_demo){try{await sb.rpc('reset_demo')}catch(_){}document.body.classList.add('ro');showDemoBar()}await loadAll();const a=$('#auth');if(a)a.remove();await checkLink()}
 sb.auth.onAuthStateChange((ev,s)=>{if(ev==='PASSWORD_RECOVERY'){recov=true;setTimeout(resetUI,0);return}setTimeout(()=>{if(recov)return;if(s&&s.user){if(!me||me.id!==s.user.id)start(s.user)}else{me=null;S.meals=[];S.workouts=[];S.body=[];S.cycle=[];S.dday=[];authUI()}},0)});
 
@@ -668,7 +668,7 @@ if(a==='acct')return acctSheet();
 if(a==='back')return authUI();
 if(a==='vm')return void await openMember(d.i);
 /* 대시보드 오늘 수업 → 그 회원 PT 일지 바로 쓰기(오늘 PT 일지가 있으면 그 일지 열기) */
-if(a==='vlog'){await openMember(d.i);if(isRO())return toast(roMsg());const x=dw(day).find(w=>(w.g||[]).includes('PT'));return void(x?wForm(x):rtStart(true))}
+if(a==='vlog')return void await openMember(d.i,()=>{if(isRO())return toast(roMsg());const x=dw(day).find(w=>(w.g||[]).includes('PT'));x?wForm(x):rtStart(true)});
 if(a==='vback'){const v=$('#vb');if(v)v.remove();S.meals=[];S.workouts=[];S.body=[];S.cycle=[];S.dday=[];return void await adminUI()}
 if(a==='rmmain'){wd.main=wd.main.filter(n=>n!==d.n);return drawMain()}
 if(a==='rmex'){wd.ex.splice(+d.i,1);return drawSets()}
@@ -794,8 +794,9 @@ const r=S.workouts.filter(x=>(!P.length||P.some(p=>(x.b||[]).includes(p)))&&(!C.
 return`<h3>검색 결과<span>${r.length}건</span></h3>`+(r.slice(0,100).map(x=>`<div class="row"><span class="n tap" data-a="wdet" data-i="${x.id}">${md(x.d)}, ${esc(wName(x))}<small>${[...(x.b||[]),x.c?'컨디션 '+x.c:''].join(', ')}</small></span><b>${x.k||0} kcal</b></div>`).join('')||'<p class="empty">검색 결과가 없어요.</p>')}
 function wSearchBox(){return`<section class="card" id="wsb"><input id="wq" type="search" placeholder="부위·컨디션·종목 (예: 하체 상 스쿼트)" value="${esc(wq||'')}" autocomplete="off"></section><section class="card" id="wres">${wResHTML()}</section>`}
 function wUpdate(){wq=($('#wq')||{value:''}).value.trim();const p=wParse(),on=!!(p.q.length||p.P.length||p.C.length),m=$('#main'),r=$('#wres');if(m)m.classList.toggle('wsearching',on);if(r)r.innerHTML=wResHTML()}
-async function loadWx(){const uid=viewAs?viewAs.id:me.id,q=t=>fetchAll(t,uid);
-try{const[a,b,c,mx]=await Promise.all([q('workout_sets'),q('workout_cardio'),q('user_exercises'),q('workout_media')]);S.myex=(!c.error&&c.data)||[];const st={},cd={};
+/* 세트·유산소·사진을 받아 운동 기록(S.workouts)에 붙여요. wait: 운동 기록을 받는 중이면 그걸 기다렸다가 붙여요 */
+async function loadWx(wait){const uid=viewAs?viewAs.id:me.id,q=t=>fetchAll(t,uid);
+try{const[a,b,c,mx]=await Promise.all([q('workout_sets'),q('workout_cardio'),q('user_exercises'),q('workout_media')]);await wait;S.myex=(!c.error&&c.data)||[];const st={},cd={};
 (a.data||[]).forEach(r=>{(st[r.workout_id]=st[r.workout_id]||[]).push(mSet(r))});
 (b.data||[]).forEach(r=>{(cd[r.workout_id]=cd[r.workout_id]||[]).push(mCd(r))});
 const md2={};(mx.data||[]).forEach(r=>{(md2[r.workout_id]=md2[r.workout_id]||[]).push({id:r.id,ex:r.exercise||'',kind:r.kind,path:r.path,ts:Date.parse(r.created_at)||0})});
