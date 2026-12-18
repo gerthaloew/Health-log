@@ -13,7 +13,7 @@ function drawSets(){const I=(i,j)=>`data-i="${i}" data-j="${j}"`;$('#sets').inne
 <button type="button" class="x" data-a="mvex" data-i="${i}" data-dir="-1" aria-label="위로" ${i===0?'disabled':''}>▲</button>\
 <button type="button" class="x" data-a="mvex" data-i="${i}" data-dir="1" aria-label="아래로" ${i===wd.ex.length-1?'disabled':''}>▼</button>\
 <button type="button" class="x" data-a="rmex" data-i="${i}" aria-label="종목 삭제">×</button></span>\
-</div>${lastHint(e.n)}${e.sets.map((s,j)=>`<div class="sr">\
+</div>${xnBox(e.n)}${lastHint(e.n)}${e.sets.map((s,j)=>`<div class="sr">\
 <button type="button" class="sk${s.t?' '+s.t:''}" data-a="skind" ${I(i,j)} aria-label="세트 종류 바꾸기">${s.t==='w'?'워밍업':s.t==='f'?'실패':(j+1)+'세트'}</button>\
 <div class="stp"><button type="button" data-a="stp" data-f="w" data-s="${-st}" ${I(i,j)} aria-label="${st}kg 줄이기">−</button>\
 <input inputmode="decimal" placeholder="kg" value="${esc(s.w)}" data-f="w" ${I(i,j)}>\
@@ -55,7 +55,7 @@ function wSearchBox(){return`<section class="card" id="wsb"><input id="wq" type=
 function wUpdate(){wq=($('#wq')||{value:''}).value.trim();const p=wParse(),on=!!(p.q.length||p.P.length||p.C.length),m=$('#main'),r=$('#wres');if(m)m.classList.toggle('wsearching',on);if(r)r.innerHTML=wResHTML()}
 /* 세트·유산소·사진을 받아 운동 기록(S.workouts)에 붙여요. wait: 운동 기록을 받는 중이면 그걸 기다렸다가 붙여요 */
 async function loadWx(wait){const uid=viewAs?viewAs.id:me.id,q=t=>fetchAll(t,uid);
-try{const[a,b,c,mx]=await Promise.all([q('workout_sets'),q('workout_cardio'),q('user_exercises'),q('workout_media')]);await wait;S.myex=(!c.error&&c.data)||[];const st={},cd={};
+try{const[a,b,c,mx,xn]=await Promise.all([q('workout_sets'),q('workout_cardio'),q('user_exercises'),q('workout_media'),q('exercise_notes')]);await wait;S.myex=(!c.error&&c.data)||[];xnSet(!xn.error&&xn.data);const st={},cd={};
 (a.data||[]).forEach(r=>{(st[r.workout_id]=st[r.workout_id]||[]).push(mSet(r))});
 (b.data||[]).forEach(r=>{(cd[r.workout_id]=cd[r.workout_id]||[]).push(mCd(r))});
 const md2={};(mx.data||[]).forEach(r=>{(md2[r.workout_id]=md2[r.workout_id]||[]).push({id:r.id,ex:r.exercise||'',kind:r.kind,path:r.path,ts:Date.parse(r.created_at)||0})});
