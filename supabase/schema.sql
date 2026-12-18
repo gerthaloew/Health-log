@@ -207,6 +207,19 @@ create table public.user_exercises (
   constraint user_exercises_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE
 );
 
+-- F-09 운동 메모(영구 메모칸, v1.10.0): 사람·운동 이름마다 하나. 기록 표와 같은 접근 정책.
+create table public.exercise_notes (
+  id uuid default gen_random_uuid() not null,
+  user_id uuid not null,
+  name text not null,
+  note text not null,
+  updated_at timestamp with time zone default now() not null,
+  updated_by uuid,
+  constraint exercise_notes_pkey PRIMARY KEY (id),
+  constraint exercise_notes_user_id_name_key UNIQUE (user_id, name),
+  constraint exercise_notes_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE,
+  constraint exercise_notes_note_len CHECK (char_length(note) between 1 and 1000)
+);
 create table public.user_routines (
   user_id uuid not null,
   name text,
@@ -572,6 +585,19 @@ begin
   return new;
 end $function$;
 
+-- 고친 사람·시간은 서버가 채워요 (앱이 보낸 값은 무시)
+CREATE OR REPLACE FUNCTION public.exercise_notes_stamp() RETURNS trigger
+ LANGUAGE plpgsql SET search_path TO ''
+AS $function$
+begin
+  new.updated_at := now();
+  new.updated_by := auth.uid();
+  return new;
+end $function$;
+revoke execute on function public.exercise_notes_stamp() from public, anon, authenticated;
+CREATE TRIGGER exercise_notes_stamp BEFORE INSERT OR UPDATE ON public.exercise_notes FOR EACH ROW EXECUTE FUNCTION public.exercise_notes_stamp();
+
+
 -- 회원 탈퇴: 나머지 표는 auth.users 삭제 시 ON DELETE CASCADE로 같이 지워져요.
 -- (사진 파일은 앱이 이 함수를 부르기 전에 식사 사진·운동 사진·영상 폴더에서 먼저 지워요, v1.5.1)
 CREATE OR REPLACE FUNCTION public.delete_my_account() RETURNS void
@@ -772,6 +798,7 @@ begin
     -- 표 이름,          보기에 더하는 조건
     ('body_logs',      'OR staff_can_view(user_id) OR can_view(user_id, ''body'')'),
     ('cycle_logs',     'OR staff_can_view(user_id) OR can_view(user_id, ''cycle'')'),
+    ('exercise_notes', 'OR staff_can_view(user_id) OR can_view(user_id, ''workouts'')'),
     ('ddays',          'OR staff_can_view(user_id) OR can_view(user_id, ''body'')'),
     ('goals',          'OR staff_can_view(user_id) OR can_view(user_id, ''body'')'),
     ('meal_logs',      'OR staff_can_view(user_id) OR can_view(user_id, ''meals'')'),

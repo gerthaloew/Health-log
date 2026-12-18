@@ -150,7 +150,7 @@ if(XS.p)a=a.filter(r=>r.p===XS.p);if(XS.s)a=a.filter(r=>r.s===XS.s);if(XS.e)a=a.
 if(q)a=a.filter(r=>r.n.replace(/\s/g,'').includes(q));
 return a.sort((x,y)=>x.n.localeCompare(y.n,'ko'))}
 function xList(){const el=$('#xl');if(!el)return;const on=new Set(wd.ex.map(x=>x.n)),f=xfav(),a=xRows();
-el.innerHTML=a.map(r=>`<div class="xr${XS.sel.includes(r.n)||on.has(r.n)?' on':''}" data-a="xrow" data-n="${esc(r.n)}">${xIco(r.p)}<span class="xn"><b>${esc(r.n)}</b><small>${esc([r.p,
+el.innerHTML=a.map(r=>`<div class="xr${XS.sel.includes(r.n)||on.has(r.n)?' on':''}" data-a="xrow" data-n="${esc(r.n)}">${xIco(r.p)}<span class="xn"><b>${esc(r.n)}</b><small>${xnGet(r.n)?'<span class="xnk">메모</span>':''}${esc([r.p,
 r.s,r.e].filter(Boolean).join(' · '))}${on.has(r.n)?' · 추가됨':''}</small></span><button type="button" class="xh2${f.includes(r.n)?' on':''}" data-a="xheart" data-n="${esc(r.n)}" aria-label="즐겨찾기">${f.includes(r.n)?'♥':'♡'}</button></div>`).join('')||`<p class="empty">${XS.tab==='fav'?'하트를 누르면 여기에 모여요.':XS.tab==='my'?'+ 버튼으로 내 운동을 만들 수 있어요.':'찾는 운동이 없어요. 위의 + 버튼으로 직접 만들 수 있어요.'}</p>`;
 
 if(XS.q.trim()&&!XS.mk&&!a.some(r=>r.n.replace(/\s/g,'')===XS.q.replace(/\s/g,'')))el.innerHTML+=`<button type="button" class="xq2" data-a="xnew">‘${esc(XS.q.trim())}’ 내 운동으로 추가</button>`;
@@ -216,7 +216,7 @@ const chip=(v,t)=>`<button type="button" class="chip${XH.f===v?' on':''}" data-a
 const tag=r=>both?`<span class="xtag${r.pt?' pt':''}">${r.pt?'PT':'개인'}</span>`:'';
 let o=$('#xhp');if(!o){o=document.createElement('div');o.id='xhp';o.className='xp';document.body.appendChild(o)}o.hidden=false;
 o.innerHTML=`<div class="xh"><button type="button" class="xb" data-a="xhclose" aria-label="닫기">‹</button><b>${esc(n)}</b><span class="xb"></span>\
-</div><div class="xbody"><div class="xmeta">${xIco(info.p)}<span>${esc([info.p,info.s,info.e].filter(Boolean).join(' · ')||'기록 보기')}</span></div>\
+</div><div class="xbody"><div class="xmeta">${xIco(info.p)}<span>${esc([info.p,info.s,info.e].filter(Boolean).join(' · ')||'기록 보기')}</span></div>${xnBox(n,1)}\
 ${both?`<div class="chips xhf" role="group" aria-label="기록 구분">${chip('all','전체 '+all.length)}${chip('pt','PT '+nPT)}${chip('me','개인 운동 '+nMe)}</div>`:''}${cont}\
 <h3 class="sh3">추정 1RM 변화</h3>${best?`<div class="rm">최고 ${r10(best)}kg <small class="mut">(무게 × (1 + 횟수/30))</small></div>`:''}${svg||`\
 <p class="mut">${best?'기록이 2번 이상 쌓이면 그래프가 나와요.':'무게와 횟수를 기록하면 계산돼요.'}</p>`}<p class="mut" style="font-size:12px">추정값이에요. 무리해서 최대 중량을 시도하지 마세요.</p>\
