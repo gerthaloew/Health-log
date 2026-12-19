@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta name="build" content="1fcd9a0421"><meta charset="utf-8">
+<html lang="ko"><head><meta name="build" content="f201a145cc"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>오늘 기록</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -368,6 +368,18 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:calc(env(safe
 :root{padding-top:max(0px,calc(env(safe-area-inset-top,0px)*1.4 - 8px))}
 .au{padding-top:max(20px,calc(env(safe-area-inset-top,0px)*1.4 + 8px))}
 body:has(.au)::before{z-index:41}
+/* 운동 메모(영구 메모칸, v1.10.0): 큐잉과 구분되게 연한 노란 칸. 테마 변수에 섞어서 모든 테마에서 읽혀요 */
+.xnb{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;margin:8px 0 4px;padding:9px 11px;background:color-mix(in srgb,#FFD98A 22%,var(--sf));border:1.5px solid color-mix(in srgb,#E0B060 45%,var(--line));border-radius:12px;font:inherit;font-size:14px;line-height:1.5;color:var(--ink)}
+.xnb .t{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}.xnb .t.clip{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.xnb .e{flex:none;font-size:12px;color:var(--mut)}.xnb.add{background:transparent;border-style:dashed;border-color:var(--line);color:var(--mut);padding:7px 11px;font-size:13px}
+.xnw{font-size:11px;color:var(--mut);margin:0 2px 6px}
+.xnk{display:inline-block;font-size:11px;padding:0 7px;margin-right:4px;border-radius:99px;background:color-mix(in srgb,#FFD98A 30%,var(--sf));border:1px solid color-mix(in srgb,#E0B060 45%,var(--line));color:var(--ink)}
+.xnm{position:fixed;inset:0;z-index:70;background:rgba(10,20,16,.45);display:flex;align-items:flex-end;justify-content:center}.xnm[hidden]{display:none}
+.xnc{width:100%;max-width:560px;background:var(--sf);border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(0,0,0,.18)}
+.xnc>b{display:block;font-size:17px;color:var(--ink)}.xnc p{margin:2px 0 8px;font-size:13px}
+/* v1.10.1 회원 관리 위쪽 버튼 줄: 좁은 화면에서 오른쪽으로 넘치지 않게 줄바꿈 */
+.dtop>div{min-width:0}.dtop>span{flex-wrap:wrap;row-gap:2px;column-gap:4px!important;max-width:100%;min-width:0}
+@media (max-width:520px){.dtop>span{flex-basis:100%;margin-left:-8px}}
 </style>
 </head><body>
 <div id="auth" class="au"><div class="ap"><h1>건강 기록</h1><p class="mut">불러오는 중...</p></div></div>
@@ -384,7 +396,7 @@ body:has(.au)::before{z-index:41}
 <script type="text/app">
 /* 운영자 설정 — 아래 한 줄만 바꾸면 하단 안내, 개인정보처리방침, 이용약관의 문의 주소가 모두 바뀌어요 */
 const SUPPORT_EMAIL='gerthaloew@gmail.com';
-const APP_VER='1.9.2'; // 버전 규칙: 큰 기능이 늘면 가운데 숫자(1.2.0), 고치기만 하면 끝 숫자(1.1.1). 바꿀 때 CHANGELOG.md도 같이 적어요
+const APP_VER='1.10.1'; // 버전 규칙: 큰 기능이 늘면 가운데 숫자(1.2.0), 고치기만 하면 끝 숫자(1.1.1). 바꿀 때 CHANGELOG.md도 같이 적어요
 /* 알림(웹 푸시) 공개 키 — 공개돼도 되는 값이에요 */
 const PUSH_PUBLIC_KEY='BCt_7likF-ePk24B-e8nXKeFZQk5sZP21psMMjqeCCP4ZgPV0yz_prTkEM7gm0XyQPPmbooJlhzQwPVg3puxgWY';
 </script>
@@ -754,7 +766,7 @@ function drawSets(){const I=(i,j)=>`data-i="${i}" data-j="${j}"`;$('#sets').inne
 <button type="button" class="x" data-a="mvex" data-i="${i}" data-dir="-1" aria-label="위로" ${i===0?'disabled':''}>▲</button>\
 <button type="button" class="x" data-a="mvex" data-i="${i}" data-dir="1" aria-label="아래로" ${i===wd.ex.length-1?'disabled':''}>▼</button>\
 <button type="button" class="x" data-a="rmex" data-i="${i}" aria-label="종목 삭제">×</button></span>\
-</div>${lastHint(e.n)}${e.sets.map((s,j)=>`<div class="sr">\
+</div>${xnBox(e.n)}${lastHint(e.n)}${e.sets.map((s,j)=>`<div class="sr">\
 <button type="button" class="sk${s.t?' '+s.t:''}" data-a="skind" ${I(i,j)} aria-label="세트 종류 바꾸기">${s.t==='w'?'워밍업':s.t==='f'?'실패':(j+1)+'세트'}</button>\
 <div class="stp"><button type="button" data-a="stp" data-f="w" data-s="${-st}" ${I(i,j)} aria-label="${st}kg 줄이기">−</button>\
 <input inputmode="decimal" placeholder="kg" value="${esc(s.w)}" data-f="w" ${I(i,j)}>\
@@ -796,7 +808,7 @@ function wSearchBox(){return`<section class="card" id="wsb"><input id="wq" type=
 function wUpdate(){wq=($('#wq')||{value:''}).value.trim();const p=wParse(),on=!!(p.q.length||p.P.length||p.C.length),m=$('#main'),r=$('#wres');if(m)m.classList.toggle('wsearching',on);if(r)r.innerHTML=wResHTML()}
 /* 세트·유산소·사진을 받아 운동 기록(S.workouts)에 붙여요. wait: 운동 기록을 받는 중이면 그걸 기다렸다가 붙여요 */
 async function loadWx(wait){const uid=viewAs?viewAs.id:me.id,q=t=>fetchAll(t,uid);
-try{const[a,b,c,mx]=await Promise.all([q('workout_sets'),q('workout_cardio'),q('user_exercises'),q('workout_media')]);await wait;S.myex=(!c.error&&c.data)||[];const st={},cd={};
+try{const[a,b,c,mx,xn]=await Promise.all([q('workout_sets'),q('workout_cardio'),q('user_exercises'),q('workout_media'),q('exercise_notes')]);await wait;S.myex=(!c.error&&c.data)||[];xnSet(!xn.error&&xn.data);const st={},cd={};
 (a.data||[]).forEach(r=>{(st[r.workout_id]=st[r.workout_id]||[]).push(mSet(r))});
 (b.data||[]).forEach(r=>{(cd[r.workout_id]=cd[r.workout_id]||[]).push(mCd(r))});
 const md2={};(mx.data||[]).forEach(r=>{(md2[r.workout_id]=md2[r.workout_id]||[]).push({id:r.id,ex:r.exercise||'',kind:r.kind,path:r.path,ts:Date.parse(r.created_at)||0})});
@@ -2027,7 +2039,7 @@ else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.down
 catch(x){toast('저장하지 못했어요: '+(x.message||''))}finally{busy=false}});
 
 /* --- 관리자 전용: 전체 백업 내려받기 (자동 백업과 별개로, 기기에 한 부 더 받아 둘 때) --- */
-const BK_TABLES=['profiles','goals','ddays','meal_logs','workout_logs','workout_sets','workout_cardio','body_logs','sleep_logs','cycle_logs','user_exercises','lessons','pt_packages','pt_payments','trainer_links','trainer_notes','trainer_holidays','notif_prefs','inquiries','user_routines','workout_media','user_foods'];
+const BK_TABLES=['profiles','goals','ddays','meal_logs','workout_logs','workout_sets','workout_cardio','body_logs','sleep_logs','cycle_logs','user_exercises','exercise_notes','lessons','pt_packages','pt_payments','trainer_links','trainer_notes','trainer_holidays','notif_prefs','inquiries','user_routines','workout_media','user_foods'];
 function bkLast(){try{return localStorage.getItem('bk_last')||''}catch(e){return''}}
 /* 자동 백업(매일 03:00, 서버가 비공개 저장소에 7일치 보관)의 최근 결과. undefined=아직 안 읽음, null=기록 없음 */
 let BKA;
@@ -2439,7 +2451,7 @@ if(XS.p)a=a.filter(r=>r.p===XS.p);if(XS.s)a=a.filter(r=>r.s===XS.s);if(XS.e)a=a.
 if(q)a=a.filter(r=>r.n.replace(/\s/g,'').includes(q));
 return a.sort((x,y)=>x.n.localeCompare(y.n,'ko'))}
 function xList(){const el=$('#xl');if(!el)return;const on=new Set(wd.ex.map(x=>x.n)),f=xfav(),a=xRows();
-el.innerHTML=a.map(r=>`<div class="xr${XS.sel.includes(r.n)||on.has(r.n)?' on':''}" data-a="xrow" data-n="${esc(r.n)}">${xIco(r.p)}<span class="xn"><b>${esc(r.n)}</b><small>${esc([r.p,
+el.innerHTML=a.map(r=>`<div class="xr${XS.sel.includes(r.n)||on.has(r.n)?' on':''}" data-a="xrow" data-n="${esc(r.n)}">${xIco(r.p)}<span class="xn"><b>${esc(r.n)}</b><small>${xnGet(r.n)?'<span class="xnk">메모</span>':''}${esc([r.p,
 r.s,r.e].filter(Boolean).join(' · '))}${on.has(r.n)?' · 추가됨':''}</small></span><button type="button" class="xh2${f.includes(r.n)?' on':''}" data-a="xheart" data-n="${esc(r.n)}" aria-label="즐겨찾기">${f.includes(r.n)?'♥':'♡'}</button></div>`).join('')||`<p class="empty">${XS.tab==='fav'?'하트를 누르면 여기에 모여요.':XS.tab==='my'?'+ 버튼으로 내 운동을 만들 수 있어요.':'찾는 운동이 없어요. 위의 + 버튼으로 직접 만들 수 있어요.'}</p>`;
 
 if(XS.q.trim()&&!XS.mk&&!a.some(r=>r.n.replace(/\s/g,'')===XS.q.replace(/\s/g,'')))el.innerHTML+=`<button type="button" class="xq2" data-a="xnew">‘${esc(XS.q.trim())}’ 내 운동으로 추가</button>`;
@@ -2505,7 +2517,7 @@ const chip=(v,t)=>`<button type="button" class="chip${XH.f===v?' on':''}" data-a
 const tag=r=>both?`<span class="xtag${r.pt?' pt':''}">${r.pt?'PT':'개인'}</span>`:'';
 let o=$('#xhp');if(!o){o=document.createElement('div');o.id='xhp';o.className='xp';document.body.appendChild(o)}o.hidden=false;
 o.innerHTML=`<div class="xh"><button type="button" class="xb" data-a="xhclose" aria-label="닫기">‹</button><b>${esc(n)}</b><span class="xb"></span>\
-</div><div class="xbody"><div class="xmeta">${xIco(info.p)}<span>${esc([info.p,info.s,info.e].filter(Boolean).join(' · ')||'기록 보기')}</span></div>\
+</div><div class="xbody"><div class="xmeta">${xIco(info.p)}<span>${esc([info.p,info.s,info.e].filter(Boolean).join(' · ')||'기록 보기')}</span></div>${xnBox(n,1)}\
 ${both?`<div class="chips xhf" role="group" aria-label="기록 구분">${chip('all','전체 '+all.length)}${chip('pt','PT '+nPT)}${chip('me','개인 운동 '+nMe)}</div>`:''}${cont}\
 <h3 class="sh3">추정 1RM 변화</h3>${best?`<div class="rm">최고 ${r10(best)}kg <small class="mut">(무게 × (1 + 횟수/30))</small></div>`:''}${svg||`\
 <p class="mut">${best?'기록이 2번 이상 쌓이면 그래프가 나와요.':'무게와 횟수를 기록하면 계산돼요.'}</p>`}<p class="mut" style="font-size:12px">추정값이에요. 무리해서 최대 중량을 시도하지 마세요.</p>\
@@ -2688,6 +2700,41 @@ if(a==='nball'){const r=await sb.from('notifications').update({read_at:at}).eq('
 const x=NBX.find(y=>String(y.id)===b.dataset.i);if(!x)return;if(!x.read_at){const r=await sb.from('notifications').update({read_at:at}).eq('id',x.id);if(r.error)throw r.error;x.read_at=at;NBN=NBX.filter(y=>!y.read_at).length;nbPaint()}
 const h=(x.url||'').split('#')[1];closeS();if(h&&!isStaff()&&location.hash!=='#'+h)location.hash='#'+h}catch(err){toast('처리하지 못했어요: '+(err.message||''))}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)nbCount()});
+</script>
+<script type="text/app">
+/* ===== 운동 메모(영구 메모칸, F-09 v1.10.0) =====
+   운동 이름마다 하나씩 붙는 메모. 큐잉(그날 기록에 붙는 메모)과 달리 지우기 전까지 남아요.
+   운동일지 종목 카드, 운동별 기록 화면 맨 위, 운동 고르기 목록("메모" 표시)에 보여요. 공유 이미지에는 넣지 않아요.
+   이름은 xRen()으로 바뀐 이름 기준으로 저장해서 옛 이름 기록에서도 같은 메모가 보여요. 고친 사람·시간은 DB 트리거가 채워요. */
+var XN={};
+function xnSet(rows){XN={};(rows||[]).forEach(r=>{if(r&&r.name&&r.note)XN[r.name]={t:r.note,by:r.updated_by||null,at:r.updated_at||null}})}
+const xnGet=n=>XN[xRen(n)]||XN[n]||null;
+function xnWho(o){if(!o||!o.at)return'';const d=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(o.at)),
+w=!o.by||o.by===(me&&me.id)?'내가':o.by===OID()?'회원이':'트레이너가';return`${w} ${md(d)}에 ${o.by&&o.at?'고침':'적음'}`}
+/* full: 운동별 기록 화면처럼 줄임 없이 다 보여 줄 때 */
+function xnBox(n,full){const o=xnGet(n),ro=isRO();
+if(!o)return ro?'':`<button type="button" class="xnb add" data-a="xnote" data-n="${esc(n)}"><span class="t">+ 메모 (이 운동에 늘 붙어 있어요)</span></button>`;
+const t=`<span class="t${full?'':' clip'}">${esc(o.t)}</span>`;
+return ro?`<div class="xnb">${t.replace(' clip','')}</div>`:`<button type="button" class="xnb" data-a="xnote" data-n="${esc(n)}">${t}<span class="e">고치기</span></button><div class="xnw">${esc(xnWho(o))}</div>`}
+function xnOpen(n){if(isRO())return;const o=xnGet(n);let m=$('#xnm');if(!m){m=document.createElement('div');m.id='xnm';m.className='xnm';document.body.appendChild(m)}
+m.dataset.n=n;m.hidden=false;m.innerHTML=`<div class="xnc" role="dialog" aria-label="${esc(n)} 메모"><b>${esc(n)} 메모</b><p class="mut">이 운동을 할 때마다 위에 떠 있어요. 비워서 저장하면 지워져요.</p>\
+<textarea id="xnt" rows="5" maxlength="1000" placeholder="예: 시트 3번, 가슴패드 2칸. 왼쪽 어깨 불편하면 그립 넓게">${esc(o?o.t:'')}</textarea>\
+<div class="xmb">${o?'<button type="button" class="cp" data-a="xndel">지우기</button>':'<button type="button" class="cp" data-a="xnx">취소</button>'}<button type="button" class="save" data-a="xnok">저장</button></div></div>`;
+setTimeout(()=>{const t=$('#xnt');if(t)t.focus()},50)}
+function xnClose(){const m=$('#xnm');if(m)m.hidden=true}
+function xnRedraw(){if($('#sets'))drawSets();const x=$('#xp');if(x&&!x.hidden)xList();const h=$('#xhp');if(h&&!h.hidden)xHist(XH.n,XH.f)}
+async function xnSave(n,t){const k=xRen(n),uid=OID();t=(t||'').trim().slice(0,1000);
+const r=t?await sb.from('exercise_notes').upsert({user_id:uid,name:k,note:t},{onConflict:'user_id,name'}):await sb.from('exercise_notes').delete().eq('user_id',uid).eq('name',k);
+if(r&&r.error)return toast('메모를 저장하지 못했어요: '+r.error.message);
+if(t)XN[k]={t,by:me&&me.id,at:new Date().toISOString()};else{delete XN[k];delete XN[n]}
+xnClose();xnRedraw();toast(t?'메모를 저장했어요':'메모를 지웠어요')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b){if(e.target.id==='xnm')xnClose();return}const a=b.dataset.a,m=$('#xnm');
+if(a==='xnote'){e.stopPropagation();return xnOpen(b.dataset.n)}
+if(!m||m.hidden)return;
+if(a==='xnx')return xnClose();
+if(a==='xnok')return xnSave(m.dataset.n,($('#xnt')||{}).value);
+if(a==='xndel')return xnSave(m.dataset.n,'')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=$('#xnm');if(m&&!m.hidden)xnClose()}});
 </script>
 <script type="text/app">
 /* 모든 파일이 불러와진 뒤 첫 화면을 그려요 */

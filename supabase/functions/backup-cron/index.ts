@@ -7,7 +7,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 // - 관리자 화면의 "자동 백업 받기"로 최근 파일을 내려받을 수 있어요(관리자만 읽기 가능).
 const TABLES = [
   "profiles", "goals", "ddays", "meal_logs", "workout_logs", "workout_sets", "workout_cardio", "body_logs",
-  "sleep_logs", "cycle_logs", "user_exercises", "lessons", "pt_packages", "pt_payments", "trainer_links",
+  "sleep_logs", "cycle_logs", "user_exercises", "exercise_notes", "lessons", "pt_packages", "pt_payments", "trainer_links",
   "trainer_notes", "trainer_holidays", "trainer_emails", "notif_prefs", "inquiries", "user_routines",
   "workout_media", "user_foods", "app_errors", "app_events",
 ];

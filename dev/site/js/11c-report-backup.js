@@ -32,7 +32,7 @@ else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.down
 catch(x){toast('저장하지 못했어요: '+(x.message||''))}finally{busy=false}});
 
 /* --- 관리자 전용: 전체 백업 내려받기 (자동 백업과 별개로, 기기에 한 부 더 받아 둘 때) --- */
-const BK_TABLES=['profiles','goals','ddays','meal_logs','workout_logs','workout_sets','workout_cardio','body_logs','sleep_logs','cycle_logs','user_exercises','lessons','pt_packages','pt_payments','trainer_links','trainer_notes','trainer_holidays','notif_prefs','inquiries','user_routines','workout_media','user_foods'];
+const BK_TABLES=['profiles','goals','ddays','meal_logs','workout_logs','workout_sets','workout_cardio','body_logs','sleep_logs','cycle_logs','user_exercises','exercise_notes','lessons','pt_packages','pt_payments','trainer_links','trainer_notes','trainer_holidays','notif_prefs','inquiries','user_routines','workout_media','user_foods'];
 function bkLast(){try{return localStorage.getItem('bk_last')||''}catch(e){return''}}
 /* 자동 백업(매일 03:00, 서버가 비공개 저장소에 7일치 보관)의 최근 결과. undefined=아직 안 읽음, null=기록 없음 */
 let BKA;
