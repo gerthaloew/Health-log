@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta name="build" content="6bfefb017a"><meta charset="utf-8">
+<html lang="ko"><head><meta name="build" content="f201a145cc"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>오늘 기록</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -377,6 +377,9 @@ body:has(.au)::before{z-index:41}
 .xnm{position:fixed;inset:0;z-index:70;background:rgba(10,20,16,.45);display:flex;align-items:flex-end;justify-content:center}.xnm[hidden]{display:none}
 .xnc{width:100%;max-width:560px;background:var(--sf);border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(0,0,0,.18)}
 .xnc>b{display:block;font-size:17px;color:var(--ink)}.xnc p{margin:2px 0 8px;font-size:13px}
+/* v1.10.1 회원 관리 위쪽 버튼 줄: 좁은 화면에서 오른쪽으로 넘치지 않게 줄바꿈 */
+.dtop>div{min-width:0}.dtop>span{flex-wrap:wrap;row-gap:2px;column-gap:4px!important;max-width:100%;min-width:0}
+@media (max-width:520px){.dtop>span{flex-basis:100%;margin-left:-8px}}
 </style>
 </head><body>
 <div id="auth" class="au"><div class="ap"><h1>건강 기록</h1><p class="mut">불러오는 중...</p></div></div>
@@ -393,7 +396,7 @@ body:has(.au)::before{z-index:41}
 <script type="text/app">
 /* 운영자 설정 — 아래 한 줄만 바꾸면 하단 안내, 개인정보처리방침, 이용약관의 문의 주소가 모두 바뀌어요 */
 const SUPPORT_EMAIL='gerthaloew@gmail.com';
-const APP_VER='1.10.0'; // 버전 규칙: 큰 기능이 늘면 가운데 숫자(1.2.0), 고치기만 하면 끝 숫자(1.1.1). 바꿀 때 CHANGELOG.md도 같이 적어요
+const APP_VER='1.10.1'; // 버전 규칙: 큰 기능이 늘면 가운데 숫자(1.2.0), 고치기만 하면 끝 숫자(1.1.1). 바꿀 때 CHANGELOG.md도 같이 적어요
 /* 알림(웹 푸시) 공개 키 — 공개돼도 되는 값이에요 */
 const PUSH_PUBLIC_KEY='BCt_7likF-ePk24B-e8nXKeFZQk5sZP21psMMjqeCCP4ZgPV0yz_prTkEM7gm0XyQPPmbooJlhzQwPVg3puxgWY';
 </script>
