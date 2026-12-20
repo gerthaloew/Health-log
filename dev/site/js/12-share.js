@@ -4,7 +4,8 @@ const SHCH='가간값강개거건검게겨계고공과관광구균그근글금�
 '맨머메면모목몬몸못무문미바박방배백버벅번벡벤벨변별보복볼부분불브블비사산삼상색서선설섭성세셀셉션소손숄수숫쉬슈스슴시식신실심쌓쓰아안알암앞앱약어언업없엉에여역영오와완외요용우운웃워원월웨웹위윗유으은을'+
 '음의이익인일입있잉자장저전점접정제존종주준줄중즈즐지직진질짐짜쪽창찾처첩체총최추춰취측치침카칼캔컨컬케코콘쿼크클키킥킹타탄택탠터테텍텐텝토톡통투트특튼티틸파판팔퍼페펙펜펼평포폰표푸풀프플핀필하한할항해'+
 '핵했행허헤형화회횟후휠힙';
-const SHF='"Gowun Dodum","Noto Sans KR","Apple SD Gothic Neo",system-ui,sans-serif',SHJ='"Jua","Gowun Dodum","Apple SD Gothic Neo",system-ui,sans-serif';
+/* 공유 이미지 글꼴: 앱과 같은 Pretendard. SHJ(제목용)는 끝에 공백을 둬서 SHF와 구분하고, 굵기를 안 주면 700으로 그려요 */
+const SHF='"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif',SHJ='"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",system-ui,sans-serif ';
 const SHK={'웨이트':null,'유산소':'#8FA8FF','요가':'#FFC15E','필라테스':'#7ED6B0','기타':'#B8A9C9'};
 let shUrls=[],shFiles=[];
 function shHex(v){const c=document.createElement('canvas').getContext('2d');c.fillStyle='#E8668B';c.fillStyle=v||'#E8668B';return c.fillStyle}
@@ -15,8 +16,8 @@ function shWrap(c,t,w){const o=[];String(t).split('\n').forEach(p=>{let l='';for
 const shTitle=x=>{const b=(x.b||[]).filter(p=>p!=='유산소'&&p!=='필라테스'),k=wt(x);return(k.length?k.join('·'):'운동')+(b.length?' · '+b.join('·'):'')};
 const shClock=v=>{const d=new Date(v);return isNaN(d)?'':new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'numeric',minute:'2-digit',hour12:true}).format(d)},shTime=x=>shClock(x.st||x.ts);
 /* 글자를 세로 가운데에 맞춰 그려요(cy=가운데 높이): '가' 글자의 실제 높이로 폰트마다 다른 위아래 여백을 보정 */
-const shTM=(c,t,x,cy,sz,col,al,f,w)=>{c.font=(w||400)+' '+sz+'px '+(f||SHF);c.textBaseline='alphabetic';const m=c.measureText('가'),o=(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2;c.fillStyle=col;c.textAlign=al||'left';c.textBaseline='alphabetic';c.fillText(t,x,cy+o);c.textBaseline='top'};
-const shT=(c,t,x,y,sz,col,al,f,w)=>{c.font=(w||400)+' '+sz+'px '+(f||SHF);c.fillStyle=col;c.textAlign=al||'left';c.fillText(t,x,y)};
+const shTM=(c,t,x,cy,sz,col,al,f,w)=>{c.font=(w||(f===SHJ?700:400))+' '+sz+'px '+(f||SHF);c.textBaseline='alphabetic';const m=c.measureText('가'),o=(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2;c.fillStyle=col;c.textAlign=al||'left';c.textBaseline='alphabetic';c.fillText(t,x,cy+o);c.textBaseline='top'};
+const shT=(c,t,x,y,sz,col,al,f,w)=>{c.font=(w||(f===SHJ?700:400))+' '+sz+'px '+(f||SHF);c.fillStyle=col;c.textAlign=al||'left';c.fillText(t,x,y)};
 /* 운동 종류별 칼로리: 유산소 기록은 유산소로, 나머지는 고른 종류로 */
 function shSplit(x){const cs=(x.cardio||[]).reduce((t,c)=>t+(+c.k||0),0),k=wt(x),o=k.filter(v=>v!=='유산소'),rest=Math.max(0,(+x.k||0)-cs),r={};
 if(cs)r['유산소']=cs;if(rest)r[o.length?o.join('·'):k.includes('유산소')?'유산소':'운동']=(r[o.length?o.join('·'):k.includes('유산소')?'유산소':'운동']||0)+rest;return r}
@@ -58,7 +59,7 @@ if(st.length){const w=(SHI-16*(st.length-1))/st.length;st.forEach((s,i)=>{const 
 L.forEach(x=>{let ind=0;
  if(!one){y+=40;c.setLineDash([12,9]);c.strokeStyle=ln;c.lineWidth=3;c.beginPath();c.moveTo(X,y);c.lineTo(X+SHI,y);c.stroke();c.setLineDash([]);y+=34;
   const tm=shTime(x),ox=tm?X+112:X;ind=tm?112:0;if(tm){c.font='400 24px '+SHF;const tl=tm.split(' ');T(tl[0],X,y+2,24,MUT);T(tl.slice(1).join(' '),X,y+30,24,MUT)}
-  T(shFit((c.font='400 42px '+SHJ,c),shTitle(x),SHI-ox+X-190),ox,y,42,INK,'left',SHJ);T(' kcal',X+SHI,y+14,22,MUT,'right');c.font='400 22px '+SHF;const kw=c.measureText(' kcal').width;T(String(x.k||0),X+SHI-kw,y+3,34,ac,'right',SHJ);y+=62}
+  T(shFit((c.font='700 42px '+SHJ,c),shTitle(x),SHI-ox+X-190),ox,y,42,INK,'left',SHJ);T(' kcal',X+SHI,y+14,22,MUT,'right');c.font='400 22px '+SHF;const kw=c.measureText(' kcal').width;T(String(x.k||0),X+SHI-kw,y+3,34,ac,'right',SHJ);y+=62}
  const sp=shSplit(x),b=[];if(!one){const g=(x.g||[]).map(v=>v==='PT'?wName(x):v);b.push(...g);if(x.c)b.push('컨디션 '+x.c)}
  const m=wMin(x);if(m&&!one)b.push(mTxt(m));if(x.hr)b.push('평균 심박 '+x.hr);if(x.ef)b.push('강도 '+effLbl(x.ef));if(x.di)b.push('거리 '+x.di+'km');if(!one&&sp['유산소']&&Object.keys(sp).length>1)b.push(Object.keys(sp).sort((p,q)=>(p==='유산소')-(q==='유산소')).map(k=>k+' '+sp[k]).join(' + '));
  if(b.length){c.font='400 24px '+SHF;shWrap(c,b.join(' · '),SHI-ind).forEach(l=>{T(l,X+ind,y,24,MUT);y+=34});y+=10}
@@ -96,7 +97,7 @@ if(D.ms.length){shRR(c,X,y+3,12,34,6);c.fillStyle=ac;c.fill();T('식사',X+26,y,
   c.font='400 18px '+SHF;const gt=q[3]?' /'+q[3]+'g':' g',gw=c.measureText(gt).width;T(gt,X+SHI-26,yy+3,18,MUT,'right');T(String(v),X+SHI-26-gw,yy-3,24,INK,'right',SHF,900)});y+=52+mc.length*42+14;
  const cw=(SHI-14)/2,N=q=>Math.min(3,q.a.length)+(q.a.length>3?1:0),H=q=>76+N(q)*40;
  const dc=(q,x,yy,h)=>{const it=q.a.slice(0,3),more=q.a.length-it.length;shRR(c,x,yy,cw,h,22);c.strokeStyle=ln;c.lineWidth=2;c.stroke();
-  T(q.t,x+18,yy+14,30,INK,'left',SHJ);c.font='400 30px '+SHJ;const nw=c.measureText(q.t).width;if(mtOn())T(shClock(q.ts),x+18+nw+10,yy+23,19,MUT);
+  T(q.t,x+18,yy+14,30,INK,'left',SHJ);c.font='700 30px '+SHJ;const nw=c.measureText(q.t).width;if(mtOn())T(shClock(q.ts),x+18+nw+10,yy+23,19,MUT);
   c.font='400 17px '+SHF;const kw=c.measureText(' kcal').width;T(' kcal',x+cw-18,yy+22,17,MUT,'right');T(String(Math.round(q.m.k)),x+cw-18-kw,yy+15,26,ac,'right',SHJ);
   let iy=yy+60;it.forEach(m=>{c.fillStyle=ln;c.fillRect(x+18,iy-4,cw-36,2);c.font='400 21px '+SHF;T(shFit(c,m.n+(m.amt?' '+m.amt:''),cw-36-64),x+18,iy+6,21,INK);T(String(Math.round(m.k)),x+cw-18,iy+8,19,MUT,'right');iy+=40});
   if(more){c.fillStyle=ln;c.fillRect(x+18,iy-4,cw-36,2);T('외 '+more+'개',x+18,iy+8,18,MUT)}};
@@ -110,13 +111,13 @@ T('건강 기록 앱'+(P.pg?' · '+P.pg:''),X+SHI,y+8,22,MUT,'right');
 const dt=new Date(P.day+'T00:00:00');T(dt.getFullYear()+'년 '+(dt.getMonth()+1)+'월 '+dt.getDate()+'일 ('+SHD[dt.getDay()]+')',X,y,28,MUT);y+=42;T('식사 사진',X,y,60,INK,'left',SHJ);y+=88;
 const w=(SHI-16)/2;P.ph.forEach((q,i)=>{const x=X+(i%2)*(w+16),yy=y+Math.floor(i/2)*(w+16),bm=P.imgs[q.m.id];
  c.save();shRR(c,x,yy,w,w,26);c.clip();c.fillStyle=bgc;c.fillRect(x,yy,w,w);if(bm){const s=Math.max(w/bm.width,w/bm.height),dw=bm.width*s,dh=bm.height*s;c.drawImage(bm,x+(w-dw)/2,yy+(w-dh)/2,dw,dh)}c.restore();
- const lb=mtOn()?q.t+' · '+shClock(q.ts):q.t;c.font='400 24px '+SHJ;const lw=c.measureText(lb).width+32;shRR(c,x+14,yy+w-58,lw,44,22);c.fillStyle='rgba(74,58,64,.68)';c.fill();T(lb,x+30,yy+w-50,24,'#fff','left',SHJ)});
+ const lb=mtOn()?q.t+' · '+shClock(q.ts):q.t;c.font='700 24px '+SHJ;const lw=c.measureText(lb).width+32;shRR(c,x+14,yy+w-58,lw,44,22);c.fillStyle='rgba(74,58,64,.68)';c.fill();T(lb,x+30,yy+w-50,24,'#fff','left',SHJ)});
 return y+Math.ceil(P.ph.length/2)*(w+16)-16+SHP+SHM}
 async function shRender(draw,P){const sc=document.createElement('canvas');sc.width=SHW;sc.height=100;const H=Math.ceil(draw(sc.getContext('2d'),P)),cv=document.createElement('canvas');cv.width=SHW;cv.height=H;P.H=H;draw(cv.getContext('2d'),P);const bl=await new Promise(r=>cv.toBlob(r,'image/png'));if(!bl)throw 0;return bl}
 async function shMealImgs(ms){const im={};for(const g of ms){if(!g.img)continue;try{const r=await fetch(g.img);if(r.ok)im[g.id]=await createImageBitmap(await r.blob())}catch(e){}}return im}
 /* mode 없음=운동 이미지만, 'day'=요약+운동, 'meal'=식사 요약만 */
 async function shMake(list,day,mode){const D=mode?shDayData(day):null;if(mode==='meal'&&!D.ms.length)return toast('내보낼 식사 기록이 없어요');if(mode==='day'&&!D.ms.length&&!list.length&&!D.w0&&!D.sl)return toast('내보낼 기록이 없어요');if(!mode&&!list.length)return toast('내보낼 운동 기록이 없어요');toast('이미지 만드는 중…');
-try{try{await Promise.all(['400 20px "Jua"','400 20px "Gowun Dodum"','700 20px "Gowun Dodum"'].map(f=>document.fonts.load(f,SHCH+'0123456789 kg×'+JSON.stringify(list.map(x=>({...x,media:0})))+(D?D.ms.map(m=>m.n+m.t+(m.it||[]).map(i=>i.n).join('')).join('')+'아침점심저녁간식오전오후외개목표달성어제대비기록하루오늘의식사탄수단백질지방':''))))}catch(e){}
+try{try{await Promise.all(['400 20px "Pretendard Variable"','700 20px "Pretendard Variable"','900 20px "Pretendard Variable"'].map(f=>document.fonts.load(f,SHCH+'0123456789 kg×'+JSON.stringify(list.map(x=>({...x,media:0})))+(D?D.ms.map(m=>m.n+m.t+(m.it||[]).map(i=>i.n).join('')).join('')+'아침점심저녁간식오전오후외개목표달성어제대비기록하루오늘의식사탄수단백질지방':''))))}catch(e){}
 const ac=shHex(getComputedStyle(document.documentElement).getPropertyValue('--pine').trim()),out=[],two=mode==='day'&&list.length>0,imgs=D?await shMealImgs(D.ms):{},ph=D?D.g.filter(q=>imgs[q.m.id]):[],ch=[];const np=Math.ceil(ph.length/6),per=Math.ceil(ph.length/(np||1));for(let i=0;i<ph.length;i+=per)ch.push(ph.slice(i,i+per));
 const tot=(D?1:0)+ch.length+(!mode||two?1:0),pl=n=>tot>1?n+'/'+tot:'';let n=0;
 if(D)out.push(await shRender(shDrawDay,{D,day,ac,imgs,title:mode==='meal'?'오늘의 식사':day===baseDay()?'오늘의 기록':'하루 기록',pg:pl(++n)}));

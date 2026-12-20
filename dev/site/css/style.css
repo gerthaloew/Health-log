@@ -2,7 +2,7 @@
 
 
 *{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 "Gowun Dodum",system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 "Pretendard Variable",system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums}
 button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
 main{max-width:480px;margin:0 auto;padding:8px 16px 130px}
 .top h1{font-size:22px;margin:10px 0 2px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
@@ -102,7 +102,7 @@ main.wsearching>:not(.top):not(#wsb):not(#wres){display:none}main:not(.wsearchin
 .hint{font-size:12px;color:var(--mut);margin:0 0 6px}
 
 /* ===== 귀여운 테마 ===== */
-h1,h2,h3,.big,.rc b,.calc b{font-family:"Jua","Gowun Dodum",system-ui,sans-serif;font-weight:400}
+h1,h2,h3,.big,.rc b,.calc b{font-family:"Pretendard Variable",system-ui,sans-serif;font-weight:400}
 .card{border-radius:20px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
 .chip{border-radius:99px}.calc{border-radius:20px}
 .save,.cp{border-radius:99px}
@@ -210,7 +210,7 @@ body:has(#auth) .sh{z-index:60}
 .wsec{margin:16px 0 8px;font-size:15px}
 .wvol{background:var(--pt);border-radius:18px;text-align:center;padding:12px 0;margin:12px 0 4px}.wvol small{color:var(--tt);font-weight:700;font-size:13px}.wvol div{font-size:34px;font-weight:800;color:var(--tt);line-height:1.25}.wvol div span{font-size:16px}
 .exc{border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}
-.exh{display:flex;align-items:center;gap:10px}.exh .no{width:28px;height:28px;border-radius:50%;background:var(--pine);color:var(--onp);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}.exh .n{flex:1;font-family:"Jua","Gowun Dodum",system-ui,sans-serif;font-weight:400;font-size:17px}.exh .n small{display:block;color:var(--mut);font-weight:400;font-size:12px}
+.exh{display:flex;align-items:center;gap:10px}.exh .no{width:28px;height:28px;border-radius:50%;background:var(--pine);color:var(--onp);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}.exh .n{flex:1;font-family:"Pretendard Variable",system-ui,sans-serif;font-weight:400;font-size:17px}.exh .n small{display:block;color:var(--mut);font-weight:400;font-size:12px}
 .rm{color:var(--mut);font-size:12px;margin:6px 0}
 .wtb{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}.wtb th{background:var(--bg);color:var(--mut);font-weight:500;padding:7px;font-size:12px}.wtb th:first-child{border-radius:10px 0 0 10px}.wtb th:last-child{border-radius:0 10px 10px 0}.wtb td{text-align:center;padding:9px 6px;border-bottom:1px solid var(--line)}.wtb tr:last-child td{border-bottom:0}.wtb td.s{color:var(--mut)}
 .wmemo{background:var(--bg);border-radius:14px;padding:12px;font-size:13px;line-height:1.55;white-space:pre-wrap}
