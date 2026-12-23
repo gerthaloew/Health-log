@@ -16,12 +16,17 @@ with sync_playwright() as p:
         print('기본 단위',n,pg.evaluate(f"stepFor('{n}')"),'(부위',pg.evaluate(f"partOf('{n}')")+')')
     pg.evaluate("localStorage.clear()");pg.click('[data-g=wb] [data-v=하체]');pg.click('#exq [data-n=스쿼트]') if pg.locator('#exq [data-n=스쿼트]').count() else pg.evaluate("addEx('스쿼트')")
     print('스쿼트 버튼:',pg.inner_text('.stk'),'| + 누르면:',end=' ')
-    pg.click('[data-a=stp][data-f=w][data-s="5"]');print(pg.evaluate("wd.ex[0].sets[0].w"))
-    pg.click('.stk');print('단위 탭 -> ',pg.inner_text('.stk'),'(1→2.5→5→10 순서)')
+    pg.click('[data-a=stp][data-f=w][data-s="10"]');print(pg.evaluate("wd.ex[0].sets[0].w"))
+    pg.click('.stk');print('단위 탭 -> ',pg.inner_text('.stk'),'(1→2→2.5→3.5→5→7→10 순서)')
     pg.click('.stk');pg.click('.stk');print('두 번 더 ->',pg.inner_text('.stk'),'| 저장됨:',pg.evaluate("stepMap()"))
     # 기록에서 알아내기
     pg.evaluate("localStorage.clear();S.workouts=[{id:'a',d:'2026-11-01',y:['웨이트'],g:[],b:['어깨'],sets:[{n:'덤벨 숄더프레스',w:10,r:10,dn:0},{n:'덤벨 숄더프레스',w:12.5,r:10,dn:0},{n:'덤벨 숄더프레스',w:15,r:10,dn:0},{n:'덤벨 숄더프레스',w:17.5,r:10,dn:0},{n:'덤벨 숄더프레스',w:20,r:8,dn:0},{n:'덤벨 숄더프레스',w:22.5,r:8,dn:0}],cardio:[]}]")
     print('기록에서 알아낸 단위(어깨인데 2.5):',pg.evaluate("stepFor('덤벨 숄더프레스')"))
+    # 실제 기록 모양: 핀 머신 7kg 칸, 원판 10kg, 덤벨 2kg, 드롭세트는 빼고 계산, 기록 없으면 기구별 기본값
+    r=pg.evaluate("""(()=>{localStorage.clear();const T={'이너타이(힙 어덕션)':[47,54,61,61],'스쿼트 프레스':[40,50,60,70,70],'투암 덤벨 로우':[8,10,12,12],'리어델트 플라이':[12,14.5,17,17],'파워 레그프레스':[20,40,60,60],'어시스트 풀 업':[61,57.5,54,54]};
+S.workouts=[{id:'z',d:'2026-11-01',y:['웨이트'],g:[],b:['하체'],cardio:[],sets:Object.keys(T).flatMap(n=>T[n].map((w,i)=>({n,no:i+1,w,r:15,dn:0}))).concat([{n:'스쿼트 프레스',no:5,w:69,r:5,dn:1}])}];
+return Object.keys(T).concat(['스쿼트','불가리안 스플릿 스쿼트','케이블 익스텐션']).map(stepFor)})()""")
+    print('기록·기구별 단위:',r);assert r==[7,10,2,2.5,10,3.5,10,1,2.5],r
     # 이름
     pg.evaluate("S.workouts=[{id:'p',d:S.lessons[1].d,y:[],g:['PT'],b:['하체'],sets:[],cardio:[],n:'스쿼트'},{id:'q',d:'2026-11-01',y:['웨이트'],g:['개인 운동'],b:['하체','어깨'],sets:[],cardio:[]},{id:'r',d:'2026-11-02',y:['유산소'],g:[],b:['유산소'],sets:[],cardio:[]},{id:'s',d:'2026-11-03',y:[],g:['PT'],b:['등'],sets:[],cardio:[]}]")
     print('이름:',pg.evaluate("S.workouts.map(wName)"))
