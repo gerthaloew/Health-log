@@ -51,6 +51,7 @@ document.addEventListener('click',e=>{if(!inSp(e))return;if(e.target.closest('.c
 new MutationObserver(()=>{dirty=false;rmPill()}).observe(sp,{childList:true});
 new MutationObserver(()=>{if(!sh.hidden){rmPill()}else if(!stashing){dirty=false;rmPill()}}).observe(sh,{attributes:true,attributeFilter:['hidden']});
 function stash(){
+  if(sp.querySelector('[data-ws]')){wsDone(true);return true} // 운동일지는 자동 저장이라 묻지 않고 저장하고 닫아요
   if(!dirty||sp.querySelector('input[type=password],#thm,[data-a=hrng]'))return false;
   stashing=true;sh.hidden=true;setTimeout(()=>{stashing=false},0);
   rmPill();const p=document.createElement('div');p.id='resume';
