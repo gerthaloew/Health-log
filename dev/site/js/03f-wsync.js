@@ -52,7 +52,7 @@ if(w.id&&w.base&&J(doc)===J(w.base))return wsPill('ok');
 if(!navigator.onLine){wsKeep(w,doc);return wsPill('off')}
 w.saving=true;wsPill('ing');
 try{const r=await sb.rpc('save_workout',{p_id:w.id||w.pid,p_user:w.uid,p_date:w.d,p_rev:w.rev,p_log:doc.log,p_sets:doc.sets,p_cardio:doc.cardio});if(r.error)throw r.error;const v=r.data||{};
-if(v.ok){const nw=!w.id;w.id=w.id||w.pid;w.rev=v.rev;w.base=doc;wsKeepClear(w.id);const x=wsPut(xFromDoc(w,doc));if(nw)wDraftClear();w.saved=x;if(WS===w)wsPill('ok')}
+if(v.ok){const nw=!w.id;w.id=w.id||w.pid;w.rev=v.rev;w.base=doc;wsKeepClear(w.id);const x=wsPut(xFromDoc(w,doc));if(nw){wDraftClear();if(WS===w)wPlanSave(w.id)}w.saved=x;if(WS===w)wsPill('ok')}
 else if(v.gone){w.saving=false;return wsGone(w)}
 else{w.saving=false;await wsPull(true);w.again=true}}
 catch(e){wsKeep(w,doc);if(e&&e.code){w.err=1;toast(saveErr(e))}else setTimeout(()=>{if(WS===w)wsSave()},5000);if(WS===w)wsPill('off')}
@@ -68,19 +68,24 @@ if(J(M)!==J(L))wApply(M,chg);
 if(chg.length||J(B.log)!==J(R.log))toast(who+' '+(chg.length?chg[0].n+' '+chg[0].no+'세트를':'기록을')+' 고쳤어요');
 if(J(M)!==J(R))wsKick();else wsPill('ok')}
 function wsGone(w){if(WS===w)WS=null;wsKeepClear(w.id||w.pid);S.workouts=S.workouts.filter(y=>String(y.id)!==String(w.id));toast('다른 기기에서 지운 기록이에요');closeS();render()}
+/* 아직 무게·횟수를 안 쓴 종목과 세트: 서버에는 안 올라가니 다시 그릴 때와 이 기기 보관(wplan)에서 살려요 */
+const wEmp=s=>!String(s.w).trim()&&!String(s.r).trim(),plKey=id=>'wplan:'+id;
+function exKeep(ex0){ex0.forEach((e,i)=>{const m=wd.ex.find(q=>q.n===e.n);if(!m){if(e.sets.every(wEmp))wd.ex.splice(Math.min(i,wd.ex.length),0,e)}else if(e.sets.length>m.sets.length)m.sets.push(...e.sets.slice(m.sets.length).filter(wEmp))})}
+function wPlanSave(id){try{if(wd.ex.some(e=>e.sets.some(wEmp)))localStorage.setItem(plKey(id),J({t:Date.now(),ex:wd.ex}));else localStorage.removeItem(plKey(id))}catch(_){}}
+function wPlanClear(id){try{localStorage.removeItem(plKey(id))}catch(_){}}
+function wPlanLoad(id){try{const p=JSON.parse(localStorage.getItem(plKey(id))||'null');if(!p)return;if(Date.now()-p.t>3*864e5)return wPlanClear(id);exKeep(p.ex)}catch(_){}}
 /* 합친 내용으로 다시 그리되, 내가 막 추가한 빈 종목·세트, 펼침, 스크롤, 입력 중인 칸은 그대로 */
 function wApply(doc,chg){const w=WS,sh=$('#sh'),sp=$('#sp'),y1=sh.scrollTop,y2=sp.scrollTop,a=document.activeElement,fd=$('#wfold'),open=fd&&fd.open,ex0=wd.ex;
 let key=null,cs=null;if(a&&sp.contains(a)&&a!==document.body){key=a.id?'#'+a.id:['data-f','data-i','data-j','data-k','data-c','data-cue','data-df'].filter(t=>a.hasAttribute(t)).map(t=>'['+t+'="'+a.getAttribute(t)+'"]').join('');try{cs=a.selectionStart}catch(_){}}
 w.applying=true;try{wForm(xFromDoc(w,doc))}finally{w.applying=false}
-const emp=s=>!String(s.w).trim()&&!String(s.r).trim();
-ex0.forEach((e,i)=>{const m=wd.ex.find(q=>q.n===e.n);if(!m){if(e.sets.every(emp))wd.ex.splice(Math.min(i,wd.ex.length),0,e)}else if(e.sets.length>m.sets.length)m.sets.push(...e.sets.slice(m.sets.length).filter(emp))});
-drawSets();const f2=$('#wfold');if(f2&&open)f2.open=true;sh.scrollTop=y1;sp.scrollTop=y2;
+exKeep(ex0);drawSets();const f2=$('#wfold');if(f2&&open)f2.open=true;sh.scrollTop=y1;sp.scrollTop=y2;
 if(key){const b=sp.querySelector(key);if(b){b.focus({preventScroll:true});try{if(cs!=null)b.setSelectionRange(cs,cs)}catch(_){}}}
 chg.forEach(c=>{const i=wd.ex.findIndex(q=>q.n===c.n),k=$('#sets [data-a=skind][data-i="'+i+'"][data-j="'+(c.no-1)+'"]'),r=k&&k.closest('.sr');if(r){r.classList.add('hl');setTimeout(()=>r.classList.remove('hl'),1600)}})}
-/* 완료: 남은 저장을 마치고 닫아요 */
-async function wsDone(){const w=WS;if(!w)return closeS();w.force=true;await wsSave();for(let i=0;i<50&&w.saving;i++)await new Promise(r=>setTimeout(r,100));
+/* 완료: 남은 저장을 마치고 닫아요. 창 바깥을 눌러 닫을 때(auto)도 같고, 아무것도 안 바꾼 새 일지는 만들지 않고 빈 종목은 이 기기에 남겨 둬요 */
+async function wsDone(auto){const w=WS;if(!w)return closeS();if(w.fin)return;w.fin=true;if(auto)wDraftSave();w.force=!auto||(!wd.ex.length&&J(wDoc())!==wDoc0);await wsSave();for(let i=0;i<50&&w.saving;i++)await new Promise(r=>setTimeout(r,100));
 const doc=wsLive()?wDoc():null,ok=w.id&&(!doc||J(doc)===J(w.base));
-if(!w.id&&!w.pid){WS=null;wDraftClear();return closeS()}
+if(!w.id&&!w.pid){WS=null;if(!auto)wDraftClear();else if(wd.ex.length)toast('이 기기에 저장했어요. 운동 기록을 다시 열면 이어져요');return closeS()}
+if(!auto&&w.id)wPlanClear(w.id);
 if(w.isNew&&w.saved)prCheck(w.saved);WS=null;
 if(!ok&&!w.err)toast('인터넷이 연결되면 자동으로 올릴게요');else if(ok)toast('저장했어요');
 if(w.isNew){dayBy.workouts=w.d;closeS();if(location.hash==='#workouts')render();else location.hash='#workouts'}else{closeS();render()}}

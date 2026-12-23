@@ -35,10 +35,11 @@ $('#sp').innerHTML=
   `<label style="margin-top:14px">특이사항<textarea id="f_nt" rows="3" placeholder="메모할 내용이 있으면 적어요">`+
   `${x?esc(x.notes||''):''}</textarea></label>`+
   `</details>`+
-  `${x?`<button class="save" data-a="uwork" data-i="${x.id}" data-cl="1">완료</button>`:'<button class="save" data-a="save" data-k="workout2" data-cl="1">완료</button>'}`;if(!x)wRestore();if(!x)wPreApply();refreshEx();drawMain();drawSets();drawCd();kTot();dTot();drawQex();wSum();$('#sh').hidden=false;if(!(WS&&WS.applying))wsOpen(x)}
+  `${x?`<button class="save" data-a="uwork" data-i="${x.id}" data-cl="1">완료</button>`:'<button class="save" data-a="save" data-k="workout2" data-cl="1">완료</button>'}`;if(!x){wDoc0=J(wDoc());wRestore();wPreApply()}else if(!(WS&&WS.applying))wPlanLoad(x.id);refreshEx();drawMain();drawSets();drawCd();kTot();dTot();drawQex();wSum();$('#sh').hidden=false;if(!(WS&&WS.applying))wsOpen(x)}
 /* 쓰던 운동 기록 임시저장: 새 기록을 쓰다 창을 닫아도 이 기기에 남겨 두고, 다시 열면 불러와요. 저장하면 지워져요 */
+let wDoc0='';
 const wdKey=()=>'wdraft:'+OID()+':'+day,wdIds=['k','tm','dh','dm','ds','hr','ef','di','nt'];
-function wDraftSave(){try{if($('#sh').hidden||!$('.save[data-k=workout2]')||(WS&&WS.id))return;const d={t:Date.now(),wd:{main:wd.main,ex:wd.ex,cd:wd.cd},g:{},f:{}};['wy','wg','wb','wc'].forEach(g=>d.g[g]=gv(g));wdIds.forEach(i=>{const e=$('#f_'+i);if(e)d.f[i]=e.value});
+function wDraftSave(){try{if($('#sh').hidden)return;if(wsLive()&&WS.id)return wPlanSave(WS.id);if(!$('.save[data-k=workout2]'))return;const d={t:Date.now(),wd:{main:wd.main,ex:wd.ex,cd:wd.cd},g:{},f:{}};['wy','wg','wb','wc'].forEach(g=>d.g[g]=gv(g));wdIds.forEach(i=>{const e=$('#f_'+i);if(e)d.f[i]=e.value});
 if(!wd.ex.length&&!(d.f.nt||'').trim()&&!wd.cd.some(c=>c.n||c.t||c.k))return localStorage.removeItem(wdKey());localStorage.setItem(wdKey(),JSON.stringify(d))}catch(_){}}
 function wDraftClear(){try{localStorage.removeItem(wdKey())}catch(_){}}
 function wRestore(){try{const d=JSON.parse(localStorage.getItem(wdKey())||'null');if(!d||Date.now()-d.t>3*864e5)return;wd.main=d.wd.main||[];wd.ex=d.wd.ex||[];wd.cd=d.wd.cd||[];

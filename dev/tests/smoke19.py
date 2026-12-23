@@ -15,13 +15,7 @@ with sync_playwright() as p:
     # 2) 아무것도 안 쓴 팝업은 그냥 닫힘
     pg.evaluate("closeS();sheet('meal')");pg.evaluate("document.querySelector('#sh').dispatchEvent(new MouseEvent('click',{bubbles:true}))")
     print('빈 팝업은 바로 닫힘:',pg.evaluate("document.querySelector('#sh').hidden"),'| 이어쓰기 없음:',pg.locator('#resume').count()==0)
-    # 3) 운동 기록: 세트 입력 후 바깥 탭 -> 유지
-    pg.evaluate("wForm()");pg.click('[data-g=wy] [data-v=웨이트]');pg.wait_for_timeout(100)
-    pg.evaluate("document.querySelector('#wfold').open=true");pg.fill('#f_k','120');pg.evaluate("wd.ex.push({n:'스쿼트',sets:[{w:'60',r:'10'}]});drawSets()")
-    pg.click('#sets [data-a=addset]') if pg.locator('#sets [data-a=addset]').count() else None
-    pg.keyboard.press('Escape')
-    print('Esc 후 숨김:',pg.evaluate("document.querySelector('#sh').hidden"),'| 이어쓰기:',pg.locator('#resume').count())
-    pg.click('#resume [data-r=go]');print('운동 칼로리 유지:',pg.input_value('#f_k'),'| 세트 유지:',pg.evaluate("wd.ex.length+'종목 '+wd.ex[0].sets.length+'세트'"))
+    # 3) 운동 기록은 자동 저장이라 이어쓰기가 안 떠요 (자세한 시험은 smoke64)
     # 4) 저장/닫기로 끝내면 이어쓰기 안 남음
     pg.evaluate("closeS()");print('닫기 후 이어쓰기 없음:',pg.locator('#resume').count()==0)
     # 5) 이어쓰기 중 새 팝업 열면 버튼 정리
