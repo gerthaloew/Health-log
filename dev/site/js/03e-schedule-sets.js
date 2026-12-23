@@ -86,13 +86,19 @@ function autoPT(){const l=ptOn(day);if(!l)return null;if(day<baseDay())return l;
 /* 수업 일정 종류 → 운동 종류. 그날(오늘이면 수업 1시간 전~끝난 뒤 4시간) 수업이 있으면 자동으로 골라 줘요 */
 const LK={PT:'웨이트',OT:'웨이트','요가':'요가','필라테스':'필라테스','기타':'기타'};
 function autoLs(){const a=lessonsOn(day);if(day<baseDay())return a;if(day>baseDay())return[];const n=sp(new Date().toISOString()),t=n.h*60+n.m;return a.filter(l=>t>=l.h*60+l.m-60&&t<=l.h*60+l.m+240)}
-/* ===== 종목별 증량 단위: 직접 바꾼 값 > 내 기록에서 알아낸 값 > 근육 크기별 기본값(하체 5kg, 등·가슴 2.5kg, 어깨·팔·복근 1kg) ===== */
-const STEPS=[1,2.5,5,10];
-const stepKey=()=>'wstep_'+OID();
+/* ===== 종목별 증량 단위: 직접 바꾼 값 > 내 기록에서 실제로 올리고 내린 간격 > 기구별 기본값 ===== */
+/* 3.5·7은 핀 머신(한 칸 7kg, 반 칸 3.5kg), 1·2는 덤벨이에요 */
+const STEPS=[1,2,2.5,3.5,5,7,10];
+const stepKey=()=>'wstep2_'+OID();
 function stepMap(){try{const o=JSON.parse(localStorage.getItem(stepKey())||'{}'),r={};Object.keys(o).forEach(k=>r[xRen(k)]=o[k]);return r}catch(e){return{}}}
-function stepFor(n){const m=stepMap();if(m[n])return+m[n];const w=[];(S.workouts||[]).forEach(x=>(x.sets||[]).forEach(s=>{if(s.n===n&&+s.w>0)w.push(+s.w)}));
-if(w.length>=6){const k=[10,5,2.5,1].find(s=>w.every(v=>Math.abs(v/s-Math.round(v/s))<1e-9));if(k)return k}
-const p=partOf(n);if(!p)return/레그/.test(n)?2.5:/레터럴|레이즈|컬|킥백|익스텐션|리어|페이스|플라이/.test(n)?1:2.5;return p==='하체'?5:p==='등'||p==='가슴'?2.5:p==='어깨'||p==='팔'||p==='복근'?1:2.5}
+/* 최근 8번의 기록에서 세트 사이 무게 간격을 모아, 3분의 1 넘게 쓴 간격 중 가장 작은 것을 골라요(드롭세트 제외, 10kg 넘는 간격은 10kg) */
+function stepLog(n){const c={};let t=0;(S.workouts||[]).filter(x=>(x.sets||[]).some(s=>s.n===n&&+s.w>0)).sort((a,b)=>a.d<b.d?1:-1).slice(0,8).forEach(x=>{
+const w=x.sets.filter(s=>s.n===n&&+s.w>0&&!(s.dn>0)).sort((a,b)=>(a.no||0)-(b.no||0)).map(s=>+s.w);
+w.forEach((v,i)=>{const g=i?Math.min(10,Math.abs(v-w[i-1])):0;if(!g)return;const k=STEPS.reduce((a,s)=>Math.abs(s-g)<Math.abs(a-g)?s:a);c[k]=(c[k]||0)+1;t++})});
+return STEPS.find(s=>c[s]>t/3)||0}
+function stepFor(n){const m=stepMap();if(m[n])return+m[n];const k=stepLog(n);if(k)return k;
+const p=partOf(n),q=((xInfo(n)||{}).e||'').split('/')[0];if(q==='덤벨')return 1;if(q==='바벨')return p==='하체'?10:p==='팔'||p==='어깨'?2.5:5;if(q)return q==='머신(원판)'&&p==='하체'?5:2.5;
+return p==='하체'?5:p==='어깨'||p==='팔'||p==='복근'?1:2.5}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a="stpk"]');if(!b)return;const x=wd.ex[+b.dataset.i];if(!x)return;const m=stepMap(),i=STEPS.indexOf(stepFor(x.n));m[x.n]=STEPS[(i+1)%STEPS.length];try{localStorage.setItem(stepKey(),JSON.stringify(m))}catch(e){}drawSets()});
 
 /* ===== 최고 기록(PR) 알림: 저장한 운동이 이전 기록보다 무겁거나 추정 1RM이 높으면 알려 줘요 ===== */
