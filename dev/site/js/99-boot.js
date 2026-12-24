@@ -21,3 +21,9 @@ document.addEventListener('touchstart',e=>{el=e.touches.length===1?e.target.clos
 document.addEventListener('touchend',e=>{if(!el)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0,c=el;el=null;if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.6)return;
 const b=c.parentNode.querySelector('[aria-label="'+(dx<0?'다음 달':'이전 달')+'"]');if(b)b.click()},{passive:true});
 })();
+
+/* 버튼을 누르고 있는 동안은 화면 글자 선택을 잠깐 막아요 (아이폰은 버튼을 길게 누르면 옆 글자까지 선택해요) */
+(function(){const c=document.documentElement.classList,off=()=>c.remove('press');
+document.addEventListener('touchstart',e=>c.toggle('press',!!e.target.closest('button,.tap,summary')),{passive:true});
+document.addEventListener('touchend',off,{passive:true});document.addEventListener('touchcancel',off,{passive:true});
+})();
