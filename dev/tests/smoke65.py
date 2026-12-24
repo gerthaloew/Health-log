@@ -35,7 +35,7 @@ with sync_playwright() as p:
     has="document.documentElement.classList.contains('press')"
     # 다른 터치 처리(달력 넘기기)가 touches를 읽으니 가짜 값을 넣어요
     T="([s,t])=>{const e=new Event(t,{bubbles:true});e.touches=[{clientX:0,clientY:0}];e.changedTouches=e.touches;document.querySelector(s).dispatchEvent(e)}"
-    pg.evaluate(T,['.fab','touchstart']);ok('누르는 동안 옆 글자도 선택 안 됨',pg.evaluate(has) and pg.evaluate(US,'.top h1')=='none')
+    pg.evaluate(T,['.fab','touchstart']);ok('누르는 동안 표시가 붙음',pg.evaluate(has));v=pg.evaluate(US,'.top h1');ok('누르는 동안 옆 글자도 선택 안 됨 (%s)'%v,v=='none')
     pg.evaluate(T,['.fab','touchend']);ok('떼면 풀림',not pg.evaluate(has) and pg.evaluate(US,'.top h1')!='none')
     pg.evaluate(T,['.top h1','touchstart']);ok('글자를 누르면 막지 않음',not pg.evaluate(has))
     print('오류:',errs+bad);b.close()

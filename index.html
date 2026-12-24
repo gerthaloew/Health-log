@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta name="build" content="addcaa19fc"><meta charset="utf-8">
+<html lang="ko"><head><meta name="build" content="fb0d115d73"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>오늘 기록</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -481,8 +481,7 @@ input:focus,textarea:focus{border-color:var(--pine);background:var(--sf);outline
 
 /* ===== 버튼 눌림: 누르는 동안 살짝 작아져요. 길게 눌러도 버튼 글자가 선택되지 않아요 (입력칸·메모는 그대로 선택돼요) ===== */
 button,.tap,summary{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.press body{-webkit-user-select:none;user-select:none}
-.press input,.press textarea{-webkit-user-select:text;user-select:text}
+.press :not(input,textarea){-webkit-user-select:none;user-select:none}
 button,.tap{transition:scale .14s cubic-bezier(.2,.8,.2,1),filter .14s}
 .fab{transition:scale .14s cubic-bezier(.2,.8,.2,1),filter .14s,transform .2s,opacity .2s}
 button:not(:disabled):active{scale:.94;filter:brightness(.95)}
