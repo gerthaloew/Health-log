@@ -466,3 +466,13 @@ input:focus,textarea:focus{border-color:var(--pine);background:var(--sf);outline
 .menu button[data-k=body]{--ic:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M3 12h4l2-6 4 12 2-6h6%27/%3E%3C/svg%3E")}
 .menu button[data-k=lesson]{--ic:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Crect x=%274%27 y=%275%27 width=%2716%27 height=%2715%27 rx=%272%27/%3E%3Cpath d=%27M4 10h16M9 3v4M15 3v4%27/%3E%3C/svg%3E")}
 .menu button[data-k=cycle]{--ic:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z%27/%3E%3C/svg%3E")}
+
+/* ===== 버튼 눌림: 누르는 동안 살짝 작아져요. 길게 눌러도 버튼 글자가 선택되지 않아요 (입력칸·메모는 그대로 선택돼요) ===== */
+button,.tap,summary{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.press :not(input,textarea){-webkit-user-select:none;user-select:none}
+button,.tap{transition:scale .14s cubic-bezier(.2,.8,.2,1),filter .14s}
+.fab{transition:scale .14s cubic-bezier(.2,.8,.2,1),filter .14s,transform .2s,opacity .2s}
+button:not(:disabled):active{scale:.94;filter:brightness(.95)}
+.save:not(:disabled):active,.menu button:active,.gi:active,.mem:active,.tap:active{scale:.98}
+.tap:has(button:active){scale:none}
+@media (prefers-reduced-motion:reduce){button:not(:disabled):active,.tap:active{scale:none}}
