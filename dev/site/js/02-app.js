@@ -38,7 +38,7 @@ rP=Promise.all([q('meal_logs'),q('body_logs'),q('cycle_logs'),q('goals'),q('dday
 if(ready){await fast;ready()}
 const[m,b,c,g,d]=(await rP).map(ok);if(er)toast('일부 데이터를 불러오지 못했어요: '+er.message);
 S.meals=m.data.map(mapMeal);S.body=b.data.map(mapBody);S.cycle=c.data.map(r=>r.start_date);S.cend={};S.cinfo={};S.cid={};c.data.forEach(r=>{S.cid[r.start_date]=r.id;if(r.end_date)S.cend[r.start_date]=r.end_date;S.cinfo[r.start_date]={flow:r.flow,pain:r.pain,pk:r.painkiller,e:r.end_date}});
-const gr=g.data[0];S.goal=gr?{c:+gr.carb_g,p:+gr.protein_g,f:+gr.fat_g,w:num(gr.target_weight),bg:num(gr.burn_goal)}:{c:220,p:90,f:55};S.goal.k=S.goal.c*4+S.goal.p*4+S.goal.f*9;
+const gr=g.data[0];S.goal=gr?{c:+gr.carb_g,p:+gr.protein_g,f:+gr.fat_g,w:num(gr.target_weight),bg:num(gr.burn_goal),wd:num(gr.workout_days_goal)}:{c:220,p:90,f:55};S.goal.k=S.goal.c*4+S.goal.p*4+S.goal.f*9;
 S.dday=d.data.map(r=>({id:r.id,n:r.name,d:r.date}));
 S.uf=[];if(!viewAs){try{const r=await sb.from('user_foods').select('name,kcal,carb_g,protein_g,fat_g').order('updated_at',{ascending:false}).limit(500);if(!r.error)S.uf=(r.data||[]).map(x=>({n:x.name,k:+x.kcal,c:+x.carb_g,p:+x.protein_g,f:+x.fat_g}))}catch(_){}}syncUF();
 const ps=S.meals.filter(x=>x.path).map(x=>x.path);
@@ -85,7 +85,7 @@ e:fv('de')||null};S.cend=S.cend||{};if(fv('de'))S.cend[fv('d')]=fv('de');to='bod
 else if(k==='goal'){const c=nv('gc'),p=nv('gp'),f=nv('gf');if(!(c+p+f))return toast('탄수화물, 단백질, 지방 목표를 입력해 주세요');
 if(fv('dn')&&!fv('dd'))return toast('디데이 날짜를 선택해 주세요');if(!fv('dn')&&fv('dd'))return toast('디데이 이름을 입력해 주세요');
 const g=await sb.from('goals').upsert({user_id:OID(),carb_g:c,protein_g:p,fat_g:f,target_weight:nv('gw')||null,burn_goal:nv('gb')||null,updated_at:new Date().toISOString()});if(g.error)throw g.error;
-S.goal={c,p,f,k:c*4+p*4+f*9,w:nv('gw')||undefined,bg:nv('gb')||undefined};
+S.goal={c,p,f,k:c*4+p*4+f*9,w:nv('gw')||undefined,bg:nv('gb')||undefined,wd:S.goal.wd};
 if(fv('dn')){const r=await sb.from('ddays').insert({user_id:OID(),name:fv('dn'),date:fv('dd')}).select().single();if(r.error)throw r.error;S.dday.push({id:r.data.id,n:r.data.name,d:r.data.date})}to='today'}
 }catch(e){return toast(saveErr(e))}
 if(to==='meals'||to==='workouts')dayBy[to]=day;closeS();toast('저장했어요');if(location.hash==='#'+to)render();else location.hash='#'+to}
@@ -101,7 +101,7 @@ mb=[];closeS();render();toast('저장했어요')}
 
 /* 삭제, 복사, 로그인 등은 기존 클릭 처리보다 먼저 가로채서 서버에 반영해요 */
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,d=b.dataset;
-if(isRO()&&!(tab()==='schedule'&&me.p.role==='trainer'&&['pick','save','ledit','ulesson','dlesson'].includes(a)&&(!d.k||d.k==='lesson'))&&['fab','goal','edit','upd','qa','del','del2','ddel','pick','save','rmimg','wedit','bedit','cedit','uwork','ubody','dbody','ucyc','dcyc','ledit','ulesson','dlesson','rtedit','rtstart','rtsave','rtoff','wlog'].includes(a)){e.stopImmediatePropagation();if(a==='edit'){const x=S.meals.find(y=>String(y.id)===d.i);if(x)detail('meal',x.t);return}return toast(roMsg())}
+if(isRO()&&!(tab()==='schedule'&&me.p.role==='trainer'&&['pick','save','ledit','ulesson','dlesson'].includes(a)&&(!d.k||d.k==='lesson'))&&['fab','goal','edit','upd','qa','del','del2','ddel','pick','save','rmimg','wedit','bedit','cedit','uwork','ubody','dbody','ucyc','dcyc','ledit','ulesson','dlesson','rtedit','rtstart','rtsave','rtoff','wlog','wgoal'].includes(a)){e.stopImmediatePropagation();if(a==='edit'){const x=S.meals.find(y=>String(y.id)===d.i);if(x)detail('meal',x.t);return}return toast(roMsg())}
 if(!['del','del2','qa','ddel','acct','logout','login','signup','clear','back','cday','cprev','cnext','cprev2','cnext2','vm',
 'vback','saveg','rmmain','rmex','mvex','rmset','addset','addcd','rmcd','wdet','wedit','uwork','bedit','ubody','dbody','cedit',
 'ucyc','dcyc','forgot','setpw','ledit','ulesson','dlesson','sday','cprevS','cnextS','vlog'].includes(a))return;
