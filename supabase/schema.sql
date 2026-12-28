@@ -39,7 +39,9 @@ create table public.goals (
   target_weight numeric,
   updated_at timestamp with time zone default now() not null,
   burn_goal integer,
+  workout_days_goal smallint,
   constraint goals_pkey PRIMARY KEY (user_id),
+  constraint goals_workout_days_goal_check CHECK (((workout_days_goal >= 1) AND (workout_days_goal <= 31))),
   constraint goals_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE
 );
 

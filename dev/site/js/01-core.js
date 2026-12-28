@@ -54,7 +54,7 @@ return head('운동')+(wide?wSearchBox()+rtCard():rtCard()+wSearchBox())+calCard
 class="tag">${esc(g)}</span>`).join('')}${(x.g||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}${(x.b||[]).map(g=>`<span \
 class="tag">${esc(g)}</span>`).join('')}${x.c?`<span class="tag">컨디션 ${esc(x.c)}</span>`:''}</small>\
 </span><b>${x.k||0} kcal</b><button class="x" data-a="del" data-k="workouts" data-i="${x.id}" aria-label="삭제">×</button></div>`).join('')||'<p \
-class="empty">이 날은 운동 기록이 없어요.</p>'}${a.length?`<button class="save" data-a="wshare" style="margin-top:12px;background:var(--pt);color:var(--pine)">${day===baseDay()?'오늘':'이 날'} 기록 이미지로 저장</button>`:''}</section>
+class="empty">이 날은 운동 기록이 없어요.</p>'}${mCard(a)}${a.length?`<button class="save" data-a="wshare" style="margin-top:12px;background:var(--pt);color:var(--pine)">${day===baseDay()?'오늘':'이 날'} 기록 이미지로 저장</button>`:''}</section>
 `}
 function cyc(){const s=[...S.cycle].sort();if(!s.length)return null;let avg=28;if(s.length>1){const d=[];for(let i=1;i<s.length;i++)d.push(diff(s[i-1],s[i]));avg=Math.round(d.reduce((a,b)=>a+b)/d.length)}const last=s[s.length-1];return{last,avg,next:addDays(last,avg),n:s.length}}
 function _vBodyBase(){const a=[...S.body].filter(b=>b.w).sort((x,y)=>x.d<y.d?-1:1),l=a[a.length-1],ch=a.length>1?+(l.w-a[0].w).toFixed(1):0,ib=[...S.body].filter(b=>b.m||b.f).sort((x,y)=>y.d<x.d?-1:1)[0],c=cyc(),dd=c?diff(baseDay(),c.next):0;

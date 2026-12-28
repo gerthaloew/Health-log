@@ -23,7 +23,7 @@ lg=kind==='workouts'?'<div class="lgd">'+['웨이트','유산소','요가','필�
 <i style="background:color-mix(in srgb,#F7799F 45%,transparent)"></i>생리</span><span><i style="border:1.5px dashed #F7799F"></i>생리 예정</span><span>\
 <i style="background:color-mix(in srgb,#8FA8FF 55%,transparent)"></i>배란 예상</span><span>\
 <i style="background:color-mix(in srgb,#8FA8FF 20%,transparent)"></i>가임기 추정</span></div>';
-return nav+'<div class="cw">'+'일월화수목금토'.split('').map(x=>`<span>${x}</span>`).join('')+'</div><div class="cg">'+cells+'</div>'+lg}
+return nav+(kind==='workouts'?wgBox():'')+'<div class="cw">'+'일월화수목금토'.split('').map(x=>`<span>${x}</span>`).join('')+'</div><div class="cg">'+cells+'</div>'+lg}
 /* ===== 생리 달력 날짜 선택, 오늘 버튼, + 버튼 스크롤 숨김 ===== */
 var cdayC='',cycAll=false;
 function cycSel(){if(!cdayC)return'';const en=S.cend||{},st=[...S.cycle].sort().find(x=>cdayC>=x&&cdayC<=(en[x]||addDays(x,4)));

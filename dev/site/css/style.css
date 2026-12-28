@@ -476,3 +476,21 @@ button:not(:disabled):active{scale:.94;filter:brightness(.95)}
 .save:not(:disabled):active,.menu button:active,.gi:active,.mem:active,.tap:active{scale:.98}
 .tap:has(button:active){scale:none}
 @media (prefers-reduced-motion:reduce){button:not(:disabled):active,.tap:active{scale:none}}
+/* ===== 이번 달 운동 목표와 쓴 근육 그림 (v1.12.0) ===== */
+.gbx{display:block;width:100%;text-align:left;background:var(--soft);border:0;border-radius:14px;padding:14px;margin:4px 0 16px;box-sizing:border-box;color:var(--ink);font:inherit}
+.gbx small{font-size:13px;color:var(--mut);font-weight:500}
+.gbl{display:flex;justify-content:space-between;align-items:baseline}
+.gbl b{font-size:22px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.gbl b i{font-style:normal;font-size:14px;font-weight:600;color:var(--mut)}
+.gsg{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:3px;margin:10px 0}
+.gsg i{height:8px;border-radius:3px;background:var(--track)}.gsg i.f{background:var(--pine)}
+.gbl strong{font-size:14px;font-weight:700}
+.gbx.one{display:flex;justify-content:space-between;align-items:center;gap:10px}.gbx.one b,.gbx.one small{display:block}.gbx.one b{font-size:15px}.gbx.one small{margin-top:3px;font-size:12px}
+.gbx.one em{font-style:normal;font-size:13px;font-weight:700;color:var(--ink);background:color-mix(in srgb,var(--pine) 14%,var(--sf));border-radius:8px;padding:9px 11px;white-space:nowrap}
+.gst{display:flex;align-items:center;justify-content:center;gap:26px}.gst b{font-size:44px;font-weight:700;letter-spacing:-.04em;min-width:96px;text-align:center}.gst b small{font-size:18px;margin-left:3px;letter-spacing:0}
+.gst button{width:48px;height:48px;border-radius:14px;border:0;background:var(--soft);color:var(--ink);font-size:24px}
+.gch{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}.gch .chip{padding:10px 0;font-weight:700;text-align:center;margin:0}.gch .chip small{display:block;font-size:11px;font-weight:500;opacity:.75;margin-top:2px}
+.gpr{display:flex;align-items:center;justify-content:space-between;background:var(--soft);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:14px;color:var(--mut)}.gpr small{font-size:13px}.gpr b{color:var(--ink);margin-left:5px}
+.mcd{border-top:1px solid var(--hair);padding-top:16px;margin-top:4px}
+.mbd{display:flex;justify-content:center;gap:18px}.mbd figure{margin:0;width:126px;text-align:center}.mbd svg{width:100%;height:auto;display:block}.mbd figcaption{font-size:12px;color:var(--mut);margin-top:6px}
+.mbo{fill:color-mix(in srgb,var(--ink) 9%,var(--sf))}.mm{fill:color-mix(in srgb,var(--ink) 19%,var(--sf))}.mm.on{fill:var(--pine)}
+.mls{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px;margin:14px 0 4px;font-size:14px}.mls span{display:inline-flex;align-items:center;gap:6px}.mls i{width:8px;height:8px;border-radius:3px;background:var(--pine)}.mls b{font-weight:700}
