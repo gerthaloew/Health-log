@@ -395,6 +395,7 @@ create table public.pt_payments (
   note text,
   created_at timestamp with time zone default now() not null,
   use_first boolean default false not null,
+  past boolean default false not null, -- 앱을 쓰기 전에 다 쓴 지난 회원권 (남은 횟수·차감에서 제외)
   constraint pt_payments_pkey PRIMARY KEY (id),
   constraint pt_payments_member_id_fkey FOREIGN KEY (member_id) REFERENCES auth.users(id) ON DELETE CASCADE,
   constraint pt_payments_trainer_id_fkey FOREIGN KEY (trainer_id) REFERENCES auth.users(id) ON DELETE SET NULL

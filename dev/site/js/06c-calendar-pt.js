@@ -49,6 +49,11 @@ const btn=y=>edit?`<button class="cp${y.use_first?' on':''}" data-a="payfirst" d
 return on.map(y=>`<div class="pay${y.inUse?' cur':''}"><div class="row"><span class="n"><b>${nm(y)}</b>${y.inUse?' <span class="tag">사용 중</span>':''}<small>${dt(y)}</small></span>${btn(y)}</div>\
 <div class="bar"><i style="width:${Math.round(y.u/y.c*100)}%"></i></div><small>${y.u}회 사용 · <b>${y.left}회 남음</b></small></div>`).join('')+(dn.length?`<details class="fold"><summary>사용완료<small>${dn.length}개</small></summary>\
 ${dn.map(y=>`<div class="pay done"><div class="row"><span class="n"><b>${nm(y)}</b><small>${dt(y)}</small></span><span class="tag">사용완료</span></div></div>`).join('')}</details>`:'')+(edit?'<p class="mut">"우선 사용"으로 정한 수업권부터 빠지고, 나머지는 오래된 것부터 빠져요.</p>':'')}
+/* 앱을 쓰기 전에 다 쓴 지난 회원권(past): 남은 횟수·차감에는 넣지 않고, 목록과 누적 횟수에만 보여요 */
+function pastPT(h){return(h||[]).filter(y=>y.past).sort((a,b)=>String(b.mem_end).localeCompare(String(a.mem_end)))}
+function ptSum(h,used){const a=pastPT(h);if(!a.length)return'';const n=a.reduce((s,y)=>s+(y.pt_count||0),0),u=used||0;return`<p class="ptsum">지금까지 받은 PT ${n+u}회 (지난 회원권 ${n} + 지금 ${u})</p>`}
+function pastHTML(h){const a=pastPT(h);return a.length?`<details class="fold"><summary>지난 회원권<small>${a.length}개</small></summary>${a.map(y=>`<div class="pay done"><div class="row"><span class="n">\
+<b>${esc(y.note||'PT')} · ${y.pt_count}회</b><small>${ymd(y.mem_start)} ~ ${ymd(y.mem_end)}</small></span><span class="tag">사용완료</span></div></div>`).join('')}</details>`:''}
 function memTxt(dl,end){return dl==null?'':dl<0?'만료됨 ('+ymd(end)+')':dl===0?'오늘 만료':'D-'+dl+' ('+ymd(end)+')'}
 function dPT(id){const r=regInfo(id);return`<span data-l="회원권" class="${r.ended||r.exp?'no':''}">${r.x.end?memTxt(r.dl,r.x.end):'미입력'}${r.left!=null?` · PT ${r.left}/${r.x.total}회`:` · OT ${r.ot}/${OTMAX}회`}</span>`}
 async function loadPT(){PTM={};OTM={};try{const p=await sb.from('pt_packages').select('member_id,total,mem_start,mem_end');(Array.isArray(p.data)?p.data:[]).forEach(r=>PTM[r.member_id]={total:r.total,start:r.mem_start,end:r.mem_end,used:0,used1:0});
@@ -106,11 +111,11 @@ if(a==='regh'){const id=b.dataset.i,n=b.dataset.n,x=PTM[id]||{},r=regInfo(id);$(
 <span>회원권</span><b>${x.end?(x.start?ymd(x.start)+' ~ ':'~ ')+ymd(x.end):'미입력'}</b></div><div class="row"><span>PT</span>\
 <b>${r.left!=null?r.left+' / '+x.total+'회 남음':'미입력'}</b></div><h3 style="margin:16px 0 4px">수업권 · 차감 순서</h3><div id="rhl"><p class="mut">불러오는 중…</p></div>\
 <button class="save" data-a="regpick" data-i="${id}">재등록 · 수정</button><button class="cp" style="margin-top:12px" data-a="vm" data-i="${id}" data-n="${esc(n)}">회원 상세 보기 ›</button>`;$('#sh').hidden=false;
-let h;try{const q=await sb.from('pt_payments').select('id,paid_at,pt_count,mem_start,mem_end,note,use_first,created_at').eq('member_id',id).order('paid_at',{ascending:false}).order('created_at',{ascending:false});if(q.error)throw q.error;h=q.data||[]}catch(_){h=null}
-const el=$('#rhl');if(!el)return;REGH={id,h};const ph=h&&payHTML(h,x.used,x.total,id,true);el.innerHTML=ph?ph:h===null?'<p class="mut">이력을 불러오지 못했어요.</p>':h.length?h.map(y=>`<div class="row"><span class="n"><b>${ymd(y.paid_at)} · +${y.pt_count||0}회</b><small>${esc([y.note,y.mem_end?'회원권 ~ '+ymd(y.mem_end):''].filter(Boolean).join(' · '))}</small></span></div>`).join(''):'<p class="mut">아직 기록된 결제 이력이 없어요. 재등록을 저장하면 여기에 쌓여요.</p>'}
+let h;try{const q=await sb.from('pt_payments').select('id,paid_at,pt_count,mem_start,mem_end,note,use_first,past,created_at').eq('member_id',id).order('paid_at',{ascending:false}).order('created_at',{ascending:false});if(q.error)throw q.error;h=Array.isArray(q.data)?q.data:[]}catch(_){h=null}
+const el=$('#rhl');if(!el)return;REGH={id,h};const pv=h,ex=ptSum(pv,x.used)+pastHTML(pv);if(h)h=h.filter(y=>!y.past);const ph=h&&payHTML(h,x.used,x.total,id,true);el.innerHTML=(ph?ph:h===null?'<p class="mut">이력을 불러오지 못했어요.</p>':h.length?h.map(y=>`<div class="row"><span class="n"><b>${ymd(y.paid_at)} · +${y.pt_count||0}회</b><small>${esc([y.note,y.mem_end?'회원권 ~ '+ymd(y.mem_end):''].filter(Boolean).join(' · '))}</small></span></div>`).join(''):'<p class="mut">아직 기록된 결제 이력이 없어요. 재등록을 저장하면 여기에 쌓여요.</p>')+ex}
 if(a==='payfirst'){if(busy)return;const mid=b.dataset.i,pid=b.dataset.p;busy=true;try{let r=await sb.from('pt_payments').update({use_first:false}).eq('member_id',mid).eq('use_first',true);if(r.error)throw r.error;
 if(pid){r=await sb.from('pt_payments').update({use_first:true}).eq('id',pid);if(r.error)throw r.error}
 [REGH&&REGH.id===mid?REGH.h:null,OID()===mid?S.pay:null].forEach(l=>(l||[]).forEach(y=>y.use_first=!!pid&&y.id===pid));
-const el=$('#rhl');if(el&&REGH&&REGH.id===mid)el.innerHTML=payHTML(REGH.h,(PTM[mid]||{}).used,(PTM[mid]||{}).total,mid,true)||el.innerHTML;if(OID()===mid&&!el)render();toast(pid?'이 수업권부터 사용해요':'우선 사용을 풀었어요')}catch(err){toast(saveErr(err))}finally{busy=false}}
+const el=$('#rhl');if(el&&REGH&&REGH.id===mid){const c=payHTML(REGH.h.filter(y=>!y.past),(PTM[mid]||{}).used,(PTM[mid]||{}).total,mid,true);if(c)el.innerHTML=c+ptSum(REGH.h,(PTM[mid]||{}).used)+pastHTML(REGH.h)};if(OID()===mid&&!el)render();toast(pid?'이 수업권부터 사용해요':'우선 사용을 풀었어요')}catch(err){toast(saveErr(err))}finally{busy=false}}
 if(a==='dview'&&b.dataset.v==='reg'){await loadPT();renderDash()}});
 
