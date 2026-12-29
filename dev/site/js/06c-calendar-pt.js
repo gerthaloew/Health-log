@@ -51,7 +51,7 @@ return on.map(y=>`<div class="pay${y.inUse?' cur':''}"><div class="row"><span cl
 ${dn.map(y=>`<div class="pay done"><div class="row"><span class="n"><b>${nm(y)}</b><small>${dt(y)}</small></span><span class="tag">사용완료</span></div></div>`).join('')}</details>`:'')+(edit?'<p class="mut">"우선 사용"으로 정한 수업권부터 빠지고, 나머지는 오래된 것부터 빠져요.</p>':'')}
 /* 앱을 쓰기 전에 다 쓴 지난 회원권(past): 남은 횟수·차감에는 넣지 않고, 목록과 누적 횟수에만 보여요 */
 function pastPT(h){return(h||[]).filter(y=>y.past).sort((a,b)=>String(b.mem_end).localeCompare(String(a.mem_end)))}
-function ptSum(h,used){const a=pastPT(h);if(!a.length)return'';const n=a.reduce((s,y)=>s+(y.pt_count||0),0),u=used||0;return`<p class="ptsum">지금까지 받은 PT ${n+u}회 (지난 회원권 ${n} + 지금 ${u})</p>`}
+function ptSum(h,used){const a=pastPT(h);if(!a.length)return'';return`<p class="ptsum">지금까지 받은 PT ${a.reduce((s,y)=>s+(y.pt_count||0),used||0)}회</p>`}
 function pastHTML(h){const a=pastPT(h);return a.length?`<details class="fold"><summary>지난 회원권<small>${a.length}개</small></summary>${a.map(y=>`<div class="pay done"><div class="row"><span class="n">\
 <b>${esc(y.note||'PT')} · ${y.pt_count}회</b><small>${ymd(y.mem_start)} ~ ${ymd(y.mem_end)}</small></span><span class="tag">사용완료</span></div></div>`).join('')}</details>`:''}
 function memTxt(dl,end){return dl==null?'':dl<0?'만료됨 ('+ymd(end)+')':dl===0?'오늘 만료':'D-'+dl+' ('+ymd(end)+')'}
