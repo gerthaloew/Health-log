@@ -15,9 +15,10 @@ with sync_playwright() as p:
       me={id:'m1',p:{role:'member',display_name:'회원'}};viewAs=null;S.pt={total:78,mem_start:'2026-07-30',mem_end:'2027-06-18'};S.pay=[...PAST,...CUR];
       S.lessons=Array.from({length:7},(_,i)=>({id:'l'+i,kind:'PT',status:'scheduled',d:'2026-12-0'+(i+1),h:19,m:0}));location.hash='#home';render()}""")
     pg.wait_for_timeout(300);card=pg.locator('section.card',has=pg.locator('.ptsum'));T=lambda l:l.inner_text().replace('\n',' ')
+    ok('누적은 등록 이력을 열기 전엔 안 보임',not card.locator('.ptsum').is_visible());card.locator('summary').first.click()
     ok('누적: '+T(card.locator('.ptsum')),T(card.locator('.ptsum'))=='지금까지 받은 PT 139회 (지난 회원권 132 + 지금 7)')
     ok('남은 횟수 그대로','71회' in T(card) and '총 78회 중 7회' in T(card))
-    card.locator('summary').first.click();ok('사용 중 수업권 그대로 양도',T(card.locator('.pay.cur b').first)=='양도 · 12회' and '5회 남음' in T(card.locator('.pay.cur')))
+    ok('사용 중 수업권 그대로 양도',T(card.locator('.pay.cur b').first)=='양도 · 12회' and '5회 남음' in T(card.locator('.pay.cur')))
     ok('지난 회원권 4개 접힘',card.locator('details details').count()==1 and not card.locator('details details').evaluate('e=>e.open'))
     card.locator('details details summary').click();r=[T(x) for x in card.locator('details details .pay').all()]
     ok('최근 것부터, 기간 표시: '+r[0],len(r)==4 and '2026.04.08 ~ 2026.11.11' in r[0] and 'PT · 48회' in r[0] and '2025.12.15' in r[3])

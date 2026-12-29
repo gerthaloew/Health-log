@@ -13,10 +13,10 @@ function ptCard(){const st=isStaff()&&viewAs,p=S.pt;if(!p&&!st)return'';const u=
 const mem=p&&p.mem_end?`<div class="row"><span>회원권</span><b${dl!=null&&dl<=30?' style="color:var(--fat)"':''}>${p.mem_start?ymd(p.mem_start)+' ~ ':'~ '}${ymd(p.mem_end)} <small>${memTxt(dl,p.mem_end).replace(/ \(.*/,'')}</small></b></div>`:'';
 const pt=t!=null?`<div class="row"><span>PT 남은 횟수</span><b${t-u<5?' style="color:var(--fat)"':''}>${Math.max(t-u,0)}회 <small>(총 ${t}회 중 ${u}회 진행)</small></b></div>`:'';
 return`<section class="card">\
-<h3>회원권 · PT${st?'<button class="cp" data-a="ptset">'+(p?'수정':'설정')+'</button>':''}</h3>${mem}${pt}${ptSum(S.pay,u)}${t==null?`<div class="row"><span>이번 달 OT</span>\
+<h3>회원권 · PT${st?'<button class="cp" data-a="ptset">'+(p?'수정':'설정')+'</button>':''}</h3>${mem}${pt}${t==null?`<div class="row"><span>이번 달 OT</span>\
 <b>${ot} / ${OTMAX}회 <small>(회원권 등록 시 월 ${OTMAX}회 무료)</small></b></div>`:''}${!p?'\
 <p class="empty">아직 등록 정보가 없어요.</p>':''}${(S.pay||[]).length?`<details class="fold"><summary>등록 이력<small>${S.pay.length}건 · 눌러서 조회</small>\
-</summary>${payHTML(h,u,t,OID(),st)||h.map(x=>`<div class="row" style="align-items:flex-start"><span class="n"><b>${ymd(x.paid_at)}</b>\
+</summary>${ptSum(S.pay,u)}${payHTML(h,u,t,OID(),st)||h.map(x=>`<div class="row" style="align-items:flex-start"><span class="n"><b>${ymd(x.paid_at)}</b>\
 <small>PT +${x.pt_count}회${x.mem_end?' · ~'+ymd(x.mem_end):''}${x.note?' · '+esc(x.note):''}</small></span></div>`).join('')}${pastHTML(S.pay)}</details>`:''}</section>`}
 /* 메모에서 ==이렇게== 감싼 글자는 형광펜으로 보여요 */
 function hlText(t){return esc(t).replace(/==(.+?)==/g,'<mark class="hl">$1</mark>')}
