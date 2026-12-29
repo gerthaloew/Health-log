@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta name="build" content="497e093805"><meta charset="utf-8">
+<html lang="ko"><head><meta name="build" content="8600d8dfbb"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>오늘 기록</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -523,7 +523,7 @@ button:not(:disabled):active{scale:.94;filter:brightness(.95)}
 <script type="text/app">
 /* 운영자 설정 — 아래 한 줄만 바꾸면 하단 안내, 개인정보처리방침, 이용약관의 문의 주소가 모두 바뀌어요 */
 const SUPPORT_EMAIL='gerthaloew@gmail.com';
-const APP_VER='1.13.0'; // 버전 규칙: 큰 기능이 늘면 가운데 숫자(1.2.0), 고치기만 하면 끝 숫자(1.1.1). 바꿀 때 CHANGELOG.md도 같이 적어요
+const APP_VER='1.13.1'; // 버전 규칙: 큰 기능이 늘면 가운데 숫자(1.2.0), 고치기만 하면 끝 숫자(1.1.1). 바꿀 때 CHANGELOG.md도 같이 적어요
 /* 알림(웹 푸시) 공개 키 — 공개돼도 되는 값이에요 */
 const PUSH_PUBLIC_KEY='BCt_7likF-ePk24B-e8nXKeFZQk5sZP21psMMjqeCCP4ZgPV0yz_prTkEM7gm0XyQPPmbooJlhzQwPVg3puxgWY';
 </script>
@@ -1667,7 +1667,7 @@ return on.map(y=>`<div class="pay${y.inUse?' cur':''}"><div class="row"><span cl
 ${dn.map(y=>`<div class="pay done"><div class="row"><span class="n"><b>${nm(y)}</b><small>${dt(y)}</small></span><span class="tag">사용완료</span></div></div>`).join('')}</details>`:'')+(edit?'<p class="mut">"우선 사용"으로 정한 수업권부터 빠지고, 나머지는 오래된 것부터 빠져요.</p>':'')}
 /* 앱을 쓰기 전에 다 쓴 지난 회원권(past): 남은 횟수·차감에는 넣지 않고, 목록과 누적 횟수에만 보여요 */
 function pastPT(h){return(h||[]).filter(y=>y.past).sort((a,b)=>String(b.mem_end).localeCompare(String(a.mem_end)))}
-function ptSum(h,used){const a=pastPT(h);if(!a.length)return'';const n=a.reduce((s,y)=>s+(y.pt_count||0),0),u=used||0;return`<p class="ptsum">지금까지 받은 PT ${n+u}회 (지난 회원권 ${n} + 지금 ${u})</p>`}
+function ptSum(h,used){const a=pastPT(h);if(!a.length)return'';return`<p class="ptsum">지금까지 받은 PT ${a.reduce((s,y)=>s+(y.pt_count||0),used||0)}회</p>`}
 function pastHTML(h){const a=pastPT(h);return a.length?`<details class="fold"><summary>지난 회원권<small>${a.length}개</small></summary>${a.map(y=>`<div class="pay done"><div class="row"><span class="n">\
 <b>${esc(y.note||'PT')} · ${y.pt_count}회</b><small>${ymd(y.mem_start)} ~ ${ymd(y.mem_end)}</small></span><span class="tag">사용완료</span></div></div>`).join('')}</details>`:''}
 function memTxt(dl,end){return dl==null?'':dl<0?'만료됨 ('+ymd(end)+')':dl===0?'오늘 만료':'D-'+dl+' ('+ymd(end)+')'}
