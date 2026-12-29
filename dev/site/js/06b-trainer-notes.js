@@ -9,15 +9,15 @@ function ptUsed(){const n=sp(new Date().toISOString()),k=n.d+pad(n.h)+pad(n.m);r
 /* 회원의 등록 상태에 맞춰 PT만 / OT만 보여주고, 아직 등록이 없으면 둘 다 */
 function ckChips(mid){const p=PTM[mid]||{},k=p.total!=null?['PT']:p.end?['OT']:['PT','OT'];return'<label>수업 종류</label>'+chips('ck',[...k,'요가','필라테스','기타'],[k[0]])}
 function otThisMonth(){const ym=baseDay().slice(0,7);return(S.lessons||[]).filter(l=>l.kind==='OT'&&l.status!=='cancelled'&&l.d.slice(0,7)===ym).length}
-function ptCard(){const st=isStaff()&&viewAs,p=S.pt;if(!p&&!st)return'';const u=ptUsed(),t=p&&p.total!=null?p.total:null,dl=p&&p.mem_end?dLeft(p.mem_end):null,ot=otThisMonth();
+function ptCard(){const st=isStaff()&&viewAs,p=S.pt;if(!p&&!st)return'';const u=ptUsed(),t=p&&p.total!=null?p.total:null,dl=p&&p.mem_end?dLeft(p.mem_end):null,ot=otThisMonth(),h=(S.pay||[]).filter(y=>!y.past);
 const mem=p&&p.mem_end?`<div class="row"><span>회원권</span><b${dl!=null&&dl<=30?' style="color:var(--fat)"':''}>${p.mem_start?ymd(p.mem_start)+' ~ ':'~ '}${ymd(p.mem_end)} <small>${memTxt(dl,p.mem_end).replace(/ \(.*/,'')}</small></b></div>`:'';
 const pt=t!=null?`<div class="row"><span>PT 남은 횟수</span><b${t-u<5?' style="color:var(--fat)"':''}>${Math.max(t-u,0)}회 <small>(총 ${t}회 중 ${u}회 진행)</small></b></div>`:'';
 return`<section class="card">\
 <h3>회원권 · PT${st?'<button class="cp" data-a="ptset">'+(p?'수정':'설정')+'</button>':''}</h3>${mem}${pt}${t==null?`<div class="row"><span>이번 달 OT</span>\
 <b>${ot} / ${OTMAX}회 <small>(회원권 등록 시 월 ${OTMAX}회 무료)</small></b></div>`:''}${!p?'\
 <p class="empty">아직 등록 정보가 없어요.</p>':''}${(S.pay||[]).length?`<details class="fold"><summary>등록 이력<small>${S.pay.length}건 · 눌러서 조회</small>\
-</summary>${payHTML(S.pay,u,t,OID(),st)||S.pay.map(x=>`<div class="row" style="align-items:flex-start"><span class="n"><b>${ymd(x.paid_at)}</b>\
-<small>PT +${x.pt_count}회${x.mem_end?' · ~'+ymd(x.mem_end):''}${x.note?' · '+esc(x.note):''}</small></span></div>`).join('')}</details>`:''}</section>`}
+</summary>${ptSum(S.pay,u)}${payHTML(h,u,t,OID(),st)||h.map(x=>`<div class="row" style="align-items:flex-start"><span class="n"><b>${ymd(x.paid_at)}</b>\
+<small>PT +${x.pt_count}회${x.mem_end?' · ~'+ymd(x.mem_end):''}${x.note?' · '+esc(x.note):''}</small></span></div>`).join('')}${pastHTML(S.pay)}</details>`:''}</section>`}
 /* 메모에서 ==이렇게== 감싼 글자는 형광펜으로 보여요 */
 function hlText(t){return esc(t).replace(/==(.+?)==/g,'<mark class="hl">$1</mark>')}
 function onelineCard(){const st=isStaff()&&viewAs,n=(S.notes||[]).find(x=>x.kind==='oneline'&&x.note_date===day);if(!n&&!st)return'';
