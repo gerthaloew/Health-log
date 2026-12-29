@@ -11,7 +11,7 @@ function ckChips(mid){const p=PTM[mid]||{},k=p.total!=null?['PT']:p.end?['OT']:[
 function otThisMonth(){const ym=baseDay().slice(0,7);return(S.lessons||[]).filter(l=>l.kind==='OT'&&l.status!=='cancelled'&&l.d.slice(0,7)===ym).length}
 function ptCard(){const st=isStaff()&&viewAs,p=S.pt;if(!p&&!st)return'';const u=ptUsed(),t=p&&p.total!=null?p.total:null,dl=p&&p.mem_end?dLeft(p.mem_end):null,ot=otThisMonth(),h=(S.pay||[]).filter(y=>!y.past);
 const mem=p&&p.mem_end?`<div class="row"><span>회원권</span><b${dl!=null&&dl<=30?' style="color:var(--fat)"':''}>${p.mem_start?ymd(p.mem_start)+' ~ ':'~ '}${ymd(p.mem_end)} <small>${memTxt(dl,p.mem_end).replace(/ \(.*/,'')}</small></b></div>`:'';
-const pt=t!=null?`<div class="row"><span>PT 남은 횟수</span><b${t-u<5?' style="color:var(--fat)"':''}>${Math.max(t-u,0)}회 <small>(총 ${t}회 중 ${u}회 진행)</small></b></div>`:'';
+const pt=t!=null?`<div class="row"><span>PT 남은 횟수</span><b${t-u<5?' style="color:var(--fat)"':''}>${Math.max(t-u,0)}회</b></div>`:'';
 return`<section class="card">\
 <h3>회원권 · PT${st?'<button class="cp" data-a="ptset">'+(p?'수정':'설정')+'</button>':''}</h3>${mem}${pt}${t==null?`<div class="row"><span>이번 달 OT</span>\
 <b>${ot} / ${OTMAX}회 <small>(회원권 등록 시 월 ${OTMAX}회 무료)</small></b></div>`:''}${!p?'\
