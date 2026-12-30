@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta name="build" content="ddfeb9a1ad"><meta charset="utf-8">
+<html lang="ko"><head><meta name="build" content="4a3a74d6a6"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>오늘 기록</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -259,7 +259,7 @@ body:has(#auth) .sh{z-index:60}
 .wmemo{border-left:4px solid var(--carb);border-radius:0 14px 14px 0}
 
 /* ===== 트레이너 화면: 요약 카드 · 주간 그래프 · 오늘 수업 · 회원 표 ===== */
-.dst{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0 0}.dst .card{margin:0}.dst .k{color:var(--mut);font-size:12px}.dst .v{font-size:28px;font-weight:800;margin:4px 0 6px}.dst .v small{font-size:13px;color:var(--mut);font-weight:500}.dst .bar,.pay .bar,.ptbar .bar{height:8px;border-radius:8px;background:var(--pt);overflow:hidden}.dst .bar i,.pay .bar i,.ptbar .bar i{display:block;height:100%;background:var(--pine);border-radius:8px}
+.dst{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0 0}.dst .card{margin:0}.dst .k{color:var(--mut);font-size:12px}.dst .v{font-size:28px;font-weight:800;margin:4px 0 6px}.dst .v small{font-size:13px;color:var(--mut);font-weight:500}.dst .bar,.pay .bar{height:8px;border-radius:8px;background:var(--pt);overflow:hidden}.dst .bar i,.pay .bar i{display:block;height:100%;background:var(--pine);border-radius:8px}
 .dg2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}.dg2 .card{margin:0}.card h3 small{font-weight:500;color:var(--mut);font-size:12px}
 .dch{display:flex;align-items:flex-end;gap:10px;height:160px;padding-top:6px}.dch div{flex:1;text-align:center;font-size:11px;color:var(--mut);display:flex;flex-direction:column;justify-content:flex-end}.dch b{font-size:11px;color:var(--ink);margin-bottom:3px}.dch i{display:block;border-radius:8px 8px 0 0;background:var(--pine);margin-bottom:5px}.dch .cur i{background:var(--carb)}
 .dsc{background:var(--pt)}.dsc .dl{background:var(--sf)}
@@ -337,7 +337,6 @@ body:has(#auth) .sh{z-index:60}
 .pay.done{opacity:.7}
 .pay .row{padding:0;border:0}
 .pay>small{font-size:12px}
-.ptbar{position:relative;padding:5px 0;margin-top:2px}.ptbar .bar{height:14px}.ptbar .bar i{border-radius:8px 0 0 8px}.ptbar u{position:absolute;top:0;bottom:0;border-left:2px dashed var(--mut);margin-left:-1px}.ptuse{font-size:12px;color:var(--mut)}
 .ptsum{margin:6px 0 0;font-size:12px;color:var(--mut)}
 .cp.on{background:var(--pine);color:var(--onp);padding:4px 10px}
 /* 운동일지 자동 저장 상태 표시, 다른 기기에서 고친 세트 강조 (v1.5.0) */
@@ -1590,7 +1589,7 @@ function ckChips(mid){const p=PTM[mid]||{},k=p.total!=null?['PT']:p.end?['OT']:[
 function otThisMonth(){const ym=baseDay().slice(0,7);return(S.lessons||[]).filter(l=>l.kind==='OT'&&l.status!=='cancelled'&&l.d.slice(0,7)===ym).length}
 function ptCard(){const st=isStaff()&&viewAs,p=S.pt;if(!p&&!st)return'';const u=ptUsed(),t=p&&p.total!=null?p.total:null,dl=p&&p.mem_end?dLeft(p.mem_end):null,ot=otThisMonth(),h=(S.pay||[]).filter(y=>!y.past);
 const mem=p&&p.mem_end?`<div class="row"><span>회원권</span><b${dl!=null&&dl<=30?' style="color:var(--fat)"':''}>${p.mem_start?ymd(p.mem_start)+' ~ ':'~ '}${ymd(p.mem_end)} <small>${memTxt(dl,p.mem_end).replace(/ \(.*/,'')}</small></b></div>`:'';
-const pt=t!=null?`<div class="row"><span>PT 남은 횟수</span><b${t-u<5?' style="color:var(--fat)"':''}>${Math.max(t-u,0)}회</b></div>${ptBar(h,u,t)}`:'';
+const pt=t!=null?`<div class="row"><span>PT 남은 횟수</span><b${t-u<5?' style="color:var(--fat)"':''}>${Math.max(t-u,0)}회</b></div>`:'';
 return`<section class="card">\
 <h3>회원권 · PT${st?'<button class="cp" data-a="ptset">'+(p?'수정':'설정')+'</button>':''}</h3>${mem}${pt}${t==null?`<div class="row"><span>이번 달 OT</span>\
 <b>${ot} / ${OTMAX}회 <small>(회원권 등록 시 월 ${OTMAX}회 무료)</small></b></div>`:''}${!p?'\
@@ -1660,9 +1659,6 @@ return{x,left,left1,dl,ot,exp:!!x.end&&x.end.slice(0,7)===ym,ended:dl!=null&&dl<
 function payAlloc(h,used,total){if(!Array.isArray(h)||!h.length||total==null||h.reduce((s,y)=>s+(y.pt_count||0),0)!==total)return null;
 const o=[...h].sort((a,b)=>(b.use_first?1:0)-(a.use_first?1:0)||String(a.paid_at).localeCompare(String(b.paid_at))||String(a.created_at||'').localeCompare(String(b.created_at||'')));
 let r=used||0,cur=false;return o.map(y=>{const c=y.pt_count||0,u=Math.min(r,c),left=c-u,inUse=left>0&&!cur;r-=u;if(inUse)cur=true;return{...y,c,u,left,inUse}})}
-/* 지금 회원권 전체를 막대 하나로: 채운 만큼 사용, 점선은 다음 수업권으로 넘어가는 자리(차감 순서) */
-function ptBar(h,used,total){if(!total)return'';const pc=n=>Math.min(n/total*100,100).toFixed(2)+'%';let s=0;const cut=(payAlloc(h,used,total)||[]).slice(0,-1).map(y=>`<u style="left:${pc(s+=y.c)}"></u>`).join('');
-return`<div class="ptbar"><div class="bar"><i style="width:${pc(used)}"></i></div>${cut}</div><small class="ptuse">${total}회 중 ${used}회 사용</small>`}
 function payHTML(h,used,total,mid,edit){const a=payAlloc(h,used,total);if(!a)return null;const on=a.filter(y=>y.left>0),dn=a.filter(y=>y.left<=0);
 const nm=y=>esc(y.note||'결제')+' · '+y.c+'회',dt=y=>ymd(y.paid_at);
 const btn=y=>edit?`<button class="cp${y.use_first?' on':''}" data-a="payfirst" data-p="${y.use_first?'':y.id}" data-i="${mid}">우선 사용${y.use_first?' ✓':''}</button>`:y.use_first?'<span class="tag">우선 사용</span>':'';

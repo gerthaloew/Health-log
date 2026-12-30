@@ -43,9 +43,6 @@ return{x,left,left1,dl,ot,exp:!!x.end&&x.end.slice(0,7)===ym,ended:dl!=null&&dl<
 function payAlloc(h,used,total){if(!Array.isArray(h)||!h.length||total==null||h.reduce((s,y)=>s+(y.pt_count||0),0)!==total)return null;
 const o=[...h].sort((a,b)=>(b.use_first?1:0)-(a.use_first?1:0)||String(a.paid_at).localeCompare(String(b.paid_at))||String(a.created_at||'').localeCompare(String(b.created_at||'')));
 let r=used||0,cur=false;return o.map(y=>{const c=y.pt_count||0,u=Math.min(r,c),left=c-u,inUse=left>0&&!cur;r-=u;if(inUse)cur=true;return{...y,c,u,left,inUse}})}
-/* 지금 회원권 전체를 막대 하나로: 채운 만큼 사용, 점선은 다음 수업권으로 넘어가는 자리(차감 순서) */
-function ptBar(h,used,total){if(!total)return'';const pc=n=>Math.min(n/total*100,100).toFixed(2)+'%';let s=0;const cut=(payAlloc(h,used,total)||[]).slice(0,-1).map(y=>`<u style="left:${pc(s+=y.c)}"></u>`).join('');
-return`<div class="ptbar"><div class="bar"><i style="width:${pc(used)}"></i></div>${cut}</div><small class="ptuse">${total}회 중 ${used}회 사용</small>`}
 function payHTML(h,used,total,mid,edit){const a=payAlloc(h,used,total);if(!a)return null;const on=a.filter(y=>y.left>0),dn=a.filter(y=>y.left<=0);
 const nm=y=>esc(y.note||'결제')+' · '+y.c+'회',dt=y=>ymd(y.paid_at);
 const btn=y=>edit?`<button class="cp${y.use_first?' on':''}" data-a="payfirst" data-p="${y.use_first?'':y.id}" data-i="${mid}">우선 사용${y.use_first?' ✓':''}</button>`:y.use_first?'<span class="tag">우선 사용</span>':'';
