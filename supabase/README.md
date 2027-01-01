@@ -24,3 +24,4 @@
 - 2026-12-16: 관리자 오류 알림 (`notif_prefs.error` 열, `push-cron` 5번 항목).
 - 2026-12-17: 앱 안 알림함 `notifications` 표(본인 행만 select/update/delete), `push-cron`이 보낼 때 같이 저장하고 안 읽은 수를 `badge`로 보냄. `purge-old-logs`가 읽은 지 30일·만든 지 90일 지난 알림 삭제.
 - 2026-12-18: 운동 메모(영구 메모칸) `exercise_notes` 표 추가 (사람·운동 이름마다 하나, 기록 표와 같은 정책, 고친 사람·시간은 트리거 `exercise_notes_stamp`가 채움). `backup-cron` 백업 표 목록에 추가.
+- 2027-01-01: 트레이너는 코드로 연결된 회원만 보고 고칠 수 있게 `staff_can_view`·`staff_can_edit`(과 `_text`)에 `trainer_links` 확인 추가. 관리자와 샘플 계정은 그대로.

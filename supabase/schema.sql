@@ -494,34 +494,58 @@ AS $function$
   select exists (select 1 from public.profiles where id = auth.uid() and role in ('trainer','admin'))
 $function$;
 
--- 트레이너·관리자이고, 회원이 동의(staff_consent)했으면 보기·수정 가능
--- (보기와 수정 함수 본문이 지금은 같아요. _text는 저장소 폴더 이름용)
+-- 회원이 동의(staff_consent)했고, 관리자이거나 코드로 연결된(trainer_links active) 담당 트레이너면 보기·수정 가능
+-- 샘플 계정은 모든 트레이너가 볼 수 있어요. (보기와 수정 함수 본문이 지금은 같아요. _text는 저장소 폴더 이름용)
 CREATE OR REPLACE FUNCTION public.staff_can_view(owner uuid) RETURNS boolean
  LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO ''
 AS $function$
-  select exists (select 1 from public.profiles s where s.id = auth.uid() and s.role in ('trainer','admin'))
-     and exists (select 1 from public.profiles o where o.id = owner and o.staff_consent)
+  select exists (
+    select 1 from public.profiles s, public.profiles o
+    where s.id = auth.uid() and o.id = owner and o.staff_consent
+      and (s.role = 'admin'
+        or (s.role = 'trainer' and (o.is_demo or exists (
+          select 1 from public.trainer_links l
+          where l.member_id = o.id and l.trainer_id = s.id and l.status = 'active'))))
+  )
 $function$;
 
 CREATE OR REPLACE FUNCTION public.staff_can_edit(owner uuid) RETURNS boolean
  LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO ''
 AS $function$
-  select exists (select 1 from public.profiles s where s.id = auth.uid() and s.role in ('trainer','admin'))
-     and exists (select 1 from public.profiles o where o.id = owner and o.staff_consent)
+  select exists (
+    select 1 from public.profiles s, public.profiles o
+    where s.id = auth.uid() and o.id = owner and o.staff_consent
+      and (s.role = 'admin'
+        or (s.role = 'trainer' and (o.is_demo or exists (
+          select 1 from public.trainer_links l
+          where l.member_id = o.id and l.trainer_id = s.id and l.status = 'active'))))
+  )
 $function$;
 
 CREATE OR REPLACE FUNCTION public.staff_can_view_text(owner text) RETURNS boolean
  LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO ''
 AS $function$
-  select exists (select 1 from public.profiles s where s.id = auth.uid() and s.role in ('trainer','admin'))
-     and exists (select 1 from public.profiles o where o.id::text = owner and o.staff_consent)
+  select exists (
+    select 1 from public.profiles s, public.profiles o
+    where s.id = auth.uid() and o.id::text = owner and o.staff_consent
+      and (s.role = 'admin'
+        or (s.role = 'trainer' and (o.is_demo or exists (
+          select 1 from public.trainer_links l
+          where l.member_id = o.id and l.trainer_id = s.id and l.status = 'active'))))
+  )
 $function$;
 
 CREATE OR REPLACE FUNCTION public.staff_can_edit_text(owner text) RETURNS boolean
  LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO ''
 AS $function$
-  select exists (select 1 from public.profiles s where s.id = auth.uid() and s.role in ('trainer','admin'))
-     and exists (select 1 from public.profiles o where o.id::text = owner and o.staff_consent)
+  select exists (
+    select 1 from public.profiles s, public.profiles o
+    where s.id = auth.uid() and o.id::text = owner and o.staff_consent
+      and (s.role = 'admin'
+        or (s.role = 'trainer' and (o.is_demo or exists (
+          select 1 from public.trainer_links l
+          where l.member_id = o.id and l.trainer_id = s.id and l.status = 'active'))))
+  )
 $function$;
 
 -- 초대 코드로 연결된 트레이너의 영역별(몸·식사·운동·주기) 보기 권한
