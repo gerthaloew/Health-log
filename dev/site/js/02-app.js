@@ -53,9 +53,9 @@ function _acctBase(){const p=(me&&me.p)||{},stf=isStaff();$('#sp').innerHTML=`<h
 <div class="row"><span>유형</span><b>${p.role==='admin'?'관리자':p.role==='trainer'?'트레이너':'회원'}</b></div><div class="row"><span>앱 버전</span>\
 <b>v${APP_VER}${(document.querySelector('meta[name=build]')||{}).content?' · '+document.querySelector('meta[name=build]').content.slice(0,6):''}</b>\
 </div>\
-${stf?'<div id="npat"></div>':`<label style="margin-top:12px">성별</label>${chips('ag',['여성','남성'],[p.gender==='male'?'남성':'여성'])}`}${p.role==='member'?`<div class="row" style="margin-top:12px">\
+<div id="lkat"></div>${stf?'<div id="npat"></div>':`<label style="margin-top:12px">성별</label>${chips('ag',['여성','남성'],[p.gender==='male'?'남성':'여성'])}`}${p.role==='member'?`<div class="row" style="margin-top:12px">\
 <span>개인정보 제공 동의</span><b>${p.staff_consent?'동의함':'동의 필요'}</b></div>\
-<p class="mut" style="margin:4px 0 0;font-size:12px">${p.staff_consent?'가입과 트레이너 연결 시 담당 트레이너의 열람·입력·수정에 동의한 상태예요.':'담당 트레이너를 연결하면 열람·입력·수정에 동의하게 \
+<p class="mut" style="margin:4px 0 0;font-size:12px">${p.staff_consent?'코드로 연결한 담당 트레이너와 관리자의 열람·입력·수정에 동의한 상태예요.':'담당 트레이너를 연결하면 열람·입력·수정에 동의하게 \
 돼요.'}</p>`:''}${stf?'':'<button class="cp" data-a="saveg">설정 저장</button>'}<button class="save" data-a="logout" \
 style="margin-top:12px">로그아웃</button><button class="save" data-a="shut" style="background:none;color:var(--mut);margin-top:0">닫기</button>`;$('#sh').hidden=false}
 
@@ -167,4 +167,4 @@ document.addEventListener('change',e=>{if(e.target.id==='vsel'){const o=e.target
 
 /* 설정(계정) 화면: 기본 + 개인정보·탈퇴 + 애플 건강 연동 + 알림 + 하단 안내 (순서대로) */
 /* 관리자·트레이너는 회원 관리 화면의 '설정'에서 열고, 회원 기록용 항목(동의·애플 건강·식사 시간 표시)은 빼요 */
-function acctSheet(){const st=isStaff();_acctBase();if(!st){acctPriv();acctHealth()}acctPush();acctTheme();if(!st)acctMtime();acctPw();acctFoot()}
+function acctSheet(){const st=isStaff();_acctBase();if(!st){acctPriv();acctHealth()}acctPush();acctLink();acctTheme();if(!st)acctMtime();acctPw();acctFoot()}

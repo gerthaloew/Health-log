@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta name="build" content="4a3a74d6a6"><meta charset="utf-8">
+<html lang="ko"><head><meta name="build" content="05b1b87a11"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>오늘 기록</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -507,6 +507,9 @@ button:not(:disabled):active{scale:.94;filter:brightness(.95)}
 .mbd{display:flex;justify-content:center;gap:18px}.mbd figure{margin:0;width:126px;text-align:center}.mbd svg{width:100%;height:auto;display:block}.mbd figcaption{font-size:12px;color:var(--mut);margin-top:6px}
 .mbo{fill:color-mix(in srgb,var(--ink) 9%,var(--sf))}.mm{fill:color-mix(in srgb,var(--ink) 19%,var(--sf))}.mm.on{fill:var(--pine)}
 .mls{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px;margin:14px 0 4px;font-size:14px}.mls span{display:inline-flex;align-items:center;gap:6px}.mls i{width:8px;height:8px;border-radius:3px;background:var(--pine)}.mls b{font-weight:700}
+/* 담당 트레이너 연결 (설정) */
+.lkp{margin:4px 0 0;font-size:12px}.lkr{display:flex;align-items:center;gap:10px}.lkc{letter-spacing:.08em;user-select:text;-webkit-user-select:text}
+.lkf{display:flex;gap:8px}.lkf input{flex:1;min-width:0;margin:0}.lkf .save{width:auto;margin:0;padding:0 20px;white-space:nowrap}
 </style>
 </head><body>
 <div id="auth" class="au"><div class="ap"><h1>건강 기록</h1><p class="mut">불러오는 중...</p></div></div>
@@ -523,7 +526,7 @@ button:not(:disabled):active{scale:.94;filter:brightness(.95)}
 <script type="text/app">
 /* 운영자 설정 — 아래 한 줄만 바꾸면 하단 안내, 개인정보처리방침, 이용약관의 문의 주소가 모두 바뀌어요 */
 const SUPPORT_EMAIL='gerthaloew@gmail.com';
-const APP_VER='1.13.1'; // 버전 규칙: 큰 기능이 늘면 가운데 숫자(1.2.0), 고치기만 하면 끝 숫자(1.1.1). 바꿀 때 CHANGELOG.md도 같이 적어요
+const APP_VER='1.14.0'; // 버전 규칙: 큰 기능이 늘면 가운데 숫자(1.2.0), 고치기만 하면 끝 숫자(1.1.1). 바꿀 때 CHANGELOG.md도 같이 적어요
 /* 알림(웹 푸시) 공개 키 — 공개돼도 되는 값이에요 */
 const PUSH_PUBLIC_KEY='BCt_7likF-ePk24B-e8nXKeFZQk5sZP21psMMjqeCCP4ZgPV0yz_prTkEM7gm0XyQPPmbooJlhzQwPVg3puxgWY';
 </script>
@@ -748,9 +751,9 @@ function _acctBase(){const p=(me&&me.p)||{},stf=isStaff();$('#sp').innerHTML=`<h
 <div class="row"><span>유형</span><b>${p.role==='admin'?'관리자':p.role==='trainer'?'트레이너':'회원'}</b></div><div class="row"><span>앱 버전</span>\
 <b>v${APP_VER}${(document.querySelector('meta[name=build]')||{}).content?' · '+document.querySelector('meta[name=build]').content.slice(0,6):''}</b>\
 </div>\
-${stf?'<div id="npat"></div>':`<label style="margin-top:12px">성별</label>${chips('ag',['여성','남성'],[p.gender==='male'?'남성':'여성'])}`}${p.role==='member'?`<div class="row" style="margin-top:12px">\
+<div id="lkat"></div>${stf?'<div id="npat"></div>':`<label style="margin-top:12px">성별</label>${chips('ag',['여성','남성'],[p.gender==='male'?'남성':'여성'])}`}${p.role==='member'?`<div class="row" style="margin-top:12px">\
 <span>개인정보 제공 동의</span><b>${p.staff_consent?'동의함':'동의 필요'}</b></div>\
-<p class="mut" style="margin:4px 0 0;font-size:12px">${p.staff_consent?'가입과 트레이너 연결 시 담당 트레이너의 열람·입력·수정에 동의한 상태예요.':'담당 트레이너를 연결하면 열람·입력·수정에 동의하게 \
+<p class="mut" style="margin:4px 0 0;font-size:12px">${p.staff_consent?'코드로 연결한 담당 트레이너와 관리자의 열람·입력·수정에 동의한 상태예요.':'담당 트레이너를 연결하면 열람·입력·수정에 동의하게 \
 돼요.'}</p>`:''}${stf?'':'<button class="cp" data-a="saveg">설정 저장</button>'}<button class="save" data-a="logout" \
 style="margin-top:12px">로그아웃</button><button class="save" data-a="shut" style="background:none;color:var(--mut);margin-top:0">닫기</button>`;$('#sh').hidden=false}
 
@@ -862,7 +865,7 @@ document.addEventListener('change',e=>{if(e.target.id==='vsel'){const o=e.target
 
 /* 설정(계정) 화면: 기본 + 개인정보·탈퇴 + 애플 건강 연동 + 알림 + 하단 안내 (순서대로) */
 /* 관리자·트레이너는 회원 관리 화면의 '설정'에서 열고, 회원 기록용 항목(동의·애플 건강·식사 시간 표시)은 빼요 */
-function acctSheet(){const st=isStaff();_acctBase();if(!st){acctPriv();acctHealth()}acctPush();acctTheme();if(!st)acctMtime();acctPw();acctFoot()}
+function acctSheet(){const st=isStaff();_acctBase();if(!st){acctPriv();acctHealth()}acctPush();acctLink();acctTheme();if(!st)acctMtime();acctPw();acctFoot()}
 </script>
 <script type="text/app">
 /* ===== 생리주기추적 ===== */
@@ -1434,8 +1437,8 @@ cx="${X(a[a.length-1]).toFixed(1)}" cy="${Y(a[a.length-1].w).toFixed(1)}"/>`}</s
 
 /* ===== 개인정보 처리방침, 회원 탈퇴 ===== */
 const OP_CONTACT=SUPPORT_EMAIL+' (앱 안의 문의·버그 신고로도 접수할 수 있습니다)';
-const POLICY_VER='2026-12-23'; /* 처리방침·약관 판. 바꾸면 가입 시 동의한 판으로 계정에 남아요 */
-const privBody=()=>`<div class="mut pol" style="font-size:12.5px;line-height:1.7;margin-top:6px"><p>시행일: 2026년 12월 23일</p>\
+const POLICY_VER='2027-01-09'; /* 처리방침·약관 판. 바꾸면 가입 시 동의한 판으로 계정에 남아요 */
+const privBody=()=>`<div class="mut pol" style="font-size:12.5px;line-height:1.7;margin-top:6px"><p>시행일: 2027년 1월 9일</p>\
 <b>1. 처리 목적</b><br>운영자는 기록 서비스 제공, PT 수업과 회원 관리(담당 트레이너·관리자), 알림 발송, 오류 확인과 앱 개선을 위해 개인정보를 처리합니다.\
 <br><b>2. 처리 항목</b><br>· 필수: 이메일, 비밀번호(암호화하여 저장), 이름, 성별\
 <br>· 건강정보(민감정보): 식사와 식사 사진, 운동 기록과 운동 사진·영상, 체중·체성분, 수면, 생리주기, 수업 일정과 회원권\
@@ -1444,15 +1447,15 @@ const privBody=()=>`<div class="mut pol" style="font-size:12.5px;line-height:1.7
 <br><b>3. 보유 기간과 파기</b><br>· 회원 탈퇴 시 모든 기록과 사진·영상을 즉시 삭제합니다.\
 <br>· 매일 생성되는 자동 백업 파일에는 탈퇴 후에도 최대 28일간 남아 있으며, 보관 기간이 지나면 자동으로 삭제됩니다. 백업은 관리자만 열람할 수 있으며 복구가 필요한 경우에만 사용합니다.\
 <br>· 오류 기록과 사용 기록은 1년이 지나면 자동으로 삭제합니다.<br>· 파기 시 DB의 기록과 저장소의 파일을 삭제하여 복구할 수 없도록 합니다.\
-<br><b>4. 제3자 제공 (담당 트레이너·관리자)</b><br>· 제공받는 자: 같은 센터의 트레이너와 관리자<br>· 목적: PT 수업 진행, 운동·식단 지도, 회원 관리\
+<br><b>4. 제3자 제공 (담당 트레이너·관리자)</b><br>· 제공받는 자: 이용자가 트레이너 코드로 연결한 담당 트레이너와 센터 관리자<br>· 목적: PT 수업 진행, 운동·식단 지도, 회원 관리\
 <br>· 항목: 2번의 건강정보 전체(생리주기 포함)와 이름·성별<br>· 범위: 열람 및 필요 시 대리 입력·수정<br>· 보유 기간: 회원 탈퇴 또는 동의 철회 시까지\
-<br>이용자는 동의를 거부할 권리가 있습니다. 다만 이 앱은 센터 PT 회원용 서비스이므로, 동의하지 않으면 가입할 수 없습니다. 동의 철회는 문의를 통해 요청하거나 회원 탈퇴로 할 수 있습니다.\
+<br>이용자는 동의를 거부할 권리가 있습니다. 다만 이 앱은 센터 PT 회원용 서비스이므로, 동의하지 않으면 가입할 수 없습니다. 담당 트레이너에 대한 제공은 설정 화면에서 연결을 끊으면 즉시 중단됩니다. 그 밖의 동의 철회는 문의를 통해 요청하거나 회원 탈퇴로 할 수 있습니다.\
 <br><b>5. 처리 위탁</b><br>· Supabase Inc.(미국): 로그인, 기록·사진 저장, 자동 백업, 알림 발송. 데이터는 서울 리전(대한민국)에 저장됩니다.\
 <br>· GitHub Inc.(미국): 앱 화면 파일 배포. 개인정보는 저장하지 않습니다.<br>· Apple, Google: 알림을 켠 경우 알림 전달. 알림 문구만 전달됩니다.\
 <br><b>6. 이용자의 권리와 행사 방법</b><br>이용자는 언제든지 개인정보의 열람, 정정, 삭제, 처리 정지, 동의 철회를 요구할 수 있습니다. 앱의 설정 화면에서 직접 수정하거나 탈퇴할 수 있으며, \
 그 밖의 요청은 문의·버그 신고 또는 아래 이메일로 보내 주시기 바랍니다. 요청은 10일 이내에 처리합니다.\
 <br><b>7. 안전성 확보 조치</b><br>모든 통신은 암호화(HTTPS)합니다. 비밀번호는 암호화하여 저장하며 운영자도 확인할 수 없습니다. \
-행 단위 접근 제어를 적용하여 본인과 동의한 트레이너·관리자만 기록에 접근할 수 있습니다. 사진·영상·백업 파일은 비공개 저장소에 보관합니다.\
+행 단위 접근 제어를 적용하여 본인과 연결한 담당 트레이너, 관리자만 기록에 접근할 수 있습니다. 사진·영상·백업 파일은 비공개 저장소에 보관합니다.\
 <br><b>8. 자동 수집 장치의 설치·운영</b><br>로그인 유지와 화면 설정을 위해 브라우저 저장소를 사용합니다. 광고나 추적을 위한 쿠키는 사용하지 않습니다.\
 <br><b>9. 만 14세 미만 아동</b><br>만 14세 미만은 가입할 수 없습니다.\
 <br><b>10. 개인정보 보호책임자</b><br>성명: 운영자 · 연락처: ${esc(OP_CONTACT)}\
@@ -1462,7 +1465,7 @@ const privBody=()=>`<div class="mut pol" style="font-size:12.5px;line-height:1.7
 const CONSENTS=[['age','만 14세 이상이에요',''],['tos','이용약관 동의','<p>서비스 이용 조건이에요. 아래 "이용약관"에서 전문을 볼 수 있어요.</p>'],
 ['pi','개인정보 수집·이용 동의','항목: 이메일, 비밀번호, 이름, 성별, 오류·사용 기록<br>목적: 로그인, 기록 서비스, 오류 확인<br>기간: 탈퇴 때까지 (백업에는 최대 28일)<br>동의하지 않으면 가입할 수 없어요.'],
 ['hl','건강정보(민감정보) 처리 동의','항목: 식사·사진, 운동·사진·영상, 체중·체성분, 수면, 생리주기, 수업 일정<br>목적: 기록하고 그래프·추천으로 보여 주기<br>기간: 탈퇴 때까지 (백업에는 최대 28일)<br>동의하지 않으면 가입할 수 없어요.'],
-['st','트레이너·관리자 열람·수정 동의','받는 사람: 같은 센터 트레이너와 관리자<br>목적: PT 수업, 운동·식단 지도, 회원 관리<br>항목: 위 건강정보 전체(생리주기 포함)<br>범위: 보기, 필요하면 대신 입력·수정<br>기간: 탈퇴 또는 철회 때까지<br>센터 PT 회원용 앱이라 동의하지 않으면 가입할 수 없어요.']];
+['st','트레이너·관리자 열람·수정 동의','받는 사람: 내가 트레이너 코드로 연결한 담당 트레이너, 센터 관리자<br>목적: PT 수업, 운동·식단 지도, 회원 관리<br>항목: 위 건강정보 전체(생리주기 포함)<br>범위: 보기, 필요하면 대신 입력·수정<br>기간: 연결을 끊거나 탈퇴·철회할 때까지<br>센터 PT 회원용 앱이라 동의하지 않으면 가입할 수 없어요.']];
 const consentHTML=()=>`<div class="cbx"><label class="ck all"><input type="checkbox" id="c_all">전체 동의</label>${CONSENTS.map(c=>`<label class="ck"><input type="checkbox" data-ck="${c[0]}">\
 <span><b>[필수]</b> ${c[1]}</span>${c[2]?`<button type="button" class="cm" data-cm="${c[0]}">보기</button>`:''}</label>${c[2]?`<div class="cmore" id="cm_${c[0]}" hidden>${c[2]}</div>`:''}`).join('')}</div>`;
 const consentOk=()=>{const a=[...document.querySelectorAll('#auth [data-ck]')];return a.length===CONSENTS.length&&a.every(x=>x.checked)};
@@ -2963,6 +2966,29 @@ const nm=s=>{const p=Object.keys(XSUB).find(k=>XSUB[k].includes(s));return p==='
 ls=[...Object.keys(sub).map(s=>[nm(s),sub[s]]),...Object.keys(all).map(p=>[p+' 전체',all[p]])].sort((a,b)=>b[1]-a[1]),names=ls.map(x=>x[0]).join(', ');
 return`<div class="mcd"><h3>쓴 근육</h3><div class="mbd">${mFig(MF,on,'앞',names)}${mFig(MK,on,'뒤',names)}</div>\
 <div class="mls">${ls.map(([n,c])=>`<span><i></i>${n}${c?`<b>${c}세트</b>`:''}</span>`).join('')}</div></div>`}
+</script>
+<script type="text/app">
+/* ===== 담당 트레이너 연결: 회원이 트레이너 코드를 넣어야 연결되고, 설정에서 언제든 끊을 수 있어요 ===== */
+function acctLink(){const el=$('#lkat');if(!el||!me||!me.p||me.p.is_demo||viewAs)return;
+if(me.p.role==='trainer'){el.innerHTML=`<div class="row"><span>내 트레이너 코드</span><b class="lkc">${esc(me.p.invite_code||'없음')}</b></div>\
+<p class="mut lkp">회원이 설정에서 이 코드를 넣으면 연결돼요. 연결한 회원의 기록만 볼 수 있어요.</p>`;return}
+if(me.p.role==='member')linkLoad()}
+async function linkLoad(){const r=await sb.from('trainer_links').select('trainer_id').eq('member_id',me.id).eq('status','active');if(r.error)return linkDraw(null);
+const ids=(Array.isArray(r.data)?r.data:[]).map(x=>x.trainer_id);if(!ids.length)return linkDraw([]);
+const n=await sb.from('profiles').select('id,display_name').in('id',ids),nm={};(Array.isArray(n.data)?n.data:[]).forEach(x=>nm[x.id]=x.display_name);linkDraw(ids.map(id=>({id,n:nm[id]||'트레이너'})))}
+function linkDraw(L){const el=$('#lkat');if(!el)return;
+el.innerHTML=!L?'<div class="row"><span>담당 트레이너</span><b>불러오지 못했어요</b></div>':L.length?L.map(x=>`<div class="row"><span>담당 트레이너</span><span class="lkr"><b>${esc(x.n)}</b>\
+<button type="button" class="cp" data-a="lkask" data-i="${x.id}" data-n="${esc(x.n)}">연결 끊기</button></span></div>`).join('')+'<p class="mut lkp">담당 트레이너가 내 기록을 보고 대신 입력할 수 있어요.</p>':`<div class="row"><span>담당 트레이너</span><b>없음</b></div>\
+<div class="lkf"><input id="f_lk" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="트레이너 코드" aria-label="트레이너 코드"><button type="button" class="save" data-a="lkadd">연결</button></div>\
+<p class="mut lkp">코드를 넣기 전에는 트레이너가 내 기록을 볼 수 없어요. 센터 관리자는 볼 수 있어요.</p>`}
+function linkAsk(id,n){$('#sp').innerHTML=`<h2>연결을 끊을까요?</h2><p>${esc(n)} 트레이너가 바로 내 기록을 볼 수 없게 돼요.</p>\
+<p class="mut">내 기록과 수업 내역은 지워지지 않아요. 트레이너 코드를 다시 넣으면 다시 연결돼요.</p><button type="button" class="save" data-a="lkdel" data-i="${id}">연결 끊기</button>\
+<button type="button" class="save" data-a="acct" style="background:none;color:var(--mut);margin-top:0">취소</button>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a==='lkask')return linkAsk(b.dataset.i,b.dataset.n);if(a!=='lkadd'&&a!=='lkdel')return;if(busy)return;
+const code=a==='lkadd'?$('#f_lk').value.trim():'';if(a==='lkadd'&&!code)return toast('트레이너 코드를 입력해 주세요');busy=true;
+try{const r=a==='lkadd'?await sb.rpc('link_trainer',{code}):await sb.from('trainer_links').delete().eq('member_id',me.id).eq('trainer_id',b.dataset.i);if(r.error)throw r.error;
+if(a==='lkadd')me.p.staff_consent=true;acctSheet();toast(a==='lkadd'?'담당 트레이너와 연결했어요':'연결을 끊었어요')}
+catch(err){toast(/찾을 수 없/.test(err.message||'')?'맞는 트레이너 코드가 없어요. 다시 확인해 주세요':'처리하지 못했어요: '+(err.message||''))}finally{busy=false}});
 </script>
 <script type="text/app">
 /* 모든 파일이 불러와진 뒤 첫 화면을 그려요 */
