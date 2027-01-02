@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta name="build" content="3d4ddcae3d"><meta charset="utf-8">
+<html lang="ko"><head><meta name="build" content="95a3ef39cc"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>오늘 기록</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -510,9 +510,22 @@ button:not(:disabled):active{scale:.94;filter:brightness(.95)}
 /* 담당 트레이너 연결 (설정) */
 .lkp{margin:4px 0 0;font-size:12px}.lkr{display:flex;align-items:center;gap:10px}.lkc{letter-spacing:.08em;user-select:text;-webkit-user-select:text}
 .lkf{display:flex;gap:8px}.lkf input{flex:1;min-width:0;margin:0}.lkf .save{width:auto;margin:0;padding:0 20px;white-space:nowrap}
+/* 첫 로딩 화면: 앱 아이콘 그림(별)이 화면 가득 움직여요. 아이콘 색이라 테마 변수를 쓰지 않아요.
+   그림마다 svg를 나눠서 앱 코드가 켜지는 동안에도 덜 끊기게 했어요. 글자는 화면 읽기용이고, 멈춤을 알아낼 때도 써요 */
+.spl{position:fixed;inset:0;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#BEDEF4,#C5D9F3 50%,#CCD5F3)}
+.spl div{position:relative;width:min(56vw,260px);aspect-ratio:372/380}.spl p{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+.spl svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke-width:17;stroke-linecap:round;animation:spp 1.6s infinite backwards}
+.spl svg:nth-child(1){transform-origin:48.4% 57%;animation:spw 1.6s ease-in-out infinite}.spl svg:nth-child(2){transform-origin:10% 21%}.spl svg:nth-child(3){transform-origin:76% 7%;animation-delay:.12s}
+.spl svg:nth-child(4){transform-origin:88% 18%;animation-delay:.24s}.spl svg:nth-child(5){transform-origin:90% 90%;animation-delay:.36s}.spl svg:nth-child(6){transform-origin:7% 84%;animation-delay:.48s}
+@keyframes spw{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg) scale(1.05)}}
+@keyframes spp{0%{transform:scale(0)}18%{transform:scale(1.25)}28%,70%{transform:scale(1)}85%,100%{transform:scale(0)}}
+.spl .s{fill:#fff;stroke:#fff;stroke-width:48;stroke-linejoin:round}.spl .n{stroke:#3F518F}.spl .g{stroke:#74B9AF}.spl .y{fill:#F2D98A}.spl .w{fill:#fff}
+body:has(.spl)::before{display:none}
+@media (prefers-color-scheme:dark){.spl{background:linear-gradient(135deg,#1B2A3A,#232A42 50%,#2A2844)}.spl .n{stroke:#8FA0DC}}
+@media (prefers-reduced-motion:reduce){.spl svg:nth-child(n){animation:none}}
 </style>
 </head><body>
-<div id="auth" class="au"><div class="ap"><h1>건강 기록</h1><p class="mut">불러오는 중...</p></div></div>
+<div id="auth" class="au"><div class="spl" role="status"><div><svg viewBox="76 50 372 380" aria-hidden="true"><path class="s" d="M256.0 155.0L288.9 221.8L362.5 232.4L309.2 284.3L321.8 357.6L256.0 322.9L190.2 357.6L202.8 284.3L149.5 232.4L223.1 221.8z"/></svg><svg viewBox="76 50 372 380" aria-hidden="true"><path class="n" d="M114 108v46M91 131h46"/></svg><svg viewBox="76 50 372 380" aria-hidden="true"><path class="g" d="M347 86l23-17"/></svg><svg viewBox="76 50 372 380" aria-hidden="true"><circle class="y" cx="404" cy="120" r="17.5"/></svg><svg viewBox="76 50 372 380" aria-hidden="true"><path class="g" d="M409.5 372v41M389 392.5h41"/></svg><svg viewBox="76 50 372 380" aria-hidden="true"><circle class="w" cx="102.5" cy="369.5" r="14.5"/></svg></div><p>불러오는 중</p></div></div>
 <main id="main"></main>
 <nav class="tabs"><div class="ti">
 <button class="tab" data-t="today" data-a="go"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>오늘</button>
@@ -526,7 +539,7 @@ button:not(:disabled):active{scale:.94;filter:brightness(.95)}
 <script type="text/app">
 /* 운영자 설정 — 아래 한 줄만 바꾸면 하단 안내, 개인정보처리방침, 이용약관의 문의 주소가 모두 바뀌어요 */
 const SUPPORT_EMAIL='gerthaloew@gmail.com';
-const APP_VER='1.14.1'; // 버전 규칙: 큰 기능이 늘면 가운데 숫자(1.2.0), 고치기만 하면 끝 숫자(1.1.1). 바꿀 때 CHANGELOG.md도 같이 적어요
+const APP_VER='1.15.0'; // 버전 규칙: 큰 기능이 늘면 가운데 숫자(1.2.0), 고치기만 하면 끝 숫자(1.1.1). 바꿀 때 CHANGELOG.md도 같이 적어요
 /* 알림(웹 푸시) 공개 키 — 공개돼도 되는 값이에요 */
 const PUSH_PUBLIC_KEY='BCt_7likF-ePk24B-e8nXKeFZQk5sZP21psMMjqeCCP4ZgPV0yz_prTkEM7gm0XyQPPmbooJlhzQwPVg3puxgWY';
 </script>
@@ -1003,7 +1016,6 @@ S.cinfo[o.start_date]={flow:o.flow,pain:o.pain,pk:o.painkiller,e:o.end_date};S.c
 async function dcyc(id,old){const r=await sb.from('cycle_logs').delete().eq('id',id);if(r.error)throw r.error;S.cycle=S.cycle.filter(x=>x!==old);delete S.cend[old];delete S.cinfo[old];delete S.cid[old];closeS();render();toast('삭제했어요')}
 
 /* ===== 자동 로그인 화면, 유산소 시간(시/분/초), 관리자·트레이너 전체 열람 ===== */
-(function(){if(!$('#auth')){const a=document.createElement('div');a.id='auth';a.className='au';a.innerHTML='<div class="ap"><h1>건강 기록</h1><p class="mut">불러오는 중...</p></div>';document.body.appendChild(a)}})();
 document.addEventListener('input',e=>{if(e.target.id==='f_k'||(e.target.dataset&&e.target.dataset.c==='k'))kTot()});
 const hms=s=>[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(v=>String(v).padStart(2,'0')).join(':');
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset||{};if(d.c&&/^t[hms]$/.test(d.c)&&wd.cd[+d.i]){const row=t.closest('.tsel'),v=n=>+row.querySelector('[data-c="'+n+'"]').value;wd.cd[+d.i].t=v('th')*3600+v('tm')*60+v('ts')}});
