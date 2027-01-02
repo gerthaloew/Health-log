@@ -498,3 +498,9 @@ button:not(:disabled):active{scale:.94;filter:brightness(.95)}
 /* 담당 트레이너 연결 (설정) */
 .lkp{margin:4px 0 0;font-size:12px}.lkr{display:flex;align-items:center;gap:10px}.lkc{letter-spacing:.08em;user-select:text;-webkit-user-select:text}
 .lkf{display:flex;gap:8px}.lkf input{flex:1;min-width:0;margin:0}.lkf .save{width:auto;margin:0;padding:0 20px;white-space:nowrap}
+/* 첫 로딩 화면: 앱 아이콘 그림(별)을 화면 가득. 아이콘 색이라 테마 변수를 쓰지 않아요 */
+.spl{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:linear-gradient(135deg,#BEDEF4,#C5D9F3 50%,#CCD5F3);color:#34406F}
+.spl svg{width:min(56vw,260px);fill:none;stroke-width:17;stroke-linecap:round}.spl p{margin:0;font-size:14px}
+.spl .s{fill:#fff;stroke:#fff;stroke-width:48;stroke-linejoin:round}.spl .n{stroke:#3F518F}.spl .g{stroke:#74B9AF}.spl .y{fill:#F2D98A}.spl .w{fill:#fff}
+body:has(.spl)::before{display:none}
+@media (prefers-color-scheme:dark){.spl{background:linear-gradient(135deg,#1B2A3A,#232A42 50%,#2A2844);color:#DCE4F5}.spl .n{stroke:#8FA0DC}}

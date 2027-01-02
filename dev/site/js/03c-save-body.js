@@ -47,7 +47,6 @@ S.cinfo[o.start_date]={flow:o.flow,pain:o.pain,pk:o.painkiller,e:o.end_date};S.c
 async function dcyc(id,old){const r=await sb.from('cycle_logs').delete().eq('id',id);if(r.error)throw r.error;S.cycle=S.cycle.filter(x=>x!==old);delete S.cend[old];delete S.cinfo[old];delete S.cid[old];closeS();render();toast('삭제했어요')}
 
 /* ===== 자동 로그인 화면, 유산소 시간(시/분/초), 관리자·트레이너 전체 열람 ===== */
-(function(){if(!$('#auth')){const a=document.createElement('div');a.id='auth';a.className='au';a.innerHTML='<div class="ap"><h1>건강 기록</h1><p class="mut">불러오는 중...</p></div>';document.body.appendChild(a)}})();
 document.addEventListener('input',e=>{if(e.target.id==='f_k'||(e.target.dataset&&e.target.dataset.c==='k'))kTot()});
 const hms=s=>[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(v=>String(v).padStart(2,'0')).join(':');
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset||{};if(d.c&&/^t[hms]$/.test(d.c)&&wd.cd[+d.i]){const row=t.closest('.tsel'),v=n=>+row.querySelector('[data-c="'+n+'"]').value;wd.cd[+d.i].t=v('th')*3600+v('tm')*60+v('ts')}});
